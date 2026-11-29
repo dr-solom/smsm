@@ -98,7 +98,7 @@
       if (mode === 'signup') {
         form.appendChild(el('label', { text: 'اسمك' }));
         name = el('input', { type: 'text', maxlength: '60', autocomplete: 'name', placeholder: 'الاسم بالكامل' }); form.appendChild(name);
-        form.appendChild(el('label', { text: 'صورتك الشخصية' }));
+        form.appendChild(el('label', { text: 'صورتك الشخصية (اختياري)' }));
         prev = el('span', { class: 'sm-ava', text: '📷' });
         file = el('input', { type: 'file', accept: 'image/*', style: 'display:none' });
         file.addEventListener('change', function () {
@@ -125,9 +125,10 @@
         ev.preventDefault(); err.style.display = 'none';
         var em = email.value.trim().toLowerCase(), pw = pass.value;
         if (!em || em.indexOf('@') < 1) return showErr('اكتب إيميل صحيح.');
+        if (mode === 'signup' && !/@gmail\.com$/.test(em)) return showErr('التسجيل بإيميل جيميل بس: لازم ينتهي بـ @gmail.com');
         if (pw.length < 6) return showErr('الباسورد لازم يكون ٦ حروف أو أرقام على الأقل.');
         var ph = phone ? phone.value.replace(/[\s-]/g, '') : '';
-        if (mode === 'signup') { if (!name.value.trim()) return showErr('اكتب اسمك.'); if (!photoBlob) return showErr('ارفع صورتك الشخصية.'); if (!/^01[0125][0-9]{8}$/.test(ph)) return showErr('اكتب رقم موبايل مصري صحيح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.'); }
+        if (mode === 'signup') { var nm = name.value.trim(); if (nm.length < 5 || nm.split(/\s+/).filter(Boolean).length < 2) return showErr('اكتب اسمك بالكامل: الاسم الأول واسم العائلة.'); if (!/^01[0125][0-9]{8}$/.test(ph)) return showErr('اكتب رقم موبايل مصري صحيح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.'); }
         btn.disabled = true; btn.textContent = 'ثواني...';
         var p;
         if (mode === 'login') p = sb.auth.signInWithPassword({ email: em, password: pw });
@@ -138,6 +139,7 @@
           if (mode === 'signup') {
             var uid = r.data.user.id;
             return sb.from('profiles').update({ name: name.value.trim().slice(0, 60), phone: ph }).eq('id', uid).then(function () {
+              if (!photoBlob) return;
               return uploadAvatar(uid, photoBlob).then(function (url) {
                 return sb.from('profiles').update({ avatar_url: url }).eq('id', uid);
               }).catch(function () { /* photo can be redone later */ });
@@ -151,6 +153,18 @@
     render();
   }
 
+  function showPending() {
+    document.documentElement.classList.add('smsm-lock');
+    var gate = el('div', { id: 'smsm-gate', class: 'smx' });
+    var card = el('div', { class: 'sm-card' });
+    card.appendChild(el('div', { class: 'sm-stamp', text: 'كلية التجارة' }));
+    card.appendChild(el('h1', { text: 'حسابك تحت المراجعة ⏳' }));
+    card.appendChild(el('p', { class: 'sm-muted', text: 'الأدمن بيراجع بيانات التسجيل (الاسم والإيميل ورقم الموبايل). أول ما يقبل حسابك، هتقدر تدخل وتستخدم الموقع كله. جرّب تدخل تاني بعد شوية.' }));
+    card.appendChild(el('button', { class: 'sm-btn block', text: 'تحقق تاني', onclick: function () { location.reload(); } }));
+    card.appendChild(el('button', { class: 'sm-btn light block', text: 'تسجيل خروج', onclick: logout }));
+    gate.appendChild(card); document.body.appendChild(gate);
+  }
+
   /* ---------- profile / menu ---------- */
   function loadMe(session) {
     var cached = null; try { cached = JSON.parse(localStorage.getItem('smsm-me') || 'null'); } catch (e) {}
@@ -158,12 +172,12 @@
     var fresh = false; try { fresh = sessionStorage.getItem('smsm-me') === '1'; } catch (e) {}
     if (ME && fresh) return Promise.resolve(ME);
     return Promise.all([
-      sb.from('profiles').select('id,name,avatar_url,phone').eq('id', session.user.id).maybeSingle(),
+      sb.from('profiles').select('id,name,avatar_url,phone,approved').eq('id', session.user.id).maybeSingle(),
       sb.rpc('my_role')
     ]).then(function (r) {
       var p = r[0].data || { id: session.user.id, name: '', avatar_url: null };
       if (r[0].error && !ME) throw r[0].error;
-      ME = { id: session.user.id, name: p.name, avatar_url: p.avatar_url, phone: p.phone || null, admin: r[1].data === 'admin', mod: r[1].data === 'mod', staff: r[1].data === 'admin' || r[1].data === 'mod' };
+      ME = { id: session.user.id, name: p.name, avatar_url: p.avatar_url, phone: p.phone || null, approved: p.approved === true, admin: r[1].data === 'admin', mod: r[1].data === 'mod', staff: r[1].data === 'admin' || r[1].data === 'mod' };
       try { localStorage.setItem('smsm-me', JSON.stringify(ME)); sessionStorage.setItem('smsm-me', '1'); } catch (e) {}
       sb.rpc('touch_me');
       return ME;
@@ -539,6 +553,46 @@
     var root = pageShell(ME.admin ? 'لوحة الأدمن' : 'لوحة المشرف', ME.admin ? 'للأدمن فقط' : 'للمشرفين', []);
     if (!ME.staff) { root.appendChild(el('p', { class: 'sm-empty', text: 'الصفحة دي للأدمن والمشرفين بس.' })); return; }
     var stats = el('div', { class: 'sm-stats' }), search = el('input', { type: 'search', placeholder: 'ابحث بالاسم أو الإيميل أو الموبايل' }), list = el('div'), more = el('div', { style: 'text-align:center;margin-top:12px' }), top = el('div');
+    if (ME.admin) {
+      var pendBox = el('div');
+      var pendH = el('h2', { text: 'طلبات التسجيل' });
+      var pendCard = el('div', { class: 'sm-post' }, [pendH, pendBox]);
+      var loadPending = function () {
+        pendBox.innerHTML = ''; pendBox.textContent = 'ثواني...';
+        sb.rpc('admin_pending_users').then(function (x) {
+          pendBox.innerHTML = '';
+          if (x.error) { pendBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل الطلبات.' })); return; }
+          pendH.textContent = 'طلبات التسجيل (' + x.data.length + ')';
+          if (!x.data.length) { pendBox.appendChild(el('p', { class: 'sm-empty', text: 'مفيش طلبات جديدة.' })); return; }
+          if (x.data.length > 1) {
+            var all = el('button', { class: 'sm-btn light small', text: 'قبول الكل (' + x.data.length + ')', onclick: function () {
+              if (!confirm('تقبل كل الطلبات (' + x.data.length + ')؟')) return;
+              all.disabled = true; var i = 0;
+              var next = function () { if (i >= x.data.length) { toast('تم قبول الكل'); loadPending(); return; } sb.rpc('admin_set_approved', { uid: x.data[i].id, on_: true }).then(function () { i++; next(); }); };
+              next();
+            } });
+            pendBox.appendChild(el('div', { style: 'margin-bottom:8px' }, [all]));
+          }
+          x.data.forEach(function (u) {
+            pendBox.appendChild(el('div', { class: 'sm-urow', style: 'cursor:default' }, [
+              avaEl({ name: u.name, avatar_url: u.avatar_url }, 'md', 'user'),
+              el('div', { class: 'info' }, [el('b', { text: u.name || '(بدون اسم)' }), el('small', { text: u.email }), el('small', { text: '📱 ' + (u.phone || '—') }), el('small', { text: 'سجّل ' + ago(u.created_at) })]),
+              el('div', { style: 'display:flex;flex-direction:column;gap:6px' }, [
+                el('button', { class: 'sm-btn small', text: 'قبول', onclick: function () { decide(u, true); } }),
+                el('button', { class: 'sm-btn red small', text: 'رفض', onclick: function () { decide(u, false); } })])]));
+          });
+        });
+      };
+      var decide = function (u, ok) {
+        if (!ok && !confirm('الرفض هيحذف الحساب ده نهائيًا. متأكد؟')) return;
+        sb.rpc('admin_set_approved', { uid: u.id, on_: ok }).then(function (r2) {
+          if (r2.error) { toast('ماقدرتش أنفّذ'); return; }
+          toast(ok ? 'اتقبل الحساب' : 'اترفض واتحذف'); loadPending();
+        });
+      };
+      loadPending();
+      root.appendChild(pendCard);
+    }
     root.appendChild(stats);
     if (ME.staff) {
       var ctrlKids = [el('h2', { text: 'التعليقات' })];
@@ -668,6 +722,7 @@
       if (!s) { showGate(); return; }
       var pending = loadMe(s);
       pending.then(function () {
+        if (!ME.staff && !ME.approved) { showPending(); return; }
         drawFab();
         if (PAGE === 'home') homeRow();
         if (PAGE === 'exams') startTracker();
