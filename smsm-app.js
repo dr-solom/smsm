@@ -110,6 +110,12 @@
       }
       form.appendChild(el('label', { text: 'الإيميل' }));
       var email = el('input', { type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: 'name@example.com' }); form.appendChild(email);
+      var phone = null;
+      if (mode === 'signup') {
+        form.appendChild(el('label', { text: 'رقم الموبايل' }));
+        phone = el('input', { type: 'tel', autocomplete: 'tel', inputmode: 'numeric', placeholder: '01012345678', style: 'direction:ltr;text-align:left' }); form.appendChild(phone);
+        form.appendChild(el('p', { class: 'sm-muted', style: 'margin:2px 0 0;font-size:13px', text: 'رقمك بيستخدمه فريق الموقع للتواصل معاك.' }));
+      }
       form.appendChild(el('label', { text: 'الباسورد' }));
       var pass = el('input', { type: 'password', autocomplete: mode === 'login' ? 'current-password' : 'new-password', placeholder: '٦ حروف أو أرقام على الأقل' }); form.appendChild(pass);
       var err = el('div', { class: 'sm-err', style: 'display:none' }); form.appendChild(err);
@@ -120,7 +126,8 @@
         var em = email.value.trim().toLowerCase(), pw = pass.value;
         if (!em || em.indexOf('@') < 1) return showErr('اكتب إيميل صحيح.');
         if (pw.length < 6) return showErr('الباسورد لازم يكون ٦ حروف أو أرقام على الأقل.');
-        if (mode === 'signup') { if (!name.value.trim()) return showErr('اكتب اسمك.'); if (!photoBlob) return showErr('ارفع صورتك الشخصية.'); }
+        var ph = phone ? phone.value.replace(/[\s-]/g, '') : '';
+        if (mode === 'signup') { if (!name.value.trim()) return showErr('اكتب اسمك.'); if (!photoBlob) return showErr('ارفع صورتك الشخصية.'); if (!/^01[0125][0-9]{8}$/.test(ph)) return showErr('اكتب رقم موبايل مصري صحيح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.'); }
         btn.disabled = true; btn.textContent = 'ثواني...';
         var p;
         if (mode === 'login') p = sb.auth.signInWithPassword({ email: em, password: pw });
@@ -130,9 +137,11 @@
           if (!r.data.session) throw new Error('نفتح الحساب من اللينك');
           if (mode === 'signup') {
             var uid = r.data.user.id;
-            return uploadAvatar(uid, photoBlob).then(function (url) {
-              return sb.from('profiles').update({ name: name.value.trim().slice(0, 60), avatar_url: url }).eq('id', uid);
-            }).catch(function () { /* photo can be redone later */ });
+            return sb.from('profiles').update({ name: name.value.trim().slice(0, 60), phone: ph }).eq('id', uid).then(function () {
+              return uploadAvatar(uid, photoBlob).then(function (url) {
+                return sb.from('profiles').update({ avatar_url: url }).eq('id', uid);
+              }).catch(function () { /* photo can be redone later */ });
+            });
           }
         }).then(function () { try { sessionStorage.removeItem('smsm-me'); } catch (e) {} location.reload(); })
           .catch(function (e) { btn.disabled = false; btn.textContent = mode === 'login' ? 'دخول' : 'إنشاء الحساب'; showErr(errAr(e)); });
@@ -149,12 +158,12 @@
     var fresh = false; try { fresh = sessionStorage.getItem('smsm-me') === '1'; } catch (e) {}
     if (ME && fresh) return Promise.resolve(ME);
     return Promise.all([
-      sb.from('profiles').select('id,name,avatar_url').eq('id', session.user.id).maybeSingle(),
+      sb.from('profiles').select('id,name,avatar_url,phone').eq('id', session.user.id).maybeSingle(),
       sb.rpc('my_role')
     ]).then(function (r) {
       var p = r[0].data || { id: session.user.id, name: '', avatar_url: null };
       if (r[0].error && !ME) throw r[0].error;
-      ME = { id: session.user.id, name: p.name, avatar_url: p.avatar_url, admin: r[1].data === 'admin', mod: r[1].data === 'mod', staff: r[1].data === 'admin' || r[1].data === 'mod' };
+      ME = { id: session.user.id, name: p.name, avatar_url: p.avatar_url, phone: p.phone || null, admin: r[1].data === 'admin', mod: r[1].data === 'mod', staff: r[1].data === 'admin' || r[1].data === 'mod' };
       try { localStorage.setItem('smsm-me', JSON.stringify(ME)); sessionStorage.setItem('smsm-me', '1'); } catch (e) {}
       sb.rpc('touch_me');
       return ME;
@@ -170,13 +179,19 @@
     var prev = avaEl(ME); var file = el('input', { type: 'file', accept: 'image/*', style: 'display:none' });
     file.addEventListener('change', function () { var f = file.files[0]; if (!f) return; resizePhoto(f).then(function (b) { blob = b; prev.textContent = ''; prev.style.backgroundImage = 'url("' + URL.createObjectURL(b) + '")'; }); });
     card.appendChild(el('label', { text: 'الاسم' })); card.appendChild(name);
+    card.appendChild(el('label', { text: 'رقم الموبايل' }));
+    var phoneIn = el('input', { type: 'tel', inputmode: 'numeric', value: ME.phone || '', placeholder: '01012345678', style: 'direction:ltr;text-align:left' }); card.appendChild(phoneIn);
+    card.appendChild(el('p', { class: 'sm-muted', style: 'margin:2px 0 0;font-size:13px', text: 'رقمك بيستخدمه فريق الموقع للتواصل معاك.' }));
     card.appendChild(el('label', { text: 'الصورة' }));
     card.appendChild(el('div', { class: 'sm-photo' }, [prev, el('button', { type: 'button', class: 'sm-btn light small', text: 'غيّر الصورة', onclick: function () { file.click(); } }), file]));
     var err = el('div', { class: 'sm-err', style: 'display:none', text: 'حصلت مشكلة. جرب تاني.' }); card.appendChild(err);
     var save = el('button', { class: 'sm-btn', text: 'حفظ', onclick: function () {
-      if (!name.value.trim()) return; save.disabled = true;
+      if (!name.value.trim()) return;
+      var ph2 = phoneIn.value.replace(/[\s-]/g, '');
+      if (ph2 && !/^01[0125][0-9]{8}$/.test(ph2)) { err.textContent = 'اكتب رقم موبايل مصري صحيح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.'; err.style.display = 'block'; return; }
+      save.disabled = true;
       var step = blob ? uploadAvatar(ME.id, blob) : Promise.resolve(ME.avatar_url);
-      step.then(function (url) { return sb.from('profiles').update({ name: name.value.trim().slice(0, 60), avatar_url: url }).eq('id', ME.id).then(function (r) { if (r.error) throw r.error; ME.name = name.value.trim(); ME.avatar_url = url; localStorage.setItem('smsm-me', JSON.stringify(ME)); ov.remove(); drawFab(); toast('تم الحفظ'); }); })
+      step.then(function (url) { return sb.from('profiles').update({ name: name.value.trim().slice(0, 60), avatar_url: url, phone: ph2 || null }).eq('id', ME.id).then(function (r) { if (r.error) throw r.error; ME.name = name.value.trim(); ME.avatar_url = url; ME.phone = ph2 || null; localStorage.setItem('smsm-me', JSON.stringify(ME)); ov.remove(); drawFab(); toast('تم الحفظ'); }); })
         .catch(function () { save.disabled = false; err.style.display = 'block'; });
     } });
     card.appendChild(el('div', { style: 'display:flex;gap:10px;margin-top:16px' }, [save, el('button', { class: 'sm-btn light', text: 'إلغاء', onclick: function () { ov.remove(); } })]));
@@ -523,7 +538,7 @@
   function adminPage() {
     var root = pageShell(ME.admin ? 'لوحة الأدمن' : 'لوحة المشرف', ME.admin ? 'للأدمن فقط' : 'للمشرفين', []);
     if (!ME.staff) { root.appendChild(el('p', { class: 'sm-empty', text: 'الصفحة دي للأدمن والمشرفين بس.' })); return; }
-    var stats = el('div', { class: 'sm-stats' }), search = el('input', { type: 'search', placeholder: 'ابحث بالاسم أو الإيميل' }), list = el('div'), more = el('div', { style: 'text-align:center;margin-top:12px' }), top = el('div');
+    var stats = el('div', { class: 'sm-stats' }), search = el('input', { type: 'search', placeholder: 'ابحث بالاسم أو الإيميل أو الموبايل' }), list = el('div'), more = el('div', { style: 'text-align:center;margin-top:12px' }), top = el('div');
     root.appendChild(stats);
     if (ME.staff) {
       var ctrlKids = [el('h2', { text: 'التعليقات' })];
@@ -583,7 +598,7 @@
     var off = 0, N = 30, term = '', timer, MODS = new Set(), BANS = new Set(), ROLES = {};
     function row(u) {
       var d = el('div', { class: 'sm-detail', style: 'display:none' });
-      var r = el('div', { class: 'sm-urow' }, [avaEl(u, 'md', ROLES[u.id] || 'user'), el('div', { class: 'info' }, [el('b', { text: u.name || '(بدون اسم)' }), el('small', { text: u.email })]),
+      var r = el('div', { class: 'sm-urow' }, [avaEl(u, 'md', ROLES[u.id] || 'user'), el('div', { class: 'info' }, [el('b', { text: u.name || '(بدون اسم)' }), el('small', { text: u.email }), (ME.admin && u.phone) ? el('small', { text: '📱 ' + u.phone }) : null]),
         el('div', { class: 'sm-num' }, [el('b', { text: String(u.answered) }), 'إجابة']), el('div', { class: 'sm-num' }, [el('b', { text: u.correct_pct == null ? '-' : u.correct_pct + '%' }), 'صح']), el('div', { class: 'sm-num' }, [el('b', { text: ago(u.last_seen) }), 'آخر دخول'])]);
       var loaded = false;
       r.addEventListener('click', function () {
