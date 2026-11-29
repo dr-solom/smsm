@@ -1,0 +1,2510 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231f6b4f%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 text-anchor=%27middle%27 fill=%27white%27%3Eس%3C/text%3E%3C/svg%3E"><title>كراسة المحاسب - كلية التجارة</title><style>/* ==========================================================================
+   كيت شخصية المحاسب — Accountant Kit
+   كل الكلاسات مبدوءة بـ acct- عشان متتصادمش مع أي ستايل تاني في الموقع.
+   الستايل بيورث ألوان الكراسة من المتغيرات --acct-* (وتقدر تغيّرها من برّه).
+   ========================================================================== */
+
+:root {
+    --acct-ink: #2a2118;
+    --acct-paper: #fbf6e6;
+    --acct-cream: #f4edd9;
+    --acct-green: #1f6b4f;
+    --acct-green2: #174d39;
+    --acct-red: #c4321f;
+    --acct-blue: #2b3a8c;
+    --acct-yellow: #ffd63c;
+    --acct-skin: #f7d8b6;
+    --acct-shirt: #fffdf4;
+    --acct-hair: #2a2118;
+    --acct-tie: #1f6b4f;
+    --acct-lens: rgba(43, 58, 140, .10);
+    --acct-size: 150px;
+    --acct-gap: 14px;
+}
+
+.acct {
+    display: flex;
+    flex-wrap: wrap;          /* في المساحات الضيقة الفقاعة بتنزل تحت الشخصية بدل ما تتزنق */
+    align-items: flex-start;
+    gap: var(--acct-gap);
+    direction: rtl;
+    font: inherit;
+    color: var(--acct-ink);
+    text-align: start;
+}
+
+/* جهة الشخصية: start = مع بداية السطر (يمين في العربي)، end = الشمال */
+.acct[data-side="end"] { flex-direction: row-reverse; }
+
+.acct .acct-fig {
+    position: relative;
+    flex: 0 0 var(--acct-size);
+    width: var(--acct-size);
+    line-height: 0;
+}
+
+.acct .acct-fig > span { display: block; }
+
+.acct .acct-fig svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+/* حركة خفيفة وقت الكلام */
+.acct.is-talking .acct-fig > span { display: block; }
+
+.acct .acct-fig svg { animation: acct-talk .5s ease-in-out; }
+@keyframes acct-talk {
+    0%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-4px) rotate(-1.2deg); }
+    70% { transform: translateY(-1px) rotate(.8deg); }
+}
+
+/* ---- الفقاعة ---- */
+.acct .acct-talk {
+    flex: 1 1 220px;
+    min-width: 0;
+    max-width: 100%;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;   /* الفقاعة على قد الكلام مش على قد السطر كله */
+    justify-content: flex-start;
+    gap: 6px;
+    padding-bottom: 2px;
+}
+
+.acct .acct-name {
+    align-self: flex-start;
+    display: inline-block;
+    margin: 0 0 2px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--acct-green);
+    border-radius: 3px;
+    transform: rotate(-1.4deg);
+}
+
+.acct .acct-bubble {
+    position: relative;
+    flex: 0 0 auto;
+    max-width: 100%;
+    padding: 12px 14px;
+    background: var(--acct-paper);
+    border: 2px solid var(--acct-ink);
+    border-radius: 6px 18px 6px 18px;
+    box-shadow: 4px 4px 0 var(--acct-ink);
+    transform: rotate(-.35deg);
+}
+
+.acct .acct-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: 16px;
+    width: 12px;
+    height: 12px;
+    background: var(--acct-paper);
+    border: 2px solid var(--acct-ink);
+    transform: rotate(45deg);
+}
+
+/* الديل ناحية الشخصية */
+.acct[data-side="start"] .acct-bubble::after { right: -8px; border-left: 0; border-bottom: 0; }
+.acct[data-side="end"] .acct-bubble::after { left: -8px; border-right: 0; border-top: 0; }
+
+.acct .acct-text {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 500;
+    line-height: 1.85;
+    color: var(--acct-ink);
+}
+
+.acct .acct-text > :first-child { margin-top: 0; }
+.acct .acct-text > :last-child { margin-bottom: 0; }
+
+.acct .acct-text.is-in { animation: acct-in .3s ease-out both; }
+@keyframes acct-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* نغمات الفقاعة */
+.acct .acct-bubble[data-tone="ok"] { background: #e6f2ea; border-color: var(--acct-green2); box-shadow: 4px 4px 0 var(--acct-green2); }
+.acct .acct-bubble[data-tone="ok"]::after { background: #e6f2ea; border-color: var(--acct-green2); }
+.acct .acct-bubble[data-tone="bad"] { background: #fbe4de; border-color: var(--acct-red); box-shadow: 4px 4px 0 var(--acct-red); }
+.acct .acct-bubble[data-tone="bad"]::after { background: #fbe4de; border-color: var(--acct-red); }
+.acct .acct-bubble[data-tone="hint"] { background: #fff3c4; border-color: var(--acct-ink); }
+.acct .acct-bubble[data-tone="hint"]::after { background: #fff3c4; }
+
+/* ---- الختم: صح / غلط ---- */
+.acct .acct-stamp {
+    position: absolute;
+    bottom: 4%;
+    inset-inline-end: -10%;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border: 3px solid currentColor;
+    border-radius: 10px;
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+    transform: rotate(-12deg);
+    background: rgba(251, 246, 230, .9);
+    animation: acct-stamp-in .38s cubic-bezier(.2, 1.7, .4, 1) both;
+    pointer-events: none;
+}
+
+.acct .acct-stamp[data-kind="ok"] { color: var(--acct-green); }
+.acct .acct-stamp[data-kind="bad"] { color: var(--acct-red); }
+.acct .acct-stamp[data-kind="hint"] { color: var(--acct-blue); }
+
+@keyframes acct-stamp-in {
+    from { opacity: 0; transform: rotate(-12deg) scale(2.2); }
+    to { opacity: .92; transform: rotate(-12deg) scale(1); }
+}
+
+.acct .acct-stamp.is-out { animation: acct-stamp-out .3s ease-in both; }
+@keyframes acct-stamp-out {
+    to { opacity: 0; transform: rotate(-12deg) scale(.6); }
+}
+
+/* ---- شريط التحكم ---- */
+.acct .acct-bar[hidden] { display: none; }
+
+.acct .acct-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.acct .acct-btn, .acct-bar .acct-btn {
+    min-height: 40px !important;
+    padding: 0 14px !important;
+    border: 2px solid var(--acct-ink, #2a2118) !important;
+    border-radius: 8px !important;
+    background: #fff !important;
+    color: var(--acct-ink, #2a2118) !important;
+    font-family: inherit !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    cursor: pointer !important;
+    box-shadow: 2px 2px 0 var(--acct-ink, #2a2118) !important;
+    transition: transform .14s, box-shadow .14s, background .2s;
+}
+
+.acct .acct-btn, .acct-bar .acct-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--acct-ink, #2a2118) !important; }
+.acct .acct-btn, .acct-bar .acct-btn:active { transform: translate(2px, 2px); box-shadow: none !important; }
+.acct .acct-btn, .acct-bar .acct-btn:disabled { opacity: .4; cursor: default !important; box-shadow: none !important; transform: none; }
+.acct .acct-btn, .acct-bar .acct-btn.is-main { background-color: var(--acct-green, #1f6b4f) !important; color: #fff !important; border-color: var(--acct-green2, #174d39) !important; }
+
+.acct .acct-dots, .acct-bar .acct-dots {
+    display: flex;
+    direction: ltr;
+    gap: 6px;
+    margin-inline-start: auto;
+    align-items: center;
+}
+
+.acct .acct-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(42, 33, 24, .22);
+    transition: background .2s, transform .2s;
+}
+
+.acct .acct-dot.on { background: var(--acct-red); transform: scale(1.25); }
+
+/* ---- إبراز العنصر اللي الشخصية بتتكلم عنه ---- */
+.acct .acct-target {
+    position: relative;
+    outline: 2px dashed var(--acct-red, #c4321f);
+    outline-offset: 5px;
+    border-radius: 4px;
+    animation: acct-target 1.8s ease-in-out infinite;
+}
+
+@keyframes acct-target {
+    0%, 100% { outline-color: rgba(196, 50, 31, .85); }
+    50% { outline-color: rgba(196, 50, 31, .25); }
+}
+
+/* ---- مظهر مصغّر ---- */
+.acct[data-size="sm"] { --acct-size: 110px; }
+.acct[data-size="md"] { --acct-size: 150px; }
+.acct[data-size="lg"] { --acct-size: 200px; }
+
+@media (max-width: 560px) {
+    .acct { --acct-size: 104px; --acct-gap: 10px; }
+    .acct-text { font-size: 14px; line-height: 1.8; }
+    .acct-bubble { padding: 10px 12px; }
+    .acct-stamp { width: 44px; height: 44px; font-size: 22px; }
+    .acct-btn { min-height: 38px; padding: 0 10px; font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .acct *, .acct *::after { animation: none !important; transition: none !important; }
+}
+html, body, #root { margin: 0; min-height: 100%; }
+body { background: #f4edd9; }
+.wl { --ink:#2a2118; --ink2:#6b5f4a; --paper:#fbf6e6; --green:#1f6b4f; --green2:#174d39; --red:#c4321f; --blue:#2b3a8c;
+  position: relative; min-height: 100vh; box-sizing: border-box; padding: 20px 14px 110px; color: var(--ink); line-height: 1.8;
+  font-family: "Segoe UI", Tahoma, system-ui, sans-serif;
+  background: repeating-linear-gradient(transparent 0 35px, rgba(43,58,140,.10) 35px 36px), #f4edd9; }
+.wl *, .wl *::before, .wl *::after { box-sizing: border-box; }
+.wl > * { max-width: 860px; margin-inline: auto; }
+.wl-hero { position: relative; overflow: hidden; background: var(--paper); border: 2px solid var(--ink); border-radius: 6px 22px 6px 22px; box-shadow: 6px 6px 0 var(--ink); padding: 30px 18px 22px; text-align: center; }
+.wl-hero > * { position: relative; }
+.wl-hero::before { content:''; position:absolute; inset:0; background: repeating-linear-gradient(transparent 0 27px, rgba(43,58,140,.12) 27px 28px); }
+.wl-stamp { position: absolute; top: 14px; inset-inline-end: 12px; border: 2px solid var(--red); color: var(--red); font-size: 11px; font-weight: 800; padding: 2px 8px; transform: rotate(-7deg); animation: wl-stamp .6s ease-out both; }
+.wl-kicker { margin: 26px 0 8px; font-size: 12px; font-weight: 700; color: var(--ink2); }
+.wl h1 { margin: 0; font-size: clamp(34px, 9vw, 64px); line-height: 1.2; font-weight: 800; }
+.wl h1 span { position: relative; display: inline-block; color: var(--green); }
+.wl h1 span::after { content:''; position:absolute; inset-inline:-4px; bottom:4px; height:.3em; background: rgba(255,214,60,.55); z-index:-1; transform: skewX(-8deg); }
+.wl-sub { max-width: 540px; margin: 12px auto 18px; color: var(--ink2); }
+.wl-hero .acct { max-width: 520px; margin-inline: auto; text-align: start; }
+.wl-counts { display: grid; grid-template-columns: repeat(3, 1fr); margin: 20px 0 16px; border: 2px solid var(--ink); background: rgba(255,255,255,.6); }
+.wl-counts div { padding: 8px 4px; border-inline-start: 1px solid var(--ink); }
+.wl-counts div:first-child { border-inline-start: 0; }
+.wl-counts b { display: block; font-size: 28px; color: var(--blue); line-height: 1.3; }
+.wl-counts small { font-size: 12px; color: var(--ink2); }
+.wl-wa-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 8px 18px; border: 2px solid var(--ink); border-radius: 8px; background: var(--green); color: #fff; font-weight: 800; text-decoration: none; box-shadow: 3px 3px 0 var(--ink); transition: transform .14s, box-shadow .14s; }
+.wl-wa-btn:active, .wl-go:active, .wl-fab:active { transform: translate(3px,3px); box-shadow: none; }
+.wl-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.wl-nav a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px; border: 2px solid var(--ink); border-radius: 12px 12px 0 0; background: #e6dcbc; color: var(--ink); font-size: 13px; font-weight: 700; text-decoration: none; }
+.wl-nav a span { color: var(--red); font-weight: 800; }
+.wl-card { position: relative; margin-top: 26px; padding: 18px 18px 18px 18px; background: var(--paper); border: 2px solid var(--ink); border-radius: 4px 16px 4px 16px; box-shadow: 5px 5px 0 var(--ink); animation: wl-rise .5s ease-out both; scroll-margin-top: 80px; }
+.wl-card::before { content:''; position:absolute; top:0; bottom:0; inset-inline-start:16px; width:2px; background: rgba(196,50,31,.5); pointer-events: none; }
+.wl-card > * { position: relative; }
+.wl-card > * { margin-inline-start: 22px; }
+.wl-sym { margin-inline-start: auto; font-size: 28px; font-weight: 800; color: transparent; -webkit-text-stroke: 1.5px rgba(43,58,140,.4); white-space: nowrap; }
+.wl-card h2 { margin: 0 0 6px; font-size: 22px; line-height: 1.4; display: flex; align-items: center; gap: 10px; }
+.wl-card h2 small { display: block; font-size: 12px; color: var(--ink2); font-weight: 600; text-align: start; }
+.wl-num { display: inline-grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50% 50% 50% 4px; background: var(--red); color: #fff; font-weight: 800; transform: rotate(-6deg); }
+.wl-desc { margin-block: 0 10px; padding: 8px 10px; background: rgba(255,214,60,.28); }
+.wl-chips { list-style: none; padding: 0; margin-block: 0 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.wl-chips li { padding: 0 10px; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; font-size: 12.5px; font-weight: 700; }
+.wl-say { margin-block-end: 12px; }
+.wl-say .acct { --acct-size: 96px; }
+.wl-go { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 14px; border: 2px solid var(--ink); border-radius: 8px; background: var(--green); color: #fff; font-weight: 800; text-decoration: none; box-shadow: 3px 3px 0 var(--ink); transition: transform .14s, box-shadow .14s; }
+.wl-exams { margin-block-start: 14px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 8px; background: rgba(255,255,255,.7); color: var(--ink2); font-size: 13.5px; display: grid; gap: 8px; }
+.wl-exams b { color: var(--red); font-size: 14px; }
+.wl-go-exam { background: var(--red); text-align: center; }
+.wl-foot { margin-top: 24px; text-align: center; font-size: 12.5px; color: var(--ink2); }
+.wl-fab { position: fixed; bottom: 16px; inset-inline-start: 16px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 16px 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: #25a244; color: #fff; font-weight: 800; font-size: 14px; text-decoration: none; box-shadow: 4px 4px 0 var(--ink); transition: transform .14s, box-shadow .14s; }
+.wl a:focus-visible { outline: 3px solid rgba(255,214,60,.9); outline-offset: 2px; }
+@keyframes wl-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes wl-stamp { from { opacity: 0; transform: rotate(-7deg) scale(2.2); } to { opacity: 1; transform: rotate(-7deg) scale(1); } }
+@media (min-width: 768px) {
+  .wl { padding: 32px 24px 120px; }
+  .wl-hero { padding: 40px 36px 28px; }
+  .wl-card { padding: 22px 28px; }
+  .wl-card::before { inset-inline-start: 22px; }
+  .wl-card > * { margin-inline-start: 28px; }
+  .wl-go { display: inline-flex; width: auto; padding-inline: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .wl *, .wl-card, .wl-stamp { animation: none !important; transition: none !important; } }
+.wl-say .acct { flex-wrap: nowrap; align-items: center; --acct-size: 84px; --acct-gap: 8px; }
+.wl-say .acct .acct-talk { min-width: 0; flex: 1 1 auto; }
+@media (min-width: 768px) { .wl-go-exam { justify-self: start; } }
+
+.acct-fig svg *{animation-play-state:running}</style></head><body><div id="root"><div class="wl" dir="rtl">
+<header class="wl-hero"><div class="wl-stamp" aria-hidden="true">كلية التجارة</div>
+<p class="wl-kicker">جامعة دمياط · كلية التجارة · الفرقة الأولى</p>
+<h1>أهلاً بيك في <span>كراسة المحاسب</span></h1>
+<p class="wl-sub">موقع للمحاسبين وطلاب الفرقة الأولى تجارة. سبع مواد، لكل مادة شرح تفاعلي بالمحاكاة والأنيميشن، ومعاك SMSM يشرحلك خطوة خطوة.</p>
+<div class="acct" data-side="start" data-size="md"><div class="acct-fig"><span><svg xmlns="http://www.w3.org/2000/svg" class="acct-svg" viewBox="0 0 200 250" role="img" aria-hidden="true" focusable="false">
+  <style>
+    /* ---- character paint (self-contained: works inside a site, or as a standalone .svg) ---- */
+    .acct-svg .ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .thin { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .skin { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .shirt { fill: var(--acct-shirt, #fffdf4); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .hair { fill: var(--acct-hair, #2a2118); stroke: var(--acct-ink, #2a2118); stroke-width: 2; stroke-linejoin: round; }
+    .acct-svg .tie { fill: var(--acct-tie, #1f6b4f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; stroke-linejoin: round; }
+    .acct-svg .lens { fill: var(--acct-lens, rgba(43, 58, 140, .10)); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .white { fill: #fff; stroke: var(--acct-ink, #2a2118); stroke-width: 1.6; }
+    .acct-svg .blush { fill: rgba(196, 50, 31, .16); }
+    .acct-svg .arm-ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 13; stroke-linecap: round; }
+    .acct-svg .arm-fill { fill: none; stroke: var(--acct-shirt, #fffdf4); stroke-width: 8.4; stroke-linecap: round; }
+    .acct-svg .hand { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .paper { fill: var(--acct-paper, #fbf6e6); stroke: var(--acct-ink, #2a2118); stroke-width: 2; }
+    .acct-svg .red { fill: var(--acct-red, #c4321f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .yellow { fill: var(--acct-yellow, #ffd63c); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .blue { fill: var(--acct-blue, #2b3a8c); }
+    /* variant groups: hidden until the kit switches one on */
+    .acct-svg [data-m], .acct-svg [data-p], .acct-svg [data-h] { display: none; }
+    .acct-svg [data-m="neutral"], .acct-svg [data-p="idle"], .acct-svg [data-h="idle"] { display: inline; }
+    /* life: breathing, blinking, waving */
+    .acct-svg .fig { transform-box: fill-box; transform-origin: 50% 100%; animation: acct-breathe 4.6s ease-in-out infinite; }
+    @keyframes acct-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.6px) scale(1.006); } }
+    .acct-svg .eyes-open { transform-box: fill-box; transform-origin: center; animation: acct-blink 5.2s infinite; }
+    @keyframes acct-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+    .acct-svg .wave-hand { transform-box: fill-box; transform-origin: 30% 90%; animation: acct-wave 1.15s ease-in-out infinite; }
+    @keyframes acct-wave { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
+    .acct-svg .dots circle { animation: acct-dot 2.4s ease-in-out infinite; }
+    .acct-svg .dots circle:nth-child(2) { animation-delay: .3s; }
+    .acct-svg .dots circle:nth-child(3) { animation-delay: .6s; }
+    @keyframes acct-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+    .acct-svg .spark { transform-box: fill-box; transform-origin: center; animation: acct-spark 1.8s ease-in-out infinite; }
+    .acct-svg .spark:nth-of-type(2) { animation-delay: .35s; }
+    .acct-svg .spark:nth-of-type(3) { animation-delay: .7s; }
+    @keyframes acct-spark { 0%, 100% { transform: scale(.7) rotate(0); opacity: .5; } 50% { transform: scale(1.15) rotate(18deg); opacity: 1; } }
+    .acct-svg .drop { animation: acct-drop 2.2s ease-in-out infinite; }
+    @keyframes acct-drop { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(3px); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .acct-svg *, .acct-svg *::before { animation: none !important; } }
+  </style>
+
+  <ellipse cx="100" cy="240" rx="54" ry="6.5" fill="rgba(42,33,24,.10)"/>
+
+  <g class="fig">
+    <!-- ============ arms (drawn behind the torso) ============ -->
+    <g data-p="idle" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+    </g>
+    <g data-p="wave" style="display:inline">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C158 140 166 122 166 108"/><path class="arm-fill" d="M142 152 C158 140 166 122 166 108"/>
+    </g>
+    <g data-p="point" style="display:none">
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+      <path class="arm-ink" d="M58 151 C42 149 26 147 18 145"/><path class="arm-fill" d="M58 151 C42 149 26 147 18 145"/>
+    </g>
+    <g data-p="write" style="display:none">
+      <path class="arm-ink" d="M58 154 C60 172 68 182 78 188"/><path class="arm-fill" d="M58 154 C60 172 68 182 78 188"/>
+      <path class="arm-ink" d="M142 154 C140 172 132 182 122 188"/><path class="arm-fill" d="M142 154 C140 172 132 182 122 188"/>
+    </g>
+    <g data-p="think" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C150 140 144 124 131 112"/><path class="arm-fill" d="M142 152 C150 140 144 124 131 112"/>
+    </g>
+    <g data-p="thumbsup" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 154 C154 164 158 178 154 186"/><path class="arm-fill" d="M142 154 C154 164 158 178 154 186"/>
+    </g>
+    <g data-p="shrug" style="display:none">
+      <path class="arm-ink" d="M58 154 C46 160 34 170 28 182"/><path class="arm-fill" d="M58 154 C46 160 34 170 28 182"/>
+      <path class="arm-ink" d="M142 154 C154 160 166 170 172 182"/><path class="arm-fill" d="M142 154 C154 160 166 170 172 182"/>
+    </g>
+    <g data-p="celebrate" style="display:none">
+      <path class="arm-ink" d="M58 150 C44 132 36 114 38 100"/><path class="arm-fill" d="M58 150 C44 132 36 114 38 100"/>
+      <path class="arm-ink" d="M142 150 C156 132 164 114 162 100"/><path class="arm-fill" d="M142 150 C156 132 164 114 162 100"/>
+    </g>
+
+    <!-- ============ neck, torso, collar, tie, pocket ============ -->
+    <path class="skin" d="M88 104 L88 130 Q100 139 112 130 L112 104 Z"/>
+    <path class="shirt" d="M54 156 C56 138 74 130 100 130 C126 130 144 138 146 156 L152 214 Q154 236 136 236 L64 236 Q46 236 48 214 Z"/>
+    <path d="M78 134 C71 143 66 153 64 165 M122 134 C129 143 134 153 136 165" fill="none" stroke="rgba(42,33,24,.16)" stroke-width="2" stroke-linecap="round"/>
+    <path class="shirt" d="M100 134 L84 130 L92 151 Q98 147 100 141 Z"/>
+    <path class="shirt" d="M100 134 L116 130 L108 151 Q102 147 100 141 Z"/>
+    <path class="tie" d="M100 137 L94 143 L100 152 L106 143 Z"/>
+    <path class="tie" d="M96 149 L104 149 L108 197 L100 205 L92 197 Z"/>
+    <path class="thin" d="M98 156 L102 156 M97 166 L103 166 M96 176 L104 176" stroke="rgba(255,255,255,.45)"/>
+    <rect class="shirt" x="58" y="182" width="19" height="21" rx="3"/>
+    <rect class="yellow" x="63" y="173" width="5" height="12" rx="1.5"/>
+    <path class="thin" d="M58 182 L77 182"/>
+
+    <!-- ============ head ============ -->
+    <g>
+      <ellipse class="skin" cx="66" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="134" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="100" cy="74" rx="37" ry="43"/>
+      <path class="hair" d="M63.5 68 C61 38 79 25 100 25 C121 25 139 38 136.5 68 C132 53 126 45 117 42 C109 49 95 53 81 52 C73 53 66 60 63.5 68 Z"/>
+      <path d="M96 29 C92 37 87 44 80 48" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"/>
+
+      <g data-m="neutral" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle class="eyes-open" cx="85" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle cx="86.6" cy="72.4" r="1.1" fill="#fff"/>
+        <circle cx="116.6" cy="72.4" r="1.1" fill="#fff"/>
+        <path class="ink" d="M75 54 Q84 48 93 53"/>
+        <path class="ink" d="M107 53 Q116 48 125 54"/>
+        <path class="ink" d="M92 101 Q100 108 108 101"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="happy" style="display:inline">
+        <path class="ink" d="M78 76 Q84.5 68 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 68 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="white" d="M88 98 Q100 114 112 98 Z"/>
+        <path class="ink" d="M88 98 Q100 114 112 98"/>
+        <ellipse class="blush" cx="71" cy="91" rx="7" ry="4"/>
+        <ellipse class="blush" cx="129" cy="91" rx="7" ry="4"/>
+      </g>
+
+      <g data-m="thinking" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="70.5" r="3.3" fill="#2a2118"/>
+        <circle cx="115" cy="70.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M74 52 Q84 46 93 50"/>
+        <path class="ink" d="M107 50 Q117 44 126 50"/>
+        <path class="ink" d="M93 103 Q100 100 107 103"/>
+        <g class="dots" fill="none" stroke="var(--acct-ink,#2a2118)" stroke-width="2">
+          <circle cx="146" cy="44" r="2.6"/>
+          <circle cx="154" cy="34" r="3.6"/>
+          <circle cx="164" cy="22" r="4.8"/>
+        </g>
+      </g>
+
+      <g data-m="surprised" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="7.6" ry="8.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="7.6" ry="8.2"/>
+        <circle cx="85" cy="74" r="2.6" fill="#2a2118"/>
+        <circle cx="115" cy="74" r="2.6" fill="#2a2118"/>
+        <path class="ink" d="M74 49 Q84 42 93 47"/>
+        <path class="ink" d="M107 47 Q116 42 126 49"/>
+        <ellipse class="ink" cx="100" cy="104" rx="5.2" ry="6.2"/>
+      </g>
+
+      <g data-m="oops" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="75.5" r="3.1" fill="#2a2118"/>
+        <circle cx="115" cy="75.5" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 54 Q84 57 93 51"/>
+        <path class="ink" d="M107 51 Q116 57 126 54"/>
+        <path class="ink" d="M91 104 Q96 99 100 104 Q104 109 109 104"/>
+        <g class="drop"><path class="blue" d="M143 56 C143 56 149 65 149 68.5 A6 6 0 0 1 137 68.5 C137 65 143 56 143 56 Z"/></g>
+      </g>
+
+      <g data-m="celebrate" style="display:none">
+        <path class="ink" d="M78 76 Q84.5 67 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 67 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 51 Q84 45 93 50"/>
+        <path class="ink" d="M107 50 Q116 45 125 51"/>
+        <path class="white" d="M87 97 Q100 116 113 97 Z"/>
+        <path class="ink" d="M87 97 Q100 116 113 97"/>
+        <ellipse class="blush" cx="70" cy="91" rx="7.5" ry="4.2"/>
+        <ellipse class="blush" cx="130" cy="91" rx="7.5" ry="4.2"/>
+        <g stroke-width="2.4" stroke-linecap="round">
+          <path class="spark" d="M36 46 L36 36 M31 41 L41 41" stroke="#c4321f"/>
+          <path class="spark" d="M164 40 L164 30 M159 35 L169 35" stroke="#1f6b4f"/>
+          <path class="spark" d="M150 62 L150 54 M146 58 L154 58" stroke="#ffd63c"/>
+        </g>
+      </g>
+
+      <g data-m="wink" style="display:none">
+        <path class="ink" d="M78 75 Q84.5 69 91 75" stroke-width="3"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="ink" d="M91 101 Q100 110 110 100"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="serious" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="6.6"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="6.6"/>
+        <circle class="eyes-open" cx="85" cy="74" r="3.1" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 50 L93 55"/>
+        <path class="ink" d="M126 50 L107 55"/>
+        <path class="ink" d="M93 103 L107 103"/>
+      </g>
+
+      <rect class="lens" x="72" y="60" width="25" height="26" rx="9"/>
+      <rect class="lens" x="103" y="60" width="25" height="26" rx="9"/>
+      <path class="ink" d="M97 70 Q100 66 103 70"/>
+      <path class="thin" d="M72 68 L63 66"/>
+      <path class="thin" d="M128 68 L137 66"/>
+      <path class="ink" d="M96.5 86 Q100 92 103.5 86.5"/>
+      <path class="yellow" d="M139 66 L147 50 L152 53 L144 69 Z"/>
+      <path class="ink" d="M147 50 L152 53" stroke-width="2"/>
+    </g>
+
+    <!-- ============ hands and props (drawn in front) ============ -->
+    <g data-h="idle" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <circle class="hand" cx="164" cy="215" r="7.6"/>
+    </g>
+
+    <g data-h="wave" style="display:inline">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <g class="wave-hand">
+        <circle class="hand" cx="166" cy="101" r="8"/>
+        <path class="thin" d="M163 95 L162 89 M168 94 L169 88 M173 96 L176 91"/>
+      </g>
+    </g>
+
+    <g data-h="point" style="display:none">
+      <circle class="hand" cx="169" cy="214" r="7.6"/>
+      <circle class="hand" cx="15" cy="144" r="7.2"/>
+      <rect class="hand" x="3" y="140.5" width="13" height="5.5" rx="2.75"/>
+    </g>
+
+    <g data-h="write" style="display:none">
+      <path class="ink" d="M101 216 L140 177" stroke-width="8"/>
+      <path d="M101 216 L140 177" stroke="var(--acct-yellow,#ffd63c)" stroke-width="5" stroke-linecap="round"/>
+      <path class="red" d="M101 216 L95 219 L102 222 Z"/>
+      <path class="ink" d="M136 173 L141 178" stroke-width="6"/>
+      <rect class="red" x="62" y="188" width="76" height="46" rx="4"/>
+      <rect class="paper" x="68" y="193" width="64" height="36" rx="2"/>
+      <path d="M74 202 H126 M74 210 H126 M74 218 H112" stroke="rgba(43,58,140,.35)" stroke-width="1.6"/>
+      <path d="M68 193 L68 229" stroke="rgba(42,33,24,.35)" stroke-width="1.6"/>
+      <circle class="hand" cx="76" cy="189" r="7.2"/>
+      <circle class="hand" cx="127" cy="191" r="7.2"/>
+    </g>
+
+    <g data-h="think" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="131" cy="108" r="7.4"/>
+    </g>
+
+    <g data-h="thumbsup" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="152" cy="188" r="7.8"/>
+      <rect class="hand" x="148" y="168" width="8" height="17" rx="4"/>
+      <path class="thin" d="M148 172 L144 174"/>
+    </g>
+
+    <g data-h="shrug" style="display:none">
+      <circle class="hand" cx="26" cy="187" r="7"/>
+      <path class="thin" d="M19 184 L14 181 M26 180 L26 174 M33 184 L38 181"/>
+      <circle class="hand" cx="174" cy="187" r="7"/>
+      <path class="thin" d="M181 184 L186 181 M174 180 L174 174 M167 184 L162 181"/>
+    </g>
+
+    <g data-h="celebrate" style="display:none">
+      <circle class="hand" cx="38" cy="93" r="7.6"/>
+      <circle class="hand" cx="162" cy="93" r="7.6"/>
+    </g>
+  </g>
+</svg></span></div><div class="acct-talk"><div class="acct-name">SMSM</div><div class="acct-bubble" data-tone="plain" role="status"><p class="acct-text">أهلاً بيك! أنا SMSM. اختار مادة من تحت وأنا معاك.</p></div></div></div>
+<div class="wl-counts"><div><b>٧</b><small>مواد</small></div><div><b>٧</b><small>مواقع شرح</small></div><div><b>١٠</b><small>امتحانات لكل مادة</small></div></div>
+<a class="wl-wa-btn" href="https://wa.me/201029393800" target="_blank" rel="noopener noreferrer">محتاج مساعدة؟ كلّمنا على واتساب</a></header>
+<nav class="wl-nav" aria-label="المواد"><a href="#s1"><span>١</span>أصول المحاسبة المالية</a><a href="#s2"><span>٢</span>مبادئ الإدارة</a><a href="#s3"><span>٣</span>مبادئ الاقتصاد الجزئي</a><a href="#s4"><span>٤</span>رياضيات الأعمال</a><a href="#s5"><span>٥</span>تطبيقات الحاسب</a><a href="#s6"><span>٦</span>السلوك التنظيمي</a><a href="#s7"><span>٧</span>المبادئ القانونية</a></nav>
+<section class="wl-card" id="s1" aria-labelledby="t1">
+<h2 id="t1"><span class="wl-num">١</span><span>أصول المحاسبة المالية<small dir="ltr">Accounting</small></span><span class="wl-sym" aria-hidden="true" dir="ltr">Dr / Cr</span></h2>
+<p class="wl-desc">أساس كل محاسب: إزاي تسجّل العمليات المالية في الدفاتر، وتعمل ميزان المراجعة والقوائم المالية بطريقة صح.</p>
+<ul class="wl-chips"><li>القيد المزدوج</li><li>دفتر اليومية والأستاذ</li><li>ميزان المراجعة</li><li>القوائم المالية</li></ul>
+<div class="wl-say"><div class="acct" data-side="start" data-size="sm"><div class="acct-fig"><span><svg xmlns="http://www.w3.org/2000/svg" class="acct-svg" viewBox="0 0 200 250" role="img" aria-hidden="true" focusable="false">
+  <style>
+    /* ---- character paint (self-contained: works inside a site, or as a standalone .svg) ---- */
+    .acct-svg .ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .thin { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .skin { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .shirt { fill: var(--acct-shirt, #fffdf4); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .hair { fill: var(--acct-hair, #2a2118); stroke: var(--acct-ink, #2a2118); stroke-width: 2; stroke-linejoin: round; }
+    .acct-svg .tie { fill: var(--acct-tie, #1f6b4f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; stroke-linejoin: round; }
+    .acct-svg .lens { fill: var(--acct-lens, rgba(43, 58, 140, .10)); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .white { fill: #fff; stroke: var(--acct-ink, #2a2118); stroke-width: 1.6; }
+    .acct-svg .blush { fill: rgba(196, 50, 31, .16); }
+    .acct-svg .arm-ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 13; stroke-linecap: round; }
+    .acct-svg .arm-fill { fill: none; stroke: var(--acct-shirt, #fffdf4); stroke-width: 8.4; stroke-linecap: round; }
+    .acct-svg .hand { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .paper { fill: var(--acct-paper, #fbf6e6); stroke: var(--acct-ink, #2a2118); stroke-width: 2; }
+    .acct-svg .red { fill: var(--acct-red, #c4321f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .yellow { fill: var(--acct-yellow, #ffd63c); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .blue { fill: var(--acct-blue, #2b3a8c); }
+    /* variant groups: hidden until the kit switches one on */
+    .acct-svg [data-m], .acct-svg [data-p], .acct-svg [data-h] { display: none; }
+    .acct-svg [data-m="neutral"], .acct-svg [data-p="idle"], .acct-svg [data-h="idle"] { display: inline; }
+    /* life: breathing, blinking, waving */
+    .acct-svg .fig { transform-box: fill-box; transform-origin: 50% 100%; animation: acct-breathe 4.6s ease-in-out infinite; }
+    @keyframes acct-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.6px) scale(1.006); } }
+    .acct-svg .eyes-open { transform-box: fill-box; transform-origin: center; animation: acct-blink 5.2s infinite; }
+    @keyframes acct-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+    .acct-svg .wave-hand { transform-box: fill-box; transform-origin: 30% 90%; animation: acct-wave 1.15s ease-in-out infinite; }
+    @keyframes acct-wave { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
+    .acct-svg .dots circle { animation: acct-dot 2.4s ease-in-out infinite; }
+    .acct-svg .dots circle:nth-child(2) { animation-delay: .3s; }
+    .acct-svg .dots circle:nth-child(3) { animation-delay: .6s; }
+    @keyframes acct-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+    .acct-svg .spark { transform-box: fill-box; transform-origin: center; animation: acct-spark 1.8s ease-in-out infinite; }
+    .acct-svg .spark:nth-of-type(2) { animation-delay: .35s; }
+    .acct-svg .spark:nth-of-type(3) { animation-delay: .7s; }
+    @keyframes acct-spark { 0%, 100% { transform: scale(.7) rotate(0); opacity: .5; } 50% { transform: scale(1.15) rotate(18deg); opacity: 1; } }
+    .acct-svg .drop { animation: acct-drop 2.2s ease-in-out infinite; }
+    @keyframes acct-drop { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(3px); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .acct-svg *, .acct-svg *::before { animation: none !important; } }
+  </style>
+
+  <ellipse cx="100" cy="240" rx="54" ry="6.5" fill="rgba(42,33,24,.10)"/>
+
+  <g class="fig">
+    <!-- ============ arms (drawn behind the torso) ============ -->
+    <g data-p="idle" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+    </g>
+    <g data-p="wave" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C158 140 166 122 166 108"/><path class="arm-fill" d="M142 152 C158 140 166 122 166 108"/>
+    </g>
+    <g data-p="point" style="display:inline">
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+      <path class="arm-ink" d="M58 151 C42 149 26 147 18 145"/><path class="arm-fill" d="M58 151 C42 149 26 147 18 145"/>
+    </g>
+    <g data-p="write" style="display:none">
+      <path class="arm-ink" d="M58 154 C60 172 68 182 78 188"/><path class="arm-fill" d="M58 154 C60 172 68 182 78 188"/>
+      <path class="arm-ink" d="M142 154 C140 172 132 182 122 188"/><path class="arm-fill" d="M142 154 C140 172 132 182 122 188"/>
+    </g>
+    <g data-p="think" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C150 140 144 124 131 112"/><path class="arm-fill" d="M142 152 C150 140 144 124 131 112"/>
+    </g>
+    <g data-p="thumbsup" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 154 C154 164 158 178 154 186"/><path class="arm-fill" d="M142 154 C154 164 158 178 154 186"/>
+    </g>
+    <g data-p="shrug" style="display:none">
+      <path class="arm-ink" d="M58 154 C46 160 34 170 28 182"/><path class="arm-fill" d="M58 154 C46 160 34 170 28 182"/>
+      <path class="arm-ink" d="M142 154 C154 160 166 170 172 182"/><path class="arm-fill" d="M142 154 C154 160 166 170 172 182"/>
+    </g>
+    <g data-p="celebrate" style="display:none">
+      <path class="arm-ink" d="M58 150 C44 132 36 114 38 100"/><path class="arm-fill" d="M58 150 C44 132 36 114 38 100"/>
+      <path class="arm-ink" d="M142 150 C156 132 164 114 162 100"/><path class="arm-fill" d="M142 150 C156 132 164 114 162 100"/>
+    </g>
+
+    <!-- ============ neck, torso, collar, tie, pocket ============ -->
+    <path class="skin" d="M88 104 L88 130 Q100 139 112 130 L112 104 Z"/>
+    <path class="shirt" d="M54 156 C56 138 74 130 100 130 C126 130 144 138 146 156 L152 214 Q154 236 136 236 L64 236 Q46 236 48 214 Z"/>
+    <path d="M78 134 C71 143 66 153 64 165 M122 134 C129 143 134 153 136 165" fill="none" stroke="rgba(42,33,24,.16)" stroke-width="2" stroke-linecap="round"/>
+    <path class="shirt" d="M100 134 L84 130 L92 151 Q98 147 100 141 Z"/>
+    <path class="shirt" d="M100 134 L116 130 L108 151 Q102 147 100 141 Z"/>
+    <path class="tie" d="M100 137 L94 143 L100 152 L106 143 Z"/>
+    <path class="tie" d="M96 149 L104 149 L108 197 L100 205 L92 197 Z"/>
+    <path class="thin" d="M98 156 L102 156 M97 166 L103 166 M96 176 L104 176" stroke="rgba(255,255,255,.45)"/>
+    <rect class="shirt" x="58" y="182" width="19" height="21" rx="3"/>
+    <rect class="yellow" x="63" y="173" width="5" height="12" rx="1.5"/>
+    <path class="thin" d="M58 182 L77 182"/>
+
+    <!-- ============ head ============ -->
+    <g>
+      <ellipse class="skin" cx="66" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="134" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="100" cy="74" rx="37" ry="43"/>
+      <path class="hair" d="M63.5 68 C61 38 79 25 100 25 C121 25 139 38 136.5 68 C132 53 126 45 117 42 C109 49 95 53 81 52 C73 53 66 60 63.5 68 Z"/>
+      <path d="M96 29 C92 37 87 44 80 48" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"/>
+
+      <g data-m="neutral" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle class="eyes-open" cx="85" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle cx="86.6" cy="72.4" r="1.1" fill="#fff"/>
+        <circle cx="116.6" cy="72.4" r="1.1" fill="#fff"/>
+        <path class="ink" d="M75 54 Q84 48 93 53"/>
+        <path class="ink" d="M107 53 Q116 48 125 54"/>
+        <path class="ink" d="M92 101 Q100 108 108 101"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="happy" style="display:inline">
+        <path class="ink" d="M78 76 Q84.5 68 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 68 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="white" d="M88 98 Q100 114 112 98 Z"/>
+        <path class="ink" d="M88 98 Q100 114 112 98"/>
+        <ellipse class="blush" cx="71" cy="91" rx="7" ry="4"/>
+        <ellipse class="blush" cx="129" cy="91" rx="7" ry="4"/>
+      </g>
+
+      <g data-m="thinking" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="70.5" r="3.3" fill="#2a2118"/>
+        <circle cx="115" cy="70.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M74 52 Q84 46 93 50"/>
+        <path class="ink" d="M107 50 Q117 44 126 50"/>
+        <path class="ink" d="M93 103 Q100 100 107 103"/>
+        <g class="dots" fill="none" stroke="var(--acct-ink,#2a2118)" stroke-width="2">
+          <circle cx="146" cy="44" r="2.6"/>
+          <circle cx="154" cy="34" r="3.6"/>
+          <circle cx="164" cy="22" r="4.8"/>
+        </g>
+      </g>
+
+      <g data-m="surprised" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="7.6" ry="8.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="7.6" ry="8.2"/>
+        <circle cx="85" cy="74" r="2.6" fill="#2a2118"/>
+        <circle cx="115" cy="74" r="2.6" fill="#2a2118"/>
+        <path class="ink" d="M74 49 Q84 42 93 47"/>
+        <path class="ink" d="M107 47 Q116 42 126 49"/>
+        <ellipse class="ink" cx="100" cy="104" rx="5.2" ry="6.2"/>
+      </g>
+
+      <g data-m="oops" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="75.5" r="3.1" fill="#2a2118"/>
+        <circle cx="115" cy="75.5" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 54 Q84 57 93 51"/>
+        <path class="ink" d="M107 51 Q116 57 126 54"/>
+        <path class="ink" d="M91 104 Q96 99 100 104 Q104 109 109 104"/>
+        <g class="drop"><path class="blue" d="M143 56 C143 56 149 65 149 68.5 A6 6 0 0 1 137 68.5 C137 65 143 56 143 56 Z"/></g>
+      </g>
+
+      <g data-m="celebrate" style="display:none">
+        <path class="ink" d="M78 76 Q84.5 67 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 67 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 51 Q84 45 93 50"/>
+        <path class="ink" d="M107 50 Q116 45 125 51"/>
+        <path class="white" d="M87 97 Q100 116 113 97 Z"/>
+        <path class="ink" d="M87 97 Q100 116 113 97"/>
+        <ellipse class="blush" cx="70" cy="91" rx="7.5" ry="4.2"/>
+        <ellipse class="blush" cx="130" cy="91" rx="7.5" ry="4.2"/>
+        <g stroke-width="2.4" stroke-linecap="round">
+          <path class="spark" d="M36 46 L36 36 M31 41 L41 41" stroke="#c4321f"/>
+          <path class="spark" d="M164 40 L164 30 M159 35 L169 35" stroke="#1f6b4f"/>
+          <path class="spark" d="M150 62 L150 54 M146 58 L154 58" stroke="#ffd63c"/>
+        </g>
+      </g>
+
+      <g data-m="wink" style="display:none">
+        <path class="ink" d="M78 75 Q84.5 69 91 75" stroke-width="3"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="ink" d="M91 101 Q100 110 110 100"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="serious" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="6.6"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="6.6"/>
+        <circle class="eyes-open" cx="85" cy="74" r="3.1" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 50 L93 55"/>
+        <path class="ink" d="M126 50 L107 55"/>
+        <path class="ink" d="M93 103 L107 103"/>
+      </g>
+
+      <rect class="lens" x="72" y="60" width="25" height="26" rx="9"/>
+      <rect class="lens" x="103" y="60" width="25" height="26" rx="9"/>
+      <path class="ink" d="M97 70 Q100 66 103 70"/>
+      <path class="thin" d="M72 68 L63 66"/>
+      <path class="thin" d="M128 68 L137 66"/>
+      <path class="ink" d="M96.5 86 Q100 92 103.5 86.5"/>
+      <path class="yellow" d="M139 66 L147 50 L152 53 L144 69 Z"/>
+      <path class="ink" d="M147 50 L152 53" stroke-width="2"/>
+    </g>
+
+    <!-- ============ hands and props (drawn in front) ============ -->
+    <g data-h="idle" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <circle class="hand" cx="164" cy="215" r="7.6"/>
+    </g>
+
+    <g data-h="wave" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <g class="wave-hand">
+        <circle class="hand" cx="166" cy="101" r="8"/>
+        <path class="thin" d="M163 95 L162 89 M168 94 L169 88 M173 96 L176 91"/>
+      </g>
+    </g>
+
+    <g data-h="point" style="display:inline">
+      <circle class="hand" cx="169" cy="214" r="7.6"/>
+      <circle class="hand" cx="15" cy="144" r="7.2"/>
+      <rect class="hand" x="3" y="140.5" width="13" height="5.5" rx="2.75"/>
+    </g>
+
+    <g data-h="write" style="display:none">
+      <path class="ink" d="M101 216 L140 177" stroke-width="8"/>
+      <path d="M101 216 L140 177" stroke="var(--acct-yellow,#ffd63c)" stroke-width="5" stroke-linecap="round"/>
+      <path class="red" d="M101 216 L95 219 L102 222 Z"/>
+      <path class="ink" d="M136 173 L141 178" stroke-width="6"/>
+      <rect class="red" x="62" y="188" width="76" height="46" rx="4"/>
+      <rect class="paper" x="68" y="193" width="64" height="36" rx="2"/>
+      <path d="M74 202 H126 M74 210 H126 M74 218 H112" stroke="rgba(43,58,140,.35)" stroke-width="1.6"/>
+      <path d="M68 193 L68 229" stroke="rgba(42,33,24,.35)" stroke-width="1.6"/>
+      <circle class="hand" cx="76" cy="189" r="7.2"/>
+      <circle class="hand" cx="127" cy="191" r="7.2"/>
+    </g>
+
+    <g data-h="think" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="131" cy="108" r="7.4"/>
+    </g>
+
+    <g data-h="thumbsup" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="152" cy="188" r="7.8"/>
+      <rect class="hand" x="148" y="168" width="8" height="17" rx="4"/>
+      <path class="thin" d="M148 172 L144 174"/>
+    </g>
+
+    <g data-h="shrug" style="display:none">
+      <circle class="hand" cx="26" cy="187" r="7"/>
+      <path class="thin" d="M19 184 L14 181 M26 180 L26 174 M33 184 L38 181"/>
+      <circle class="hand" cx="174" cy="187" r="7"/>
+      <path class="thin" d="M181 184 L186 181 M174 180 L174 174 M167 184 L162 181"/>
+    </g>
+
+    <g data-h="celebrate" style="display:none">
+      <circle class="hand" cx="38" cy="93" r="7.6"/>
+      <circle class="hand" cx="162" cy="93" r="7.6"/>
+    </g>
+  </g>
+</svg></span></div><div class="acct-talk"><div class="acct-name">SMSM</div><div class="acct-bubble" data-tone="plain" role="status"><p class="acct-text">ابدأ من هنا لو أول مرة تدخل عالم المحاسبة.</p></div></div></div></div>
+<a class="wl-go" href="./accounting/study/">افتح موقع الشرح التفاعلي ←</a>
+<div class="wl-exams"><b>الامتحانات</b><span>١٠ امتحانات، كل امتحان ١٠٠ سؤال (صح وغلط، اختيار من متعدد، ومقالي)، وكل إجابة معاها شرح.</span>
+<a class="wl-go wl-go-exam" href="./accounting/exams/">افتح امتحانات أصول المحاسبة المالية ←</a></div>
+</section><section class="wl-card" id="s2" aria-labelledby="t2">
+<h2 id="t2"><span class="wl-num">٢</span><span>مبادئ الإدارة<small dir="ltr">Management</small></span><span class="wl-sym" aria-hidden="true" dir="ltr">⚙</span></h2>
+<p class="wl-desc">بتفهم فيها وظايف الإدارة الأساسية: التخطيط والتنظيم والتوجيه والرقابة، وإزاي المديرين بياخدوا قراراتهم.</p>
+<ul class="wl-chips"><li>التخطيط</li><li>التنظيم</li><li>التوجيه</li><li>الرقابة</li></ul>
+<div class="wl-say"><div class="acct" data-side="end" data-size="sm"><div class="acct-fig"><span><svg xmlns="http://www.w3.org/2000/svg" class="acct-svg" viewBox="0 0 200 250" role="img" aria-hidden="true" focusable="false">
+  <style>
+    /* ---- character paint (self-contained: works inside a site, or as a standalone .svg) ---- */
+    .acct-svg .ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .thin { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .skin { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .shirt { fill: var(--acct-shirt, #fffdf4); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .hair { fill: var(--acct-hair, #2a2118); stroke: var(--acct-ink, #2a2118); stroke-width: 2; stroke-linejoin: round; }
+    .acct-svg .tie { fill: var(--acct-tie, #1f6b4f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; stroke-linejoin: round; }
+    .acct-svg .lens { fill: var(--acct-lens, rgba(43, 58, 140, .10)); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .white { fill: #fff; stroke: var(--acct-ink, #2a2118); stroke-width: 1.6; }
+    .acct-svg .blush { fill: rgba(196, 50, 31, .16); }
+    .acct-svg .arm-ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 13; stroke-linecap: round; }
+    .acct-svg .arm-fill { fill: none; stroke: var(--acct-shirt, #fffdf4); stroke-width: 8.4; stroke-linecap: round; }
+    .acct-svg .hand { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .paper { fill: var(--acct-paper, #fbf6e6); stroke: var(--acct-ink, #2a2118); stroke-width: 2; }
+    .acct-svg .red { fill: var(--acct-red, #c4321f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .yellow { fill: var(--acct-yellow, #ffd63c); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .blue { fill: var(--acct-blue, #2b3a8c); }
+    /* variant groups: hidden until the kit switches one on */
+    .acct-svg [data-m], .acct-svg [data-p], .acct-svg [data-h] { display: none; }
+    .acct-svg [data-m="neutral"], .acct-svg [data-p="idle"], .acct-svg [data-h="idle"] { display: inline; }
+    /* life: breathing, blinking, waving */
+    .acct-svg .fig { transform-box: fill-box; transform-origin: 50% 100%; animation: acct-breathe 4.6s ease-in-out infinite; }
+    @keyframes acct-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.6px) scale(1.006); } }
+    .acct-svg .eyes-open { transform-box: fill-box; transform-origin: center; animation: acct-blink 5.2s infinite; }
+    @keyframes acct-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+    .acct-svg .wave-hand { transform-box: fill-box; transform-origin: 30% 90%; animation: acct-wave 1.15s ease-in-out infinite; }
+    @keyframes acct-wave { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
+    .acct-svg .dots circle { animation: acct-dot 2.4s ease-in-out infinite; }
+    .acct-svg .dots circle:nth-child(2) { animation-delay: .3s; }
+    .acct-svg .dots circle:nth-child(3) { animation-delay: .6s; }
+    @keyframes acct-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+    .acct-svg .spark { transform-box: fill-box; transform-origin: center; animation: acct-spark 1.8s ease-in-out infinite; }
+    .acct-svg .spark:nth-of-type(2) { animation-delay: .35s; }
+    .acct-svg .spark:nth-of-type(3) { animation-delay: .7s; }
+    @keyframes acct-spark { 0%, 100% { transform: scale(.7) rotate(0); opacity: .5; } 50% { transform: scale(1.15) rotate(18deg); opacity: 1; } }
+    .acct-svg .drop { animation: acct-drop 2.2s ease-in-out infinite; }
+    @keyframes acct-drop { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(3px); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .acct-svg *, .acct-svg *::before { animation: none !important; } }
+  </style>
+
+  <ellipse cx="100" cy="240" rx="54" ry="6.5" fill="rgba(42,33,24,.10)"/>
+
+  <g class="fig">
+    <!-- ============ arms (drawn behind the torso) ============ -->
+    <g data-p="idle" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+    </g>
+    <g data-p="wave" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C158 140 166 122 166 108"/><path class="arm-fill" d="M142 152 C158 140 166 122 166 108"/>
+    </g>
+    <g data-p="point" style="display:inline">
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+      <path class="arm-ink" d="M58 151 C42 149 26 147 18 145"/><path class="arm-fill" d="M58 151 C42 149 26 147 18 145"/>
+    </g>
+    <g data-p="write" style="display:none">
+      <path class="arm-ink" d="M58 154 C60 172 68 182 78 188"/><path class="arm-fill" d="M58 154 C60 172 68 182 78 188"/>
+      <path class="arm-ink" d="M142 154 C140 172 132 182 122 188"/><path class="arm-fill" d="M142 154 C140 172 132 182 122 188"/>
+    </g>
+    <g data-p="think" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C150 140 144 124 131 112"/><path class="arm-fill" d="M142 152 C150 140 144 124 131 112"/>
+    </g>
+    <g data-p="thumbsup" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 154 C154 164 158 178 154 186"/><path class="arm-fill" d="M142 154 C154 164 158 178 154 186"/>
+    </g>
+    <g data-p="shrug" style="display:none">
+      <path class="arm-ink" d="M58 154 C46 160 34 170 28 182"/><path class="arm-fill" d="M58 154 C46 160 34 170 28 182"/>
+      <path class="arm-ink" d="M142 154 C154 160 166 170 172 182"/><path class="arm-fill" d="M142 154 C154 160 166 170 172 182"/>
+    </g>
+    <g data-p="celebrate" style="display:none">
+      <path class="arm-ink" d="M58 150 C44 132 36 114 38 100"/><path class="arm-fill" d="M58 150 C44 132 36 114 38 100"/>
+      <path class="arm-ink" d="M142 150 C156 132 164 114 162 100"/><path class="arm-fill" d="M142 150 C156 132 164 114 162 100"/>
+    </g>
+
+    <!-- ============ neck, torso, collar, tie, pocket ============ -->
+    <path class="skin" d="M88 104 L88 130 Q100 139 112 130 L112 104 Z"/>
+    <path class="shirt" d="M54 156 C56 138 74 130 100 130 C126 130 144 138 146 156 L152 214 Q154 236 136 236 L64 236 Q46 236 48 214 Z"/>
+    <path d="M78 134 C71 143 66 153 64 165 M122 134 C129 143 134 153 136 165" fill="none" stroke="rgba(42,33,24,.16)" stroke-width="2" stroke-linecap="round"/>
+    <path class="shirt" d="M100 134 L84 130 L92 151 Q98 147 100 141 Z"/>
+    <path class="shirt" d="M100 134 L116 130 L108 151 Q102 147 100 141 Z"/>
+    <path class="tie" d="M100 137 L94 143 L100 152 L106 143 Z"/>
+    <path class="tie" d="M96 149 L104 149 L108 197 L100 205 L92 197 Z"/>
+    <path class="thin" d="M98 156 L102 156 M97 166 L103 166 M96 176 L104 176" stroke="rgba(255,255,255,.45)"/>
+    <rect class="shirt" x="58" y="182" width="19" height="21" rx="3"/>
+    <rect class="yellow" x="63" y="173" width="5" height="12" rx="1.5"/>
+    <path class="thin" d="M58 182 L77 182"/>
+
+    <!-- ============ head ============ -->
+    <g>
+      <ellipse class="skin" cx="66" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="134" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="100" cy="74" rx="37" ry="43"/>
+      <path class="hair" d="M63.5 68 C61 38 79 25 100 25 C121 25 139 38 136.5 68 C132 53 126 45 117 42 C109 49 95 53 81 52 C73 53 66 60 63.5 68 Z"/>
+      <path d="M96 29 C92 37 87 44 80 48" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"/>
+
+      <g data-m="neutral" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle class="eyes-open" cx="85" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle cx="86.6" cy="72.4" r="1.1" fill="#fff"/>
+        <circle cx="116.6" cy="72.4" r="1.1" fill="#fff"/>
+        <path class="ink" d="M75 54 Q84 48 93 53"/>
+        <path class="ink" d="M107 53 Q116 48 125 54"/>
+        <path class="ink" d="M92 101 Q100 108 108 101"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="happy" style="display:inline">
+        <path class="ink" d="M78 76 Q84.5 68 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 68 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="white" d="M88 98 Q100 114 112 98 Z"/>
+        <path class="ink" d="M88 98 Q100 114 112 98"/>
+        <ellipse class="blush" cx="71" cy="91" rx="7" ry="4"/>
+        <ellipse class="blush" cx="129" cy="91" rx="7" ry="4"/>
+      </g>
+
+      <g data-m="thinking" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="70.5" r="3.3" fill="#2a2118"/>
+        <circle cx="115" cy="70.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M74 52 Q84 46 93 50"/>
+        <path class="ink" d="M107 50 Q117 44 126 50"/>
+        <path class="ink" d="M93 103 Q100 100 107 103"/>
+        <g class="dots" fill="none" stroke="var(--acct-ink,#2a2118)" stroke-width="2">
+          <circle cx="146" cy="44" r="2.6"/>
+          <circle cx="154" cy="34" r="3.6"/>
+          <circle cx="164" cy="22" r="4.8"/>
+        </g>
+      </g>
+
+      <g data-m="surprised" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="7.6" ry="8.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="7.6" ry="8.2"/>
+        <circle cx="85" cy="74" r="2.6" fill="#2a2118"/>
+        <circle cx="115" cy="74" r="2.6" fill="#2a2118"/>
+        <path class="ink" d="M74 49 Q84 42 93 47"/>
+        <path class="ink" d="M107 47 Q116 42 126 49"/>
+        <ellipse class="ink" cx="100" cy="104" rx="5.2" ry="6.2"/>
+      </g>
+
+      <g data-m="oops" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="75.5" r="3.1" fill="#2a2118"/>
+        <circle cx="115" cy="75.5" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 54 Q84 57 93 51"/>
+        <path class="ink" d="M107 51 Q116 57 126 54"/>
+        <path class="ink" d="M91 104 Q96 99 100 104 Q104 109 109 104"/>
+        <g class="drop"><path class="blue" d="M143 56 C143 56 149 65 149 68.5 A6 6 0 0 1 137 68.5 C137 65 143 56 143 56 Z"/></g>
+      </g>
+
+      <g data-m="celebrate" style="display:none">
+        <path class="ink" d="M78 76 Q84.5 67 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 67 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 51 Q84 45 93 50"/>
+        <path class="ink" d="M107 50 Q116 45 125 51"/>
+        <path class="white" d="M87 97 Q100 116 113 97 Z"/>
+        <path class="ink" d="M87 97 Q100 116 113 97"/>
+        <ellipse class="blush" cx="70" cy="91" rx="7.5" ry="4.2"/>
+        <ellipse class="blush" cx="130" cy="91" rx="7.5" ry="4.2"/>
+        <g stroke-width="2.4" stroke-linecap="round">
+          <path class="spark" d="M36 46 L36 36 M31 41 L41 41" stroke="#c4321f"/>
+          <path class="spark" d="M164 40 L164 30 M159 35 L169 35" stroke="#1f6b4f"/>
+          <path class="spark" d="M150 62 L150 54 M146 58 L154 58" stroke="#ffd63c"/>
+        </g>
+      </g>
+
+      <g data-m="wink" style="display:none">
+        <path class="ink" d="M78 75 Q84.5 69 91 75" stroke-width="3"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="ink" d="M91 101 Q100 110 110 100"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="serious" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="6.6"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="6.6"/>
+        <circle class="eyes-open" cx="85" cy="74" r="3.1" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 50 L93 55"/>
+        <path class="ink" d="M126 50 L107 55"/>
+        <path class="ink" d="M93 103 L107 103"/>
+      </g>
+
+      <rect class="lens" x="72" y="60" width="25" height="26" rx="9"/>
+      <rect class="lens" x="103" y="60" width="25" height="26" rx="9"/>
+      <path class="ink" d="M97 70 Q100 66 103 70"/>
+      <path class="thin" d="M72 68 L63 66"/>
+      <path class="thin" d="M128 68 L137 66"/>
+      <path class="ink" d="M96.5 86 Q100 92 103.5 86.5"/>
+      <path class="yellow" d="M139 66 L147 50 L152 53 L144 69 Z"/>
+      <path class="ink" d="M147 50 L152 53" stroke-width="2"/>
+    </g>
+
+    <!-- ============ hands and props (drawn in front) ============ -->
+    <g data-h="idle" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <circle class="hand" cx="164" cy="215" r="7.6"/>
+    </g>
+
+    <g data-h="wave" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <g class="wave-hand">
+        <circle class="hand" cx="166" cy="101" r="8"/>
+        <path class="thin" d="M163 95 L162 89 M168 94 L169 88 M173 96 L176 91"/>
+      </g>
+    </g>
+
+    <g data-h="point" style="display:inline">
+      <circle class="hand" cx="169" cy="214" r="7.6"/>
+      <circle class="hand" cx="15" cy="144" r="7.2"/>
+      <rect class="hand" x="3" y="140.5" width="13" height="5.5" rx="2.75"/>
+    </g>
+
+    <g data-h="write" style="display:none">
+      <path class="ink" d="M101 216 L140 177" stroke-width="8"/>
+      <path d="M101 216 L140 177" stroke="var(--acct-yellow,#ffd63c)" stroke-width="5" stroke-linecap="round"/>
+      <path class="red" d="M101 216 L95 219 L102 222 Z"/>
+      <path class="ink" d="M136 173 L141 178" stroke-width="6"/>
+      <rect class="red" x="62" y="188" width="76" height="46" rx="4"/>
+      <rect class="paper" x="68" y="193" width="64" height="36" rx="2"/>
+      <path d="M74 202 H126 M74 210 H126 M74 218 H112" stroke="rgba(43,58,140,.35)" stroke-width="1.6"/>
+      <path d="M68 193 L68 229" stroke="rgba(42,33,24,.35)" stroke-width="1.6"/>
+      <circle class="hand" cx="76" cy="189" r="7.2"/>
+      <circle class="hand" cx="127" cy="191" r="7.2"/>
+    </g>
+
+    <g data-h="think" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="131" cy="108" r="7.4"/>
+    </g>
+
+    <g data-h="thumbsup" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="152" cy="188" r="7.8"/>
+      <rect class="hand" x="148" y="168" width="8" height="17" rx="4"/>
+      <path class="thin" d="M148 172 L144 174"/>
+    </g>
+
+    <g data-h="shrug" style="display:none">
+      <circle class="hand" cx="26" cy="187" r="7"/>
+      <path class="thin" d="M19 184 L14 181 M26 180 L26 174 M33 184 L38 181"/>
+      <circle class="hand" cx="174" cy="187" r="7"/>
+      <path class="thin" d="M181 184 L186 181 M174 180 L174 174 M167 184 L162 181"/>
+    </g>
+
+    <g data-h="celebrate" style="display:none">
+      <circle class="hand" cx="38" cy="93" r="7.6"/>
+      <circle class="hand" cx="162" cy="93" r="7.6"/>
+    </g>
+  </g>
+</svg></span></div><div class="acct-talk"><div class="acct-name">SMSM</div><div class="acct-bubble" data-tone="plain" role="status"><p class="acct-text">الإدارة هي اللي بتربط باقي المواد ببعض.</p></div></div></div></div>
+<a class="wl-go" href="./management/study/">افتح موقع الشرح التفاعلي ←</a>
+<div class="wl-exams"><b>الامتحانات</b><span>١٠ امتحانات، كل امتحان ١٠٠ سؤال (صح وغلط، اختيار من متعدد، ومقالي)، وكل إجابة معاها شرح.</span>
+<a class="wl-go wl-go-exam" href="./management/exams/">افتح امتحانات مبادئ الإدارة ←</a></div>
+</section><section class="wl-card" id="s3" aria-labelledby="t3">
+<h2 id="t3"><span class="wl-num">٣</span><span>مبادئ الاقتصاد الجزئي<small dir="ltr">Microeconomics</small></span><span class="wl-sym" aria-hidden="true" dir="ltr">P · Q</span></h2>
+<p class="wl-desc">بتشوف إزاي الأفراد والشركات بياخدوا قرارات، وإزاي الطلب والعرض والأسعار بيتحركوا في السوق.</p>
+<ul class="wl-chips"><li>الطلب والعرض</li><li>المرونة</li><li>سلوك المستهلك</li><li>تكاليف الإنتاج</li></ul>
+<div class="wl-say"><div class="acct" data-side="start" data-size="sm"><div class="acct-fig"><span><svg xmlns="http://www.w3.org/2000/svg" class="acct-svg" viewBox="0 0 200 250" role="img" aria-hidden="true" focusable="false">
+  <style>
+    /* ---- character paint (self-contained: works inside a site, or as a standalone .svg) ---- */
+    .acct-svg .ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .thin { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .skin { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .shirt { fill: var(--acct-shirt, #fffdf4); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .hair { fill: var(--acct-hair, #2a2118); stroke: var(--acct-ink, #2a2118); stroke-width: 2; stroke-linejoin: round; }
+    .acct-svg .tie { fill: var(--acct-tie, #1f6b4f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; stroke-linejoin: round; }
+    .acct-svg .lens { fill: var(--acct-lens, rgba(43, 58, 140, .10)); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .white { fill: #fff; stroke: var(--acct-ink, #2a2118); stroke-width: 1.6; }
+    .acct-svg .blush { fill: rgba(196, 50, 31, .16); }
+    .acct-svg .arm-ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 13; stroke-linecap: round; }
+    .acct-svg .arm-fill { fill: none; stroke: var(--acct-shirt, #fffdf4); stroke-width: 8.4; stroke-linecap: round; }
+    .acct-svg .hand { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .paper { fill: var(--acct-paper, #fbf6e6); stroke: var(--acct-ink, #2a2118); stroke-width: 2; }
+    .acct-svg .red { fill: var(--acct-red, #c4321f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .yellow { fill: var(--acct-yellow, #ffd63c); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .blue { fill: var(--acct-blue, #2b3a8c); }
+    /* variant groups: hidden until the kit switches one on */
+    .acct-svg [data-m], .acct-svg [data-p], .acct-svg [data-h] { display: none; }
+    .acct-svg [data-m="neutral"], .acct-svg [data-p="idle"], .acct-svg [data-h="idle"] { display: inline; }
+    /* life: breathing, blinking, waving */
+    .acct-svg .fig { transform-box: fill-box; transform-origin: 50% 100%; animation: acct-breathe 4.6s ease-in-out infinite; }
+    @keyframes acct-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.6px) scale(1.006); } }
+    .acct-svg .eyes-open { transform-box: fill-box; transform-origin: center; animation: acct-blink 5.2s infinite; }
+    @keyframes acct-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+    .acct-svg .wave-hand { transform-box: fill-box; transform-origin: 30% 90%; animation: acct-wave 1.15s ease-in-out infinite; }
+    @keyframes acct-wave { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
+    .acct-svg .dots circle { animation: acct-dot 2.4s ease-in-out infinite; }
+    .acct-svg .dots circle:nth-child(2) { animation-delay: .3s; }
+    .acct-svg .dots circle:nth-child(3) { animation-delay: .6s; }
+    @keyframes acct-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+    .acct-svg .spark { transform-box: fill-box; transform-origin: center; animation: acct-spark 1.8s ease-in-out infinite; }
+    .acct-svg .spark:nth-of-type(2) { animation-delay: .35s; }
+    .acct-svg .spark:nth-of-type(3) { animation-delay: .7s; }
+    @keyframes acct-spark { 0%, 100% { transform: scale(.7) rotate(0); opacity: .5; } 50% { transform: scale(1.15) rotate(18deg); opacity: 1; } }
+    .acct-svg .drop { animation: acct-drop 2.2s ease-in-out infinite; }
+    @keyframes acct-drop { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(3px); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .acct-svg *, .acct-svg *::before { animation: none !important; } }
+  </style>
+
+  <ellipse cx="100" cy="240" rx="54" ry="6.5" fill="rgba(42,33,24,.10)"/>
+
+  <g class="fig">
+    <!-- ============ arms (drawn behind the torso) ============ -->
+    <g data-p="idle" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+    </g>
+    <g data-p="wave" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C158 140 166 122 166 108"/><path class="arm-fill" d="M142 152 C158 140 166 122 166 108"/>
+    </g>
+    <g data-p="point" style="display:inline">
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+      <path class="arm-ink" d="M58 151 C42 149 26 147 18 145"/><path class="arm-fill" d="M58 151 C42 149 26 147 18 145"/>
+    </g>
+    <g data-p="write" style="display:none">
+      <path class="arm-ink" d="M58 154 C60 172 68 182 78 188"/><path class="arm-fill" d="M58 154 C60 172 68 182 78 188"/>
+      <path class="arm-ink" d="M142 154 C140 172 132 182 122 188"/><path class="arm-fill" d="M142 154 C140 172 132 182 122 188"/>
+    </g>
+    <g data-p="think" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C150 140 144 124 131 112"/><path class="arm-fill" d="M142 152 C150 140 144 124 131 112"/>
+    </g>
+    <g data-p="thumbsup" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 154 C154 164 158 178 154 186"/><path class="arm-fill" d="M142 154 C154 164 158 178 154 186"/>
+    </g>
+    <g data-p="shrug" style="display:none">
+      <path class="arm-ink" d="M58 154 C46 160 34 170 28 182"/><path class="arm-fill" d="M58 154 C46 160 34 170 28 182"/>
+      <path class="arm-ink" d="M142 154 C154 160 166 170 172 182"/><path class="arm-fill" d="M142 154 C154 160 166 170 172 182"/>
+    </g>
+    <g data-p="celebrate" style="display:none">
+      <path class="arm-ink" d="M58 150 C44 132 36 114 38 100"/><path class="arm-fill" d="M58 150 C44 132 36 114 38 100"/>
+      <path class="arm-ink" d="M142 150 C156 132 164 114 162 100"/><path class="arm-fill" d="M142 150 C156 132 164 114 162 100"/>
+    </g>
+
+    <!-- ============ neck, torso, collar, tie, pocket ============ -->
+    <path class="skin" d="M88 104 L88 130 Q100 139 112 130 L112 104 Z"/>
+    <path class="shirt" d="M54 156 C56 138 74 130 100 130 C126 130 144 138 146 156 L152 214 Q154 236 136 236 L64 236 Q46 236 48 214 Z"/>
+    <path d="M78 134 C71 143 66 153 64 165 M122 134 C129 143 134 153 136 165" fill="none" stroke="rgba(42,33,24,.16)" stroke-width="2" stroke-linecap="round"/>
+    <path class="shirt" d="M100 134 L84 130 L92 151 Q98 147 100 141 Z"/>
+    <path class="shirt" d="M100 134 L116 130 L108 151 Q102 147 100 141 Z"/>
+    <path class="tie" d="M100 137 L94 143 L100 152 L106 143 Z"/>
+    <path class="tie" d="M96 149 L104 149 L108 197 L100 205 L92 197 Z"/>
+    <path class="thin" d="M98 156 L102 156 M97 166 L103 166 M96 176 L104 176" stroke="rgba(255,255,255,.45)"/>
+    <rect class="shirt" x="58" y="182" width="19" height="21" rx="3"/>
+    <rect class="yellow" x="63" y="173" width="5" height="12" rx="1.5"/>
+    <path class="thin" d="M58 182 L77 182"/>
+
+    <!-- ============ head ============ -->
+    <g>
+      <ellipse class="skin" cx="66" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="134" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="100" cy="74" rx="37" ry="43"/>
+      <path class="hair" d="M63.5 68 C61 38 79 25 100 25 C121 25 139 38 136.5 68 C132 53 126 45 117 42 C109 49 95 53 81 52 C73 53 66 60 63.5 68 Z"/>
+      <path d="M96 29 C92 37 87 44 80 48" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"/>
+
+      <g data-m="neutral" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle class="eyes-open" cx="85" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle cx="86.6" cy="72.4" r="1.1" fill="#fff"/>
+        <circle cx="116.6" cy="72.4" r="1.1" fill="#fff"/>
+        <path class="ink" d="M75 54 Q84 48 93 53"/>
+        <path class="ink" d="M107 53 Q116 48 125 54"/>
+        <path class="ink" d="M92 101 Q100 108 108 101"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="happy" style="display:inline">
+        <path class="ink" d="M78 76 Q84.5 68 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 68 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="white" d="M88 98 Q100 114 112 98 Z"/>
+        <path class="ink" d="M88 98 Q100 114 112 98"/>
+        <ellipse class="blush" cx="71" cy="91" rx="7" ry="4"/>
+        <ellipse class="blush" cx="129" cy="91" rx="7" ry="4"/>
+      </g>
+
+      <g data-m="thinking" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="70.5" r="3.3" fill="#2a2118"/>
+        <circle cx="115" cy="70.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M74 52 Q84 46 93 50"/>
+        <path class="ink" d="M107 50 Q117 44 126 50"/>
+        <path class="ink" d="M93 103 Q100 100 107 103"/>
+        <g class="dots" fill="none" stroke="var(--acct-ink,#2a2118)" stroke-width="2">
+          <circle cx="146" cy="44" r="2.6"/>
+          <circle cx="154" cy="34" r="3.6"/>
+          <circle cx="164" cy="22" r="4.8"/>
+        </g>
+      </g>
+
+      <g data-m="surprised" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="7.6" ry="8.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="7.6" ry="8.2"/>
+        <circle cx="85" cy="74" r="2.6" fill="#2a2118"/>
+        <circle cx="115" cy="74" r="2.6" fill="#2a2118"/>
+        <path class="ink" d="M74 49 Q84 42 93 47"/>
+        <path class="ink" d="M107 47 Q116 42 126 49"/>
+        <ellipse class="ink" cx="100" cy="104" rx="5.2" ry="6.2"/>
+      </g>
+
+      <g data-m="oops" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="75.5" r="3.1" fill="#2a2118"/>
+        <circle cx="115" cy="75.5" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 54 Q84 57 93 51"/>
+        <path class="ink" d="M107 51 Q116 57 126 54"/>
+        <path class="ink" d="M91 104 Q96 99 100 104 Q104 109 109 104"/>
+        <g class="drop"><path class="blue" d="M143 56 C143 56 149 65 149 68.5 A6 6 0 0 1 137 68.5 C137 65 143 56 143 56 Z"/></g>
+      </g>
+
+      <g data-m="celebrate" style="display:none">
+        <path class="ink" d="M78 76 Q84.5 67 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 67 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 51 Q84 45 93 50"/>
+        <path class="ink" d="M107 50 Q116 45 125 51"/>
+        <path class="white" d="M87 97 Q100 116 113 97 Z"/>
+        <path class="ink" d="M87 97 Q100 116 113 97"/>
+        <ellipse class="blush" cx="70" cy="91" rx="7.5" ry="4.2"/>
+        <ellipse class="blush" cx="130" cy="91" rx="7.5" ry="4.2"/>
+        <g stroke-width="2.4" stroke-linecap="round">
+          <path class="spark" d="M36 46 L36 36 M31 41 L41 41" stroke="#c4321f"/>
+          <path class="spark" d="M164 40 L164 30 M159 35 L169 35" stroke="#1f6b4f"/>
+          <path class="spark" d="M150 62 L150 54 M146 58 L154 58" stroke="#ffd63c"/>
+        </g>
+      </g>
+
+      <g data-m="wink" style="display:none">
+        <path class="ink" d="M78 75 Q84.5 69 91 75" stroke-width="3"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="ink" d="M91 101 Q100 110 110 100"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="serious" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="6.6"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="6.6"/>
+        <circle class="eyes-open" cx="85" cy="74" r="3.1" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 50 L93 55"/>
+        <path class="ink" d="M126 50 L107 55"/>
+        <path class="ink" d="M93 103 L107 103"/>
+      </g>
+
+      <rect class="lens" x="72" y="60" width="25" height="26" rx="9"/>
+      <rect class="lens" x="103" y="60" width="25" height="26" rx="9"/>
+      <path class="ink" d="M97 70 Q100 66 103 70"/>
+      <path class="thin" d="M72 68 L63 66"/>
+      <path class="thin" d="M128 68 L137 66"/>
+      <path class="ink" d="M96.5 86 Q100 92 103.5 86.5"/>
+      <path class="yellow" d="M139 66 L147 50 L152 53 L144 69 Z"/>
+      <path class="ink" d="M147 50 L152 53" stroke-width="2"/>
+    </g>
+
+    <!-- ============ hands and props (drawn in front) ============ -->
+    <g data-h="idle" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <circle class="hand" cx="164" cy="215" r="7.6"/>
+    </g>
+
+    <g data-h="wave" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <g class="wave-hand">
+        <circle class="hand" cx="166" cy="101" r="8"/>
+        <path class="thin" d="M163 95 L162 89 M168 94 L169 88 M173 96 L176 91"/>
+      </g>
+    </g>
+
+    <g data-h="point" style="display:inline">
+      <circle class="hand" cx="169" cy="214" r="7.6"/>
+      <circle class="hand" cx="15" cy="144" r="7.2"/>
+      <rect class="hand" x="3" y="140.5" width="13" height="5.5" rx="2.75"/>
+    </g>
+
+    <g data-h="write" style="display:none">
+      <path class="ink" d="M101 216 L140 177" stroke-width="8"/>
+      <path d="M101 216 L140 177" stroke="var(--acct-yellow,#ffd63c)" stroke-width="5" stroke-linecap="round"/>
+      <path class="red" d="M101 216 L95 219 L102 222 Z"/>
+      <path class="ink" d="M136 173 L141 178" stroke-width="6"/>
+      <rect class="red" x="62" y="188" width="76" height="46" rx="4"/>
+      <rect class="paper" x="68" y="193" width="64" height="36" rx="2"/>
+      <path d="M74 202 H126 M74 210 H126 M74 218 H112" stroke="rgba(43,58,140,.35)" stroke-width="1.6"/>
+      <path d="M68 193 L68 229" stroke="rgba(42,33,24,.35)" stroke-width="1.6"/>
+      <circle class="hand" cx="76" cy="189" r="7.2"/>
+      <circle class="hand" cx="127" cy="191" r="7.2"/>
+    </g>
+
+    <g data-h="think" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="131" cy="108" r="7.4"/>
+    </g>
+
+    <g data-h="thumbsup" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="152" cy="188" r="7.8"/>
+      <rect class="hand" x="148" y="168" width="8" height="17" rx="4"/>
+      <path class="thin" d="M148 172 L144 174"/>
+    </g>
+
+    <g data-h="shrug" style="display:none">
+      <circle class="hand" cx="26" cy="187" r="7"/>
+      <path class="thin" d="M19 184 L14 181 M26 180 L26 174 M33 184 L38 181"/>
+      <circle class="hand" cx="174" cy="187" r="7"/>
+      <path class="thin" d="M181 184 L186 181 M174 180 L174 174 M167 184 L162 181"/>
+    </g>
+
+    <g data-h="celebrate" style="display:none">
+      <circle class="hand" cx="38" cy="93" r="7.6"/>
+      <circle class="hand" cx="162" cy="93" r="7.6"/>
+    </g>
+  </g>
+</svg></span></div><div class="acct-talk"><div class="acct-name">SMSM</div><div class="acct-bubble" data-tone="plain" role="status"><p class="acct-text">الرسومات هنا بتفهّمك أكتر من الكلام.</p></div></div></div></div>
+<a class="wl-go" href="./microeconomics/study/">افتح موقع الشرح التفاعلي ←</a>
+<div class="wl-exams"><b>الامتحانات</b><span>١٠ امتحانات، كل امتحان ١٠٠ سؤال (صح وغلط، اختيار من متعدد، ومقالي)، وكل إجابة معاها شرح.</span>
+<a class="wl-go wl-go-exam" href="./microeconomics/exams/">افتح امتحانات مبادئ الاقتصاد الجزئي ←</a></div>
+</section><section class="wl-card" id="s4" aria-labelledby="t4">
+<h2 id="t4"><span class="wl-num">٤</span><span>رياضيات الأعمال<small dir="ltr">Business Math</small></span><span class="wl-sym" aria-hidden="true" dir="ltr">Σ  =</span></h2>
+<p class="wl-desc">الأدوات الحسابية اللي بيحتاجها طالب التجارة في المعادلات والفوايد والنسب وتحليل الأرقام.</p>
+<ul class="wl-chips"><li>معادلات</li><li>نسب وتناسب</li><li>فوايد</li><li>دوال وتمثيل بياني</li></ul>
+<div class="wl-say"><div class="acct" data-side="end" data-size="sm"><div class="acct-fig"><span><svg xmlns="http://www.w3.org/2000/svg" class="acct-svg" viewBox="0 0 200 250" role="img" aria-hidden="true" focusable="false">
+  <style>
+    /* ---- character paint (self-contained: works inside a site, or as a standalone .svg) ---- */
+    .acct-svg .ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .thin { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .skin { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .shirt { fill: var(--acct-shirt, #fffdf4); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .hair { fill: var(--acct-hair, #2a2118); stroke: var(--acct-ink, #2a2118); stroke-width: 2; stroke-linejoin: round; }
+    .acct-svg .tie { fill: var(--acct-tie, #1f6b4f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; stroke-linejoin: round; }
+    .acct-svg .lens { fill: var(--acct-lens, rgba(43, 58, 140, .10)); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .white { fill: #fff; stroke: var(--acct-ink, #2a2118); stroke-width: 1.6; }
+    .acct-svg .blush { fill: rgba(196, 50, 31, .16); }
+    .acct-svg .arm-ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 13; stroke-linecap: round; }
+    .acct-svg .arm-fill { fill: none; stroke: var(--acct-shirt, #fffdf4); stroke-width: 8.4; stroke-linecap: round; }
+    .acct-svg .hand { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .paper { fill: var(--acct-paper, #fbf6e6); stroke: var(--acct-ink, #2a2118); stroke-width: 2; }
+    .acct-svg .red { fill: var(--acct-red, #c4321f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .yellow { fill: var(--acct-yellow, #ffd63c); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .blue { fill: var(--acct-blue, #2b3a8c); }
+    /* variant groups: hidden until the kit switches one on */
+    .acct-svg [data-m], .acct-svg [data-p], .acct-svg [data-h] { display: none; }
+    .acct-svg [data-m="neutral"], .acct-svg [data-p="idle"], .acct-svg [data-h="idle"] { display: inline; }
+    /* life: breathing, blinking, waving */
+    .acct-svg .fig { transform-box: fill-box; transform-origin: 50% 100%; animation: acct-breathe 4.6s ease-in-out infinite; }
+    @keyframes acct-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.6px) scale(1.006); } }
+    .acct-svg .eyes-open { transform-box: fill-box; transform-origin: center; animation: acct-blink 5.2s infinite; }
+    @keyframes acct-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+    .acct-svg .wave-hand { transform-box: fill-box; transform-origin: 30% 90%; animation: acct-wave 1.15s ease-in-out infinite; }
+    @keyframes acct-wave { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
+    .acct-svg .dots circle { animation: acct-dot 2.4s ease-in-out infinite; }
+    .acct-svg .dots circle:nth-child(2) { animation-delay: .3s; }
+    .acct-svg .dots circle:nth-child(3) { animation-delay: .6s; }
+    @keyframes acct-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+    .acct-svg .spark { transform-box: fill-box; transform-origin: center; animation: acct-spark 1.8s ease-in-out infinite; }
+    .acct-svg .spark:nth-of-type(2) { animation-delay: .35s; }
+    .acct-svg .spark:nth-of-type(3) { animation-delay: .7s; }
+    @keyframes acct-spark { 0%, 100% { transform: scale(.7) rotate(0); opacity: .5; } 50% { transform: scale(1.15) rotate(18deg); opacity: 1; } }
+    .acct-svg .drop { animation: acct-drop 2.2s ease-in-out infinite; }
+    @keyframes acct-drop { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(3px); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .acct-svg *, .acct-svg *::before { animation: none !important; } }
+  </style>
+
+  <ellipse cx="100" cy="240" rx="54" ry="6.5" fill="rgba(42,33,24,.10)"/>
+
+  <g class="fig">
+    <!-- ============ arms (drawn behind the torso) ============ -->
+    <g data-p="idle" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+    </g>
+    <g data-p="wave" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C158 140 166 122 166 108"/><path class="arm-fill" d="M142 152 C158 140 166 122 166 108"/>
+    </g>
+    <g data-p="point" style="display:inline">
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+      <path class="arm-ink" d="M58 151 C42 149 26 147 18 145"/><path class="arm-fill" d="M58 151 C42 149 26 147 18 145"/>
+    </g>
+    <g data-p="write" style="display:none">
+      <path class="arm-ink" d="M58 154 C60 172 68 182 78 188"/><path class="arm-fill" d="M58 154 C60 172 68 182 78 188"/>
+      <path class="arm-ink" d="M142 154 C140 172 132 182 122 188"/><path class="arm-fill" d="M142 154 C140 172 132 182 122 188"/>
+    </g>
+    <g data-p="think" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C150 140 144 124 131 112"/><path class="arm-fill" d="M142 152 C150 140 144 124 131 112"/>
+    </g>
+    <g data-p="thumbsup" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 154 C154 164 158 178 154 186"/><path class="arm-fill" d="M142 154 C154 164 158 178 154 186"/>
+    </g>
+    <g data-p="shrug" style="display:none">
+      <path class="arm-ink" d="M58 154 C46 160 34 170 28 182"/><path class="arm-fill" d="M58 154 C46 160 34 170 28 182"/>
+      <path class="arm-ink" d="M142 154 C154 160 166 170 172 182"/><path class="arm-fill" d="M142 154 C154 160 166 170 172 182"/>
+    </g>
+    <g data-p="celebrate" style="display:none">
+      <path class="arm-ink" d="M58 150 C44 132 36 114 38 100"/><path class="arm-fill" d="M58 150 C44 132 36 114 38 100"/>
+      <path class="arm-ink" d="M142 150 C156 132 164 114 162 100"/><path class="arm-fill" d="M142 150 C156 132 164 114 162 100"/>
+    </g>
+
+    <!-- ============ neck, torso, collar, tie, pocket ============ -->
+    <path class="skin" d="M88 104 L88 130 Q100 139 112 130 L112 104 Z"/>
+    <path class="shirt" d="M54 156 C56 138 74 130 100 130 C126 130 144 138 146 156 L152 214 Q154 236 136 236 L64 236 Q46 236 48 214 Z"/>
+    <path d="M78 134 C71 143 66 153 64 165 M122 134 C129 143 134 153 136 165" fill="none" stroke="rgba(42,33,24,.16)" stroke-width="2" stroke-linecap="round"/>
+    <path class="shirt" d="M100 134 L84 130 L92 151 Q98 147 100 141 Z"/>
+    <path class="shirt" d="M100 134 L116 130 L108 151 Q102 147 100 141 Z"/>
+    <path class="tie" d="M100 137 L94 143 L100 152 L106 143 Z"/>
+    <path class="tie" d="M96 149 L104 149 L108 197 L100 205 L92 197 Z"/>
+    <path class="thin" d="M98 156 L102 156 M97 166 L103 166 M96 176 L104 176" stroke="rgba(255,255,255,.45)"/>
+    <rect class="shirt" x="58" y="182" width="19" height="21" rx="3"/>
+    <rect class="yellow" x="63" y="173" width="5" height="12" rx="1.5"/>
+    <path class="thin" d="M58 182 L77 182"/>
+
+    <!-- ============ head ============ -->
+    <g>
+      <ellipse class="skin" cx="66" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="134" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="100" cy="74" rx="37" ry="43"/>
+      <path class="hair" d="M63.5 68 C61 38 79 25 100 25 C121 25 139 38 136.5 68 C132 53 126 45 117 42 C109 49 95 53 81 52 C73 53 66 60 63.5 68 Z"/>
+      <path d="M96 29 C92 37 87 44 80 48" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"/>
+
+      <g data-m="neutral" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle class="eyes-open" cx="85" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle cx="86.6" cy="72.4" r="1.1" fill="#fff"/>
+        <circle cx="116.6" cy="72.4" r="1.1" fill="#fff"/>
+        <path class="ink" d="M75 54 Q84 48 93 53"/>
+        <path class="ink" d="M107 53 Q116 48 125 54"/>
+        <path class="ink" d="M92 101 Q100 108 108 101"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="happy" style="display:inline">
+        <path class="ink" d="M78 76 Q84.5 68 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 68 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="white" d="M88 98 Q100 114 112 98 Z"/>
+        <path class="ink" d="M88 98 Q100 114 112 98"/>
+        <ellipse class="blush" cx="71" cy="91" rx="7" ry="4"/>
+        <ellipse class="blush" cx="129" cy="91" rx="7" ry="4"/>
+      </g>
+
+      <g data-m="thinking" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="70.5" r="3.3" fill="#2a2118"/>
+        <circle cx="115" cy="70.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M74 52 Q84 46 93 50"/>
+        <path class="ink" d="M107 50 Q117 44 126 50"/>
+        <path class="ink" d="M93 103 Q100 100 107 103"/>
+        <g class="dots" fill="none" stroke="var(--acct-ink,#2a2118)" stroke-width="2">
+          <circle cx="146" cy="44" r="2.6"/>
+          <circle cx="154" cy="34" r="3.6"/>
+          <circle cx="164" cy="22" r="4.8"/>
+        </g>
+      </g>
+
+      <g data-m="surprised" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="7.6" ry="8.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="7.6" ry="8.2"/>
+        <circle cx="85" cy="74" r="2.6" fill="#2a2118"/>
+        <circle cx="115" cy="74" r="2.6" fill="#2a2118"/>
+        <path class="ink" d="M74 49 Q84 42 93 47"/>
+        <path class="ink" d="M107 47 Q116 42 126 49"/>
+        <ellipse class="ink" cx="100" cy="104" rx="5.2" ry="6.2"/>
+      </g>
+
+      <g data-m="oops" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="75.5" r="3.1" fill="#2a2118"/>
+        <circle cx="115" cy="75.5" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 54 Q84 57 93 51"/>
+        <path class="ink" d="M107 51 Q116 57 126 54"/>
+        <path class="ink" d="M91 104 Q96 99 100 104 Q104 109 109 104"/>
+        <g class="drop"><path class="blue" d="M143 56 C143 56 149 65 149 68.5 A6 6 0 0 1 137 68.5 C137 65 143 56 143 56 Z"/></g>
+      </g>
+
+      <g data-m="celebrate" style="display:none">
+        <path class="ink" d="M78 76 Q84.5 67 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 67 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 51 Q84 45 93 50"/>
+        <path class="ink" d="M107 50 Q116 45 125 51"/>
+        <path class="white" d="M87 97 Q100 116 113 97 Z"/>
+        <path class="ink" d="M87 97 Q100 116 113 97"/>
+        <ellipse class="blush" cx="70" cy="91" rx="7.5" ry="4.2"/>
+        <ellipse class="blush" cx="130" cy="91" rx="7.5" ry="4.2"/>
+        <g stroke-width="2.4" stroke-linecap="round">
+          <path class="spark" d="M36 46 L36 36 M31 41 L41 41" stroke="#c4321f"/>
+          <path class="spark" d="M164 40 L164 30 M159 35 L169 35" stroke="#1f6b4f"/>
+          <path class="spark" d="M150 62 L150 54 M146 58 L154 58" stroke="#ffd63c"/>
+        </g>
+      </g>
+
+      <g data-m="wink" style="display:none">
+        <path class="ink" d="M78 75 Q84.5 69 91 75" stroke-width="3"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="ink" d="M91 101 Q100 110 110 100"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="serious" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="6.6"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="6.6"/>
+        <circle class="eyes-open" cx="85" cy="74" r="3.1" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 50 L93 55"/>
+        <path class="ink" d="M126 50 L107 55"/>
+        <path class="ink" d="M93 103 L107 103"/>
+      </g>
+
+      <rect class="lens" x="72" y="60" width="25" height="26" rx="9"/>
+      <rect class="lens" x="103" y="60" width="25" height="26" rx="9"/>
+      <path class="ink" d="M97 70 Q100 66 103 70"/>
+      <path class="thin" d="M72 68 L63 66"/>
+      <path class="thin" d="M128 68 L137 66"/>
+      <path class="ink" d="M96.5 86 Q100 92 103.5 86.5"/>
+      <path class="yellow" d="M139 66 L147 50 L152 53 L144 69 Z"/>
+      <path class="ink" d="M147 50 L152 53" stroke-width="2"/>
+    </g>
+
+    <!-- ============ hands and props (drawn in front) ============ -->
+    <g data-h="idle" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <circle class="hand" cx="164" cy="215" r="7.6"/>
+    </g>
+
+    <g data-h="wave" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <g class="wave-hand">
+        <circle class="hand" cx="166" cy="101" r="8"/>
+        <path class="thin" d="M163 95 L162 89 M168 94 L169 88 M173 96 L176 91"/>
+      </g>
+    </g>
+
+    <g data-h="point" style="display:inline">
+      <circle class="hand" cx="169" cy="214" r="7.6"/>
+      <circle class="hand" cx="15" cy="144" r="7.2"/>
+      <rect class="hand" x="3" y="140.5" width="13" height="5.5" rx="2.75"/>
+    </g>
+
+    <g data-h="write" style="display:none">
+      <path class="ink" d="M101 216 L140 177" stroke-width="8"/>
+      <path d="M101 216 L140 177" stroke="var(--acct-yellow,#ffd63c)" stroke-width="5" stroke-linecap="round"/>
+      <path class="red" d="M101 216 L95 219 L102 222 Z"/>
+      <path class="ink" d="M136 173 L141 178" stroke-width="6"/>
+      <rect class="red" x="62" y="188" width="76" height="46" rx="4"/>
+      <rect class="paper" x="68" y="193" width="64" height="36" rx="2"/>
+      <path d="M74 202 H126 M74 210 H126 M74 218 H112" stroke="rgba(43,58,140,.35)" stroke-width="1.6"/>
+      <path d="M68 193 L68 229" stroke="rgba(42,33,24,.35)" stroke-width="1.6"/>
+      <circle class="hand" cx="76" cy="189" r="7.2"/>
+      <circle class="hand" cx="127" cy="191" r="7.2"/>
+    </g>
+
+    <g data-h="think" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="131" cy="108" r="7.4"/>
+    </g>
+
+    <g data-h="thumbsup" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="152" cy="188" r="7.8"/>
+      <rect class="hand" x="148" y="168" width="8" height="17" rx="4"/>
+      <path class="thin" d="M148 172 L144 174"/>
+    </g>
+
+    <g data-h="shrug" style="display:none">
+      <circle class="hand" cx="26" cy="187" r="7"/>
+      <path class="thin" d="M19 184 L14 181 M26 180 L26 174 M33 184 L38 181"/>
+      <circle class="hand" cx="174" cy="187" r="7"/>
+      <path class="thin" d="M181 184 L186 181 M174 180 L174 174 M167 184 L162 181"/>
+    </g>
+
+    <g data-h="celebrate" style="display:none">
+      <circle class="hand" cx="38" cy="93" r="7.6"/>
+      <circle class="hand" cx="162" cy="93" r="7.6"/>
+    </g>
+  </g>
+</svg></span></div><div class="acct-talk"><div class="acct-name">SMSM</div><div class="acct-bubble" data-tone="plain" role="status"><p class="acct-text">جرّب المحاكاة وغيّر الأرقام بنفسك.</p></div></div></div></div>
+<a class="wl-go" href="./business-math/study/">افتح موقع الشرح التفاعلي ←</a>
+<div class="wl-exams"><b>الامتحانات</b><span>١٠ امتحانات، كل امتحان ١٠٠ سؤال (صح وغلط، اختيار من متعدد، ومقالي)، وكل إجابة معاها شرح.</span>
+<a class="wl-go wl-go-exam" href="./business-math/exams/">افتح امتحانات رياضيات الأعمال ←</a></div>
+</section><section class="wl-card" id="s5" aria-labelledby="t5">
+<h2 id="t5"><span class="wl-num">٥</span><span>تطبيقات الحاسب<small dir="ltr">Computer Applications</small></span><span class="wl-sym" aria-hidden="true" dir="ltr">{ }</span></h2>
+<p class="wl-desc">مهارات الحاسب اللي بتشتغل بيها في الكلية والشغل: برامج المكتب وجداول البيانات والتعامل مع الملفات.</p>
+<ul class="wl-chips"><li>معالجة النصوص</li><li>جداول البيانات</li><li>العروض التقديمية</li><li>أساسيات الحاسب</li></ul>
+<div class="wl-say"><div class="acct" data-side="start" data-size="sm"><div class="acct-fig"><span><svg xmlns="http://www.w3.org/2000/svg" class="acct-svg" viewBox="0 0 200 250" role="img" aria-hidden="true" focusable="false">
+  <style>
+    /* ---- character paint (self-contained: works inside a site, or as a standalone .svg) ---- */
+    .acct-svg .ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .thin { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .skin { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .shirt { fill: var(--acct-shirt, #fffdf4); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .hair { fill: var(--acct-hair, #2a2118); stroke: var(--acct-ink, #2a2118); stroke-width: 2; stroke-linejoin: round; }
+    .acct-svg .tie { fill: var(--acct-tie, #1f6b4f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; stroke-linejoin: round; }
+    .acct-svg .lens { fill: var(--acct-lens, rgba(43, 58, 140, .10)); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .white { fill: #fff; stroke: var(--acct-ink, #2a2118); stroke-width: 1.6; }
+    .acct-svg .blush { fill: rgba(196, 50, 31, .16); }
+    .acct-svg .arm-ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 13; stroke-linecap: round; }
+    .acct-svg .arm-fill { fill: none; stroke: var(--acct-shirt, #fffdf4); stroke-width: 8.4; stroke-linecap: round; }
+    .acct-svg .hand { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .paper { fill: var(--acct-paper, #fbf6e6); stroke: var(--acct-ink, #2a2118); stroke-width: 2; }
+    .acct-svg .red { fill: var(--acct-red, #c4321f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .yellow { fill: var(--acct-yellow, #ffd63c); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .blue { fill: var(--acct-blue, #2b3a8c); }
+    /* variant groups: hidden until the kit switches one on */
+    .acct-svg [data-m], .acct-svg [data-p], .acct-svg [data-h] { display: none; }
+    .acct-svg [data-m="neutral"], .acct-svg [data-p="idle"], .acct-svg [data-h="idle"] { display: inline; }
+    /* life: breathing, blinking, waving */
+    .acct-svg .fig { transform-box: fill-box; transform-origin: 50% 100%; animation: acct-breathe 4.6s ease-in-out infinite; }
+    @keyframes acct-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.6px) scale(1.006); } }
+    .acct-svg .eyes-open { transform-box: fill-box; transform-origin: center; animation: acct-blink 5.2s infinite; }
+    @keyframes acct-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+    .acct-svg .wave-hand { transform-box: fill-box; transform-origin: 30% 90%; animation: acct-wave 1.15s ease-in-out infinite; }
+    @keyframes acct-wave { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
+    .acct-svg .dots circle { animation: acct-dot 2.4s ease-in-out infinite; }
+    .acct-svg .dots circle:nth-child(2) { animation-delay: .3s; }
+    .acct-svg .dots circle:nth-child(3) { animation-delay: .6s; }
+    @keyframes acct-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+    .acct-svg .spark { transform-box: fill-box; transform-origin: center; animation: acct-spark 1.8s ease-in-out infinite; }
+    .acct-svg .spark:nth-of-type(2) { animation-delay: .35s; }
+    .acct-svg .spark:nth-of-type(3) { animation-delay: .7s; }
+    @keyframes acct-spark { 0%, 100% { transform: scale(.7) rotate(0); opacity: .5; } 50% { transform: scale(1.15) rotate(18deg); opacity: 1; } }
+    .acct-svg .drop { animation: acct-drop 2.2s ease-in-out infinite; }
+    @keyframes acct-drop { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(3px); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .acct-svg *, .acct-svg *::before { animation: none !important; } }
+  </style>
+
+  <ellipse cx="100" cy="240" rx="54" ry="6.5" fill="rgba(42,33,24,.10)"/>
+
+  <g class="fig">
+    <!-- ============ arms (drawn behind the torso) ============ -->
+    <g data-p="idle" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+    </g>
+    <g data-p="wave" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C158 140 166 122 166 108"/><path class="arm-fill" d="M142 152 C158 140 166 122 166 108"/>
+    </g>
+    <g data-p="point" style="display:inline">
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+      <path class="arm-ink" d="M58 151 C42 149 26 147 18 145"/><path class="arm-fill" d="M58 151 C42 149 26 147 18 145"/>
+    </g>
+    <g data-p="write" style="display:none">
+      <path class="arm-ink" d="M58 154 C60 172 68 182 78 188"/><path class="arm-fill" d="M58 154 C60 172 68 182 78 188"/>
+      <path class="arm-ink" d="M142 154 C140 172 132 182 122 188"/><path class="arm-fill" d="M142 154 C140 172 132 182 122 188"/>
+    </g>
+    <g data-p="think" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C150 140 144 124 131 112"/><path class="arm-fill" d="M142 152 C150 140 144 124 131 112"/>
+    </g>
+    <g data-p="thumbsup" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 154 C154 164 158 178 154 186"/><path class="arm-fill" d="M142 154 C154 164 158 178 154 186"/>
+    </g>
+    <g data-p="shrug" style="display:none">
+      <path class="arm-ink" d="M58 154 C46 160 34 170 28 182"/><path class="arm-fill" d="M58 154 C46 160 34 170 28 182"/>
+      <path class="arm-ink" d="M142 154 C154 160 166 170 172 182"/><path class="arm-fill" d="M142 154 C154 160 166 170 172 182"/>
+    </g>
+    <g data-p="celebrate" style="display:none">
+      <path class="arm-ink" d="M58 150 C44 132 36 114 38 100"/><path class="arm-fill" d="M58 150 C44 132 36 114 38 100"/>
+      <path class="arm-ink" d="M142 150 C156 132 164 114 162 100"/><path class="arm-fill" d="M142 150 C156 132 164 114 162 100"/>
+    </g>
+
+    <!-- ============ neck, torso, collar, tie, pocket ============ -->
+    <path class="skin" d="M88 104 L88 130 Q100 139 112 130 L112 104 Z"/>
+    <path class="shirt" d="M54 156 C56 138 74 130 100 130 C126 130 144 138 146 156 L152 214 Q154 236 136 236 L64 236 Q46 236 48 214 Z"/>
+    <path d="M78 134 C71 143 66 153 64 165 M122 134 C129 143 134 153 136 165" fill="none" stroke="rgba(42,33,24,.16)" stroke-width="2" stroke-linecap="round"/>
+    <path class="shirt" d="M100 134 L84 130 L92 151 Q98 147 100 141 Z"/>
+    <path class="shirt" d="M100 134 L116 130 L108 151 Q102 147 100 141 Z"/>
+    <path class="tie" d="M100 137 L94 143 L100 152 L106 143 Z"/>
+    <path class="tie" d="M96 149 L104 149 L108 197 L100 205 L92 197 Z"/>
+    <path class="thin" d="M98 156 L102 156 M97 166 L103 166 M96 176 L104 176" stroke="rgba(255,255,255,.45)"/>
+    <rect class="shirt" x="58" y="182" width="19" height="21" rx="3"/>
+    <rect class="yellow" x="63" y="173" width="5" height="12" rx="1.5"/>
+    <path class="thin" d="M58 182 L77 182"/>
+
+    <!-- ============ head ============ -->
+    <g>
+      <ellipse class="skin" cx="66" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="134" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="100" cy="74" rx="37" ry="43"/>
+      <path class="hair" d="M63.5 68 C61 38 79 25 100 25 C121 25 139 38 136.5 68 C132 53 126 45 117 42 C109 49 95 53 81 52 C73 53 66 60 63.5 68 Z"/>
+      <path d="M96 29 C92 37 87 44 80 48" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"/>
+
+      <g data-m="neutral" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle class="eyes-open" cx="85" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle cx="86.6" cy="72.4" r="1.1" fill="#fff"/>
+        <circle cx="116.6" cy="72.4" r="1.1" fill="#fff"/>
+        <path class="ink" d="M75 54 Q84 48 93 53"/>
+        <path class="ink" d="M107 53 Q116 48 125 54"/>
+        <path class="ink" d="M92 101 Q100 108 108 101"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="happy" style="display:inline">
+        <path class="ink" d="M78 76 Q84.5 68 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 68 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="white" d="M88 98 Q100 114 112 98 Z"/>
+        <path class="ink" d="M88 98 Q100 114 112 98"/>
+        <ellipse class="blush" cx="71" cy="91" rx="7" ry="4"/>
+        <ellipse class="blush" cx="129" cy="91" rx="7" ry="4"/>
+      </g>
+
+      <g data-m="thinking" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="70.5" r="3.3" fill="#2a2118"/>
+        <circle cx="115" cy="70.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M74 52 Q84 46 93 50"/>
+        <path class="ink" d="M107 50 Q117 44 126 50"/>
+        <path class="ink" d="M93 103 Q100 100 107 103"/>
+        <g class="dots" fill="none" stroke="var(--acct-ink,#2a2118)" stroke-width="2">
+          <circle cx="146" cy="44" r="2.6"/>
+          <circle cx="154" cy="34" r="3.6"/>
+          <circle cx="164" cy="22" r="4.8"/>
+        </g>
+      </g>
+
+      <g data-m="surprised" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="7.6" ry="8.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="7.6" ry="8.2"/>
+        <circle cx="85" cy="74" r="2.6" fill="#2a2118"/>
+        <circle cx="115" cy="74" r="2.6" fill="#2a2118"/>
+        <path class="ink" d="M74 49 Q84 42 93 47"/>
+        <path class="ink" d="M107 47 Q116 42 126 49"/>
+        <ellipse class="ink" cx="100" cy="104" rx="5.2" ry="6.2"/>
+      </g>
+
+      <g data-m="oops" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="75.5" r="3.1" fill="#2a2118"/>
+        <circle cx="115" cy="75.5" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 54 Q84 57 93 51"/>
+        <path class="ink" d="M107 51 Q116 57 126 54"/>
+        <path class="ink" d="M91 104 Q96 99 100 104 Q104 109 109 104"/>
+        <g class="drop"><path class="blue" d="M143 56 C143 56 149 65 149 68.5 A6 6 0 0 1 137 68.5 C137 65 143 56 143 56 Z"/></g>
+      </g>
+
+      <g data-m="celebrate" style="display:none">
+        <path class="ink" d="M78 76 Q84.5 67 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 67 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 51 Q84 45 93 50"/>
+        <path class="ink" d="M107 50 Q116 45 125 51"/>
+        <path class="white" d="M87 97 Q100 116 113 97 Z"/>
+        <path class="ink" d="M87 97 Q100 116 113 97"/>
+        <ellipse class="blush" cx="70" cy="91" rx="7.5" ry="4.2"/>
+        <ellipse class="blush" cx="130" cy="91" rx="7.5" ry="4.2"/>
+        <g stroke-width="2.4" stroke-linecap="round">
+          <path class="spark" d="M36 46 L36 36 M31 41 L41 41" stroke="#c4321f"/>
+          <path class="spark" d="M164 40 L164 30 M159 35 L169 35" stroke="#1f6b4f"/>
+          <path class="spark" d="M150 62 L150 54 M146 58 L154 58" stroke="#ffd63c"/>
+        </g>
+      </g>
+
+      <g data-m="wink" style="display:none">
+        <path class="ink" d="M78 75 Q84.5 69 91 75" stroke-width="3"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="ink" d="M91 101 Q100 110 110 100"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="serious" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="6.6"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="6.6"/>
+        <circle class="eyes-open" cx="85" cy="74" r="3.1" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 50 L93 55"/>
+        <path class="ink" d="M126 50 L107 55"/>
+        <path class="ink" d="M93 103 L107 103"/>
+      </g>
+
+      <rect class="lens" x="72" y="60" width="25" height="26" rx="9"/>
+      <rect class="lens" x="103" y="60" width="25" height="26" rx="9"/>
+      <path class="ink" d="M97 70 Q100 66 103 70"/>
+      <path class="thin" d="M72 68 L63 66"/>
+      <path class="thin" d="M128 68 L137 66"/>
+      <path class="ink" d="M96.5 86 Q100 92 103.5 86.5"/>
+      <path class="yellow" d="M139 66 L147 50 L152 53 L144 69 Z"/>
+      <path class="ink" d="M147 50 L152 53" stroke-width="2"/>
+    </g>
+
+    <!-- ============ hands and props (drawn in front) ============ -->
+    <g data-h="idle" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <circle class="hand" cx="164" cy="215" r="7.6"/>
+    </g>
+
+    <g data-h="wave" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <g class="wave-hand">
+        <circle class="hand" cx="166" cy="101" r="8"/>
+        <path class="thin" d="M163 95 L162 89 M168 94 L169 88 M173 96 L176 91"/>
+      </g>
+    </g>
+
+    <g data-h="point" style="display:inline">
+      <circle class="hand" cx="169" cy="214" r="7.6"/>
+      <circle class="hand" cx="15" cy="144" r="7.2"/>
+      <rect class="hand" x="3" y="140.5" width="13" height="5.5" rx="2.75"/>
+    </g>
+
+    <g data-h="write" style="display:none">
+      <path class="ink" d="M101 216 L140 177" stroke-width="8"/>
+      <path d="M101 216 L140 177" stroke="var(--acct-yellow,#ffd63c)" stroke-width="5" stroke-linecap="round"/>
+      <path class="red" d="M101 216 L95 219 L102 222 Z"/>
+      <path class="ink" d="M136 173 L141 178" stroke-width="6"/>
+      <rect class="red" x="62" y="188" width="76" height="46" rx="4"/>
+      <rect class="paper" x="68" y="193" width="64" height="36" rx="2"/>
+      <path d="M74 202 H126 M74 210 H126 M74 218 H112" stroke="rgba(43,58,140,.35)" stroke-width="1.6"/>
+      <path d="M68 193 L68 229" stroke="rgba(42,33,24,.35)" stroke-width="1.6"/>
+      <circle class="hand" cx="76" cy="189" r="7.2"/>
+      <circle class="hand" cx="127" cy="191" r="7.2"/>
+    </g>
+
+    <g data-h="think" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="131" cy="108" r="7.4"/>
+    </g>
+
+    <g data-h="thumbsup" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="152" cy="188" r="7.8"/>
+      <rect class="hand" x="148" y="168" width="8" height="17" rx="4"/>
+      <path class="thin" d="M148 172 L144 174"/>
+    </g>
+
+    <g data-h="shrug" style="display:none">
+      <circle class="hand" cx="26" cy="187" r="7"/>
+      <path class="thin" d="M19 184 L14 181 M26 180 L26 174 M33 184 L38 181"/>
+      <circle class="hand" cx="174" cy="187" r="7"/>
+      <path class="thin" d="M181 184 L186 181 M174 180 L174 174 M167 184 L162 181"/>
+    </g>
+
+    <g data-h="celebrate" style="display:none">
+      <circle class="hand" cx="38" cy="93" r="7.6"/>
+      <circle class="hand" cx="162" cy="93" r="7.6"/>
+    </g>
+  </g>
+</svg></span></div><div class="acct-talk"><div class="acct-name">SMSM</div><div class="acct-bubble" data-tone="plain" role="status"><p class="acct-text">مهارة بتوفر عليك وقت في كل مادة تانية.</p></div></div></div></div>
+<a class="wl-go" href="./computer-applications/study/">افتح موقع الشرح التفاعلي ←</a>
+<div class="wl-exams"><b>الامتحانات</b><span>١٠ امتحانات، كل امتحان ١٠٠ سؤال (صح وغلط، اختيار من متعدد، ومقالي)، وكل إجابة معاها شرح.</span>
+<a class="wl-go wl-go-exam" href="./computer-applications/exams/">افتح امتحانات تطبيقات الحاسب ←</a></div>
+</section><section class="wl-card" id="s6" aria-labelledby="t6">
+<h2 id="t6"><span class="wl-num">٦</span><span>السلوك التنظيمي<small dir="ltr">Organizational Behavior</small></span><span class="wl-sym" aria-hidden="true" dir="ltr">☺</span></h2>
+<p class="wl-desc">بتفهم سلوك الناس جوه المنظمة: الدافعية والقيادة والعمل الجماعي والاتصال، وإزاي ده بيأثر على الأداء.</p>
+<ul class="wl-chips"><li>الدافعية</li><li>القيادة</li><li>فرق العمل</li><li>الاتصال</li></ul>
+<div class="wl-say"><div class="acct" data-side="end" data-size="sm"><div class="acct-fig"><span><svg xmlns="http://www.w3.org/2000/svg" class="acct-svg" viewBox="0 0 200 250" role="img" aria-hidden="true" focusable="false">
+  <style>
+    /* ---- character paint (self-contained: works inside a site, or as a standalone .svg) ---- */
+    .acct-svg .ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .thin { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .skin { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .shirt { fill: var(--acct-shirt, #fffdf4); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .hair { fill: var(--acct-hair, #2a2118); stroke: var(--acct-ink, #2a2118); stroke-width: 2; stroke-linejoin: round; }
+    .acct-svg .tie { fill: var(--acct-tie, #1f6b4f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; stroke-linejoin: round; }
+    .acct-svg .lens { fill: var(--acct-lens, rgba(43, 58, 140, .10)); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .white { fill: #fff; stroke: var(--acct-ink, #2a2118); stroke-width: 1.6; }
+    .acct-svg .blush { fill: rgba(196, 50, 31, .16); }
+    .acct-svg .arm-ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 13; stroke-linecap: round; }
+    .acct-svg .arm-fill { fill: none; stroke: var(--acct-shirt, #fffdf4); stroke-width: 8.4; stroke-linecap: round; }
+    .acct-svg .hand { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .paper { fill: var(--acct-paper, #fbf6e6); stroke: var(--acct-ink, #2a2118); stroke-width: 2; }
+    .acct-svg .red { fill: var(--acct-red, #c4321f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .yellow { fill: var(--acct-yellow, #ffd63c); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .blue { fill: var(--acct-blue, #2b3a8c); }
+    /* variant groups: hidden until the kit switches one on */
+    .acct-svg [data-m], .acct-svg [data-p], .acct-svg [data-h] { display: none; }
+    .acct-svg [data-m="neutral"], .acct-svg [data-p="idle"], .acct-svg [data-h="idle"] { display: inline; }
+    /* life: breathing, blinking, waving */
+    .acct-svg .fig { transform-box: fill-box; transform-origin: 50% 100%; animation: acct-breathe 4.6s ease-in-out infinite; }
+    @keyframes acct-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.6px) scale(1.006); } }
+    .acct-svg .eyes-open { transform-box: fill-box; transform-origin: center; animation: acct-blink 5.2s infinite; }
+    @keyframes acct-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+    .acct-svg .wave-hand { transform-box: fill-box; transform-origin: 30% 90%; animation: acct-wave 1.15s ease-in-out infinite; }
+    @keyframes acct-wave { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
+    .acct-svg .dots circle { animation: acct-dot 2.4s ease-in-out infinite; }
+    .acct-svg .dots circle:nth-child(2) { animation-delay: .3s; }
+    .acct-svg .dots circle:nth-child(3) { animation-delay: .6s; }
+    @keyframes acct-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+    .acct-svg .spark { transform-box: fill-box; transform-origin: center; animation: acct-spark 1.8s ease-in-out infinite; }
+    .acct-svg .spark:nth-of-type(2) { animation-delay: .35s; }
+    .acct-svg .spark:nth-of-type(3) { animation-delay: .7s; }
+    @keyframes acct-spark { 0%, 100% { transform: scale(.7) rotate(0); opacity: .5; } 50% { transform: scale(1.15) rotate(18deg); opacity: 1; } }
+    .acct-svg .drop { animation: acct-drop 2.2s ease-in-out infinite; }
+    @keyframes acct-drop { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(3px); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .acct-svg *, .acct-svg *::before { animation: none !important; } }
+  </style>
+
+  <ellipse cx="100" cy="240" rx="54" ry="6.5" fill="rgba(42,33,24,.10)"/>
+
+  <g class="fig">
+    <!-- ============ arms (drawn behind the torso) ============ -->
+    <g data-p="idle" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+    </g>
+    <g data-p="wave" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C158 140 166 122 166 108"/><path class="arm-fill" d="M142 152 C158 140 166 122 166 108"/>
+    </g>
+    <g data-p="point" style="display:inline">
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+      <path class="arm-ink" d="M58 151 C42 149 26 147 18 145"/><path class="arm-fill" d="M58 151 C42 149 26 147 18 145"/>
+    </g>
+    <g data-p="write" style="display:none">
+      <path class="arm-ink" d="M58 154 C60 172 68 182 78 188"/><path class="arm-fill" d="M58 154 C60 172 68 182 78 188"/>
+      <path class="arm-ink" d="M142 154 C140 172 132 182 122 188"/><path class="arm-fill" d="M142 154 C140 172 132 182 122 188"/>
+    </g>
+    <g data-p="think" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C150 140 144 124 131 112"/><path class="arm-fill" d="M142 152 C150 140 144 124 131 112"/>
+    </g>
+    <g data-p="thumbsup" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 154 C154 164 158 178 154 186"/><path class="arm-fill" d="M142 154 C154 164 158 178 154 186"/>
+    </g>
+    <g data-p="shrug" style="display:none">
+      <path class="arm-ink" d="M58 154 C46 160 34 170 28 182"/><path class="arm-fill" d="M58 154 C46 160 34 170 28 182"/>
+      <path class="arm-ink" d="M142 154 C154 160 166 170 172 182"/><path class="arm-fill" d="M142 154 C154 160 166 170 172 182"/>
+    </g>
+    <g data-p="celebrate" style="display:none">
+      <path class="arm-ink" d="M58 150 C44 132 36 114 38 100"/><path class="arm-fill" d="M58 150 C44 132 36 114 38 100"/>
+      <path class="arm-ink" d="M142 150 C156 132 164 114 162 100"/><path class="arm-fill" d="M142 150 C156 132 164 114 162 100"/>
+    </g>
+
+    <!-- ============ neck, torso, collar, tie, pocket ============ -->
+    <path class="skin" d="M88 104 L88 130 Q100 139 112 130 L112 104 Z"/>
+    <path class="shirt" d="M54 156 C56 138 74 130 100 130 C126 130 144 138 146 156 L152 214 Q154 236 136 236 L64 236 Q46 236 48 214 Z"/>
+    <path d="M78 134 C71 143 66 153 64 165 M122 134 C129 143 134 153 136 165" fill="none" stroke="rgba(42,33,24,.16)" stroke-width="2" stroke-linecap="round"/>
+    <path class="shirt" d="M100 134 L84 130 L92 151 Q98 147 100 141 Z"/>
+    <path class="shirt" d="M100 134 L116 130 L108 151 Q102 147 100 141 Z"/>
+    <path class="tie" d="M100 137 L94 143 L100 152 L106 143 Z"/>
+    <path class="tie" d="M96 149 L104 149 L108 197 L100 205 L92 197 Z"/>
+    <path class="thin" d="M98 156 L102 156 M97 166 L103 166 M96 176 L104 176" stroke="rgba(255,255,255,.45)"/>
+    <rect class="shirt" x="58" y="182" width="19" height="21" rx="3"/>
+    <rect class="yellow" x="63" y="173" width="5" height="12" rx="1.5"/>
+    <path class="thin" d="M58 182 L77 182"/>
+
+    <!-- ============ head ============ -->
+    <g>
+      <ellipse class="skin" cx="66" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="134" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="100" cy="74" rx="37" ry="43"/>
+      <path class="hair" d="M63.5 68 C61 38 79 25 100 25 C121 25 139 38 136.5 68 C132 53 126 45 117 42 C109 49 95 53 81 52 C73 53 66 60 63.5 68 Z"/>
+      <path d="M96 29 C92 37 87 44 80 48" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"/>
+
+      <g data-m="neutral" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle class="eyes-open" cx="85" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle cx="86.6" cy="72.4" r="1.1" fill="#fff"/>
+        <circle cx="116.6" cy="72.4" r="1.1" fill="#fff"/>
+        <path class="ink" d="M75 54 Q84 48 93 53"/>
+        <path class="ink" d="M107 53 Q116 48 125 54"/>
+        <path class="ink" d="M92 101 Q100 108 108 101"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="happy" style="display:inline">
+        <path class="ink" d="M78 76 Q84.5 68 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 68 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="white" d="M88 98 Q100 114 112 98 Z"/>
+        <path class="ink" d="M88 98 Q100 114 112 98"/>
+        <ellipse class="blush" cx="71" cy="91" rx="7" ry="4"/>
+        <ellipse class="blush" cx="129" cy="91" rx="7" ry="4"/>
+      </g>
+
+      <g data-m="thinking" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="70.5" r="3.3" fill="#2a2118"/>
+        <circle cx="115" cy="70.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M74 52 Q84 46 93 50"/>
+        <path class="ink" d="M107 50 Q117 44 126 50"/>
+        <path class="ink" d="M93 103 Q100 100 107 103"/>
+        <g class="dots" fill="none" stroke="var(--acct-ink,#2a2118)" stroke-width="2">
+          <circle cx="146" cy="44" r="2.6"/>
+          <circle cx="154" cy="34" r="3.6"/>
+          <circle cx="164" cy="22" r="4.8"/>
+        </g>
+      </g>
+
+      <g data-m="surprised" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="7.6" ry="8.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="7.6" ry="8.2"/>
+        <circle cx="85" cy="74" r="2.6" fill="#2a2118"/>
+        <circle cx="115" cy="74" r="2.6" fill="#2a2118"/>
+        <path class="ink" d="M74 49 Q84 42 93 47"/>
+        <path class="ink" d="M107 47 Q116 42 126 49"/>
+        <ellipse class="ink" cx="100" cy="104" rx="5.2" ry="6.2"/>
+      </g>
+
+      <g data-m="oops" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="75.5" r="3.1" fill="#2a2118"/>
+        <circle cx="115" cy="75.5" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 54 Q84 57 93 51"/>
+        <path class="ink" d="M107 51 Q116 57 126 54"/>
+        <path class="ink" d="M91 104 Q96 99 100 104 Q104 109 109 104"/>
+        <g class="drop"><path class="blue" d="M143 56 C143 56 149 65 149 68.5 A6 6 0 0 1 137 68.5 C137 65 143 56 143 56 Z"/></g>
+      </g>
+
+      <g data-m="celebrate" style="display:none">
+        <path class="ink" d="M78 76 Q84.5 67 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 67 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 51 Q84 45 93 50"/>
+        <path class="ink" d="M107 50 Q116 45 125 51"/>
+        <path class="white" d="M87 97 Q100 116 113 97 Z"/>
+        <path class="ink" d="M87 97 Q100 116 113 97"/>
+        <ellipse class="blush" cx="70" cy="91" rx="7.5" ry="4.2"/>
+        <ellipse class="blush" cx="130" cy="91" rx="7.5" ry="4.2"/>
+        <g stroke-width="2.4" stroke-linecap="round">
+          <path class="spark" d="M36 46 L36 36 M31 41 L41 41" stroke="#c4321f"/>
+          <path class="spark" d="M164 40 L164 30 M159 35 L169 35" stroke="#1f6b4f"/>
+          <path class="spark" d="M150 62 L150 54 M146 58 L154 58" stroke="#ffd63c"/>
+        </g>
+      </g>
+
+      <g data-m="wink" style="display:none">
+        <path class="ink" d="M78 75 Q84.5 69 91 75" stroke-width="3"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="ink" d="M91 101 Q100 110 110 100"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="serious" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="6.6"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="6.6"/>
+        <circle class="eyes-open" cx="85" cy="74" r="3.1" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 50 L93 55"/>
+        <path class="ink" d="M126 50 L107 55"/>
+        <path class="ink" d="M93 103 L107 103"/>
+      </g>
+
+      <rect class="lens" x="72" y="60" width="25" height="26" rx="9"/>
+      <rect class="lens" x="103" y="60" width="25" height="26" rx="9"/>
+      <path class="ink" d="M97 70 Q100 66 103 70"/>
+      <path class="thin" d="M72 68 L63 66"/>
+      <path class="thin" d="M128 68 L137 66"/>
+      <path class="ink" d="M96.5 86 Q100 92 103.5 86.5"/>
+      <path class="yellow" d="M139 66 L147 50 L152 53 L144 69 Z"/>
+      <path class="ink" d="M147 50 L152 53" stroke-width="2"/>
+    </g>
+
+    <!-- ============ hands and props (drawn in front) ============ -->
+    <g data-h="idle" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <circle class="hand" cx="164" cy="215" r="7.6"/>
+    </g>
+
+    <g data-h="wave" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <g class="wave-hand">
+        <circle class="hand" cx="166" cy="101" r="8"/>
+        <path class="thin" d="M163 95 L162 89 M168 94 L169 88 M173 96 L176 91"/>
+      </g>
+    </g>
+
+    <g data-h="point" style="display:inline">
+      <circle class="hand" cx="169" cy="214" r="7.6"/>
+      <circle class="hand" cx="15" cy="144" r="7.2"/>
+      <rect class="hand" x="3" y="140.5" width="13" height="5.5" rx="2.75"/>
+    </g>
+
+    <g data-h="write" style="display:none">
+      <path class="ink" d="M101 216 L140 177" stroke-width="8"/>
+      <path d="M101 216 L140 177" stroke="var(--acct-yellow,#ffd63c)" stroke-width="5" stroke-linecap="round"/>
+      <path class="red" d="M101 216 L95 219 L102 222 Z"/>
+      <path class="ink" d="M136 173 L141 178" stroke-width="6"/>
+      <rect class="red" x="62" y="188" width="76" height="46" rx="4"/>
+      <rect class="paper" x="68" y="193" width="64" height="36" rx="2"/>
+      <path d="M74 202 H126 M74 210 H126 M74 218 H112" stroke="rgba(43,58,140,.35)" stroke-width="1.6"/>
+      <path d="M68 193 L68 229" stroke="rgba(42,33,24,.35)" stroke-width="1.6"/>
+      <circle class="hand" cx="76" cy="189" r="7.2"/>
+      <circle class="hand" cx="127" cy="191" r="7.2"/>
+    </g>
+
+    <g data-h="think" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="131" cy="108" r="7.4"/>
+    </g>
+
+    <g data-h="thumbsup" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="152" cy="188" r="7.8"/>
+      <rect class="hand" x="148" y="168" width="8" height="17" rx="4"/>
+      <path class="thin" d="M148 172 L144 174"/>
+    </g>
+
+    <g data-h="shrug" style="display:none">
+      <circle class="hand" cx="26" cy="187" r="7"/>
+      <path class="thin" d="M19 184 L14 181 M26 180 L26 174 M33 184 L38 181"/>
+      <circle class="hand" cx="174" cy="187" r="7"/>
+      <path class="thin" d="M181 184 L186 181 M174 180 L174 174 M167 184 L162 181"/>
+    </g>
+
+    <g data-h="celebrate" style="display:none">
+      <circle class="hand" cx="38" cy="93" r="7.6"/>
+      <circle class="hand" cx="162" cy="93" r="7.6"/>
+    </g>
+  </g>
+</svg></span></div><div class="acct-talk"><div class="acct-name">SMSM</div><div class="acct-bubble" data-tone="plain" role="status"><p class="acct-text">مادة بتفهّمك الناس قبل الأرقام.</p></div></div></div></div>
+<a class="wl-go" href="./org-behavior/study/">افتح موقع الشرح التفاعلي ←</a>
+<div class="wl-exams"><b>الامتحانات</b><span>١٠ امتحانات، كل امتحان ١٠٠ سؤال (صح وغلط، اختيار من متعدد، ومقالي)، وكل إجابة معاها شرح.</span>
+<a class="wl-go wl-go-exam" href="./org-behavior/exams/">افتح امتحانات السلوك التنظيمي ←</a></div>
+</section><section class="wl-card" id="s7" aria-labelledby="t7">
+<h2 id="t7"><span class="wl-num">٧</span><span>المبادئ القانونية<small dir="ltr">Legal Principles</small></span><span class="wl-sym" aria-hidden="true" dir="ltr">§</span></h2>
+<p class="wl-desc">المفاهيم القانونية الأساسية اللي محتاجها رجل الأعمال والمحاسب: القاعدة القانونية والحقوق والالتزامات والعقود.</p>
+<ul class="wl-chips"><li>القاعدة القانونية</li><li>الحقوق</li><li>الالتزامات</li><li>العقود</li></ul>
+<div class="wl-say"><div class="acct" data-side="start" data-size="sm"><div class="acct-fig"><span><svg xmlns="http://www.w3.org/2000/svg" class="acct-svg" viewBox="0 0 200 250" role="img" aria-hidden="true" focusable="false">
+  <style>
+    /* ---- character paint (self-contained: works inside a site, or as a standalone .svg) ---- */
+    .acct-svg .ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .thin { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .skin { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .shirt { fill: var(--acct-shirt, #fffdf4); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .hair { fill: var(--acct-hair, #2a2118); stroke: var(--acct-ink, #2a2118); stroke-width: 2; stroke-linejoin: round; }
+    .acct-svg .tie { fill: var(--acct-tie, #1f6b4f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; stroke-linejoin: round; }
+    .acct-svg .lens { fill: var(--acct-lens, rgba(43, 58, 140, .10)); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .white { fill: #fff; stroke: var(--acct-ink, #2a2118); stroke-width: 1.6; }
+    .acct-svg .blush { fill: rgba(196, 50, 31, .16); }
+    .acct-svg .arm-ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 13; stroke-linecap: round; }
+    .acct-svg .arm-fill { fill: none; stroke: var(--acct-shirt, #fffdf4); stroke-width: 8.4; stroke-linecap: round; }
+    .acct-svg .hand { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .paper { fill: var(--acct-paper, #fbf6e6); stroke: var(--acct-ink, #2a2118); stroke-width: 2; }
+    .acct-svg .red { fill: var(--acct-red, #c4321f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .yellow { fill: var(--acct-yellow, #ffd63c); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .blue { fill: var(--acct-blue, #2b3a8c); }
+    /* variant groups: hidden until the kit switches one on */
+    .acct-svg [data-m], .acct-svg [data-p], .acct-svg [data-h] { display: none; }
+    .acct-svg [data-m="neutral"], .acct-svg [data-p="idle"], .acct-svg [data-h="idle"] { display: inline; }
+    /* life: breathing, blinking, waving */
+    .acct-svg .fig { transform-box: fill-box; transform-origin: 50% 100%; animation: acct-breathe 4.6s ease-in-out infinite; }
+    @keyframes acct-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.6px) scale(1.006); } }
+    .acct-svg .eyes-open { transform-box: fill-box; transform-origin: center; animation: acct-blink 5.2s infinite; }
+    @keyframes acct-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+    .acct-svg .wave-hand { transform-box: fill-box; transform-origin: 30% 90%; animation: acct-wave 1.15s ease-in-out infinite; }
+    @keyframes acct-wave { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
+    .acct-svg .dots circle { animation: acct-dot 2.4s ease-in-out infinite; }
+    .acct-svg .dots circle:nth-child(2) { animation-delay: .3s; }
+    .acct-svg .dots circle:nth-child(3) { animation-delay: .6s; }
+    @keyframes acct-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+    .acct-svg .spark { transform-box: fill-box; transform-origin: center; animation: acct-spark 1.8s ease-in-out infinite; }
+    .acct-svg .spark:nth-of-type(2) { animation-delay: .35s; }
+    .acct-svg .spark:nth-of-type(3) { animation-delay: .7s; }
+    @keyframes acct-spark { 0%, 100% { transform: scale(.7) rotate(0); opacity: .5; } 50% { transform: scale(1.15) rotate(18deg); opacity: 1; } }
+    .acct-svg .drop { animation: acct-drop 2.2s ease-in-out infinite; }
+    @keyframes acct-drop { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(3px); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .acct-svg *, .acct-svg *::before { animation: none !important; } }
+  </style>
+
+  <ellipse cx="100" cy="240" rx="54" ry="6.5" fill="rgba(42,33,24,.10)"/>
+
+  <g class="fig">
+    <!-- ============ arms (drawn behind the torso) ============ -->
+    <g data-p="idle" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+    </g>
+    <g data-p="wave" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C158 140 166 122 166 108"/><path class="arm-fill" d="M142 152 C158 140 166 122 166 108"/>
+    </g>
+    <g data-p="point" style="display:inline">
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"/><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"/>
+      <path class="arm-ink" d="M58 151 C42 149 26 147 18 145"/><path class="arm-fill" d="M58 151 C42 149 26 147 18 145"/>
+    </g>
+    <g data-p="write" style="display:none">
+      <path class="arm-ink" d="M58 154 C60 172 68 182 78 188"/><path class="arm-fill" d="M58 154 C60 172 68 182 78 188"/>
+      <path class="arm-ink" d="M142 154 C140 172 132 182 122 188"/><path class="arm-fill" d="M142 154 C140 172 132 182 122 188"/>
+    </g>
+    <g data-p="think" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 152 C150 140 144 124 131 112"/><path class="arm-fill" d="M142 152 C150 140 144 124 131 112"/>
+    </g>
+    <g data-p="thumbsup" style="display:none">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"/><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"/>
+      <path class="arm-ink" d="M142 154 C154 164 158 178 154 186"/><path class="arm-fill" d="M142 154 C154 164 158 178 154 186"/>
+    </g>
+    <g data-p="shrug" style="display:none">
+      <path class="arm-ink" d="M58 154 C46 160 34 170 28 182"/><path class="arm-fill" d="M58 154 C46 160 34 170 28 182"/>
+      <path class="arm-ink" d="M142 154 C154 160 166 170 172 182"/><path class="arm-fill" d="M142 154 C154 160 166 170 172 182"/>
+    </g>
+    <g data-p="celebrate" style="display:none">
+      <path class="arm-ink" d="M58 150 C44 132 36 114 38 100"/><path class="arm-fill" d="M58 150 C44 132 36 114 38 100"/>
+      <path class="arm-ink" d="M142 150 C156 132 164 114 162 100"/><path class="arm-fill" d="M142 150 C156 132 164 114 162 100"/>
+    </g>
+
+    <!-- ============ neck, torso, collar, tie, pocket ============ -->
+    <path class="skin" d="M88 104 L88 130 Q100 139 112 130 L112 104 Z"/>
+    <path class="shirt" d="M54 156 C56 138 74 130 100 130 C126 130 144 138 146 156 L152 214 Q154 236 136 236 L64 236 Q46 236 48 214 Z"/>
+    <path d="M78 134 C71 143 66 153 64 165 M122 134 C129 143 134 153 136 165" fill="none" stroke="rgba(42,33,24,.16)" stroke-width="2" stroke-linecap="round"/>
+    <path class="shirt" d="M100 134 L84 130 L92 151 Q98 147 100 141 Z"/>
+    <path class="shirt" d="M100 134 L116 130 L108 151 Q102 147 100 141 Z"/>
+    <path class="tie" d="M100 137 L94 143 L100 152 L106 143 Z"/>
+    <path class="tie" d="M96 149 L104 149 L108 197 L100 205 L92 197 Z"/>
+    <path class="thin" d="M98 156 L102 156 M97 166 L103 166 M96 176 L104 176" stroke="rgba(255,255,255,.45)"/>
+    <rect class="shirt" x="58" y="182" width="19" height="21" rx="3"/>
+    <rect class="yellow" x="63" y="173" width="5" height="12" rx="1.5"/>
+    <path class="thin" d="M58 182 L77 182"/>
+
+    <!-- ============ head ============ -->
+    <g>
+      <ellipse class="skin" cx="66" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="134" cy="79" rx="5.6" ry="7.2"/>
+      <ellipse class="skin" cx="100" cy="74" rx="37" ry="43"/>
+      <path class="hair" d="M63.5 68 C61 38 79 25 100 25 C121 25 139 38 136.5 68 C132 53 126 45 117 42 C109 49 95 53 81 52 C73 53 66 60 63.5 68 Z"/>
+      <path d="M96 29 C92 37 87 44 80 48" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"/>
+
+      <g data-m="neutral" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle class="eyes-open" cx="85" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <circle cx="86.6" cy="72.4" r="1.1" fill="#fff"/>
+        <circle cx="116.6" cy="72.4" r="1.1" fill="#fff"/>
+        <path class="ink" d="M75 54 Q84 48 93 53"/>
+        <path class="ink" d="M107 53 Q116 48 125 54"/>
+        <path class="ink" d="M92 101 Q100 108 108 101"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="happy" style="display:inline">
+        <path class="ink" d="M78 76 Q84.5 68 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 68 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="white" d="M88 98 Q100 114 112 98 Z"/>
+        <path class="ink" d="M88 98 Q100 114 112 98"/>
+        <ellipse class="blush" cx="71" cy="91" rx="7" ry="4"/>
+        <ellipse class="blush" cx="129" cy="91" rx="7" ry="4"/>
+      </g>
+
+      <g data-m="thinking" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="70.5" r="3.3" fill="#2a2118"/>
+        <circle cx="115" cy="70.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M74 52 Q84 46 93 50"/>
+        <path class="ink" d="M107 50 Q117 44 126 50"/>
+        <path class="ink" d="M93 103 Q100 100 107 103"/>
+        <g class="dots" fill="none" stroke="var(--acct-ink,#2a2118)" stroke-width="2">
+          <circle cx="146" cy="44" r="2.6"/>
+          <circle cx="154" cy="34" r="3.6"/>
+          <circle cx="164" cy="22" r="4.8"/>
+        </g>
+      </g>
+
+      <g data-m="surprised" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="7.6" ry="8.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="7.6" ry="8.2"/>
+        <circle cx="85" cy="74" r="2.6" fill="#2a2118"/>
+        <circle cx="115" cy="74" r="2.6" fill="#2a2118"/>
+        <path class="ink" d="M74 49 Q84 42 93 47"/>
+        <path class="ink" d="M107 47 Q116 42 126 49"/>
+        <ellipse class="ink" cx="100" cy="104" rx="5.2" ry="6.2"/>
+      </g>
+
+      <g data-m="oops" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="85" cy="75.5" r="3.1" fill="#2a2118"/>
+        <circle cx="115" cy="75.5" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 54 Q84 57 93 51"/>
+        <path class="ink" d="M107 51 Q116 57 126 54"/>
+        <path class="ink" d="M91 104 Q96 99 100 104 Q104 109 109 104"/>
+        <g class="drop"><path class="blue" d="M143 56 C143 56 149 65 149 68.5 A6 6 0 0 1 137 68.5 C137 65 143 56 143 56 Z"/></g>
+      </g>
+
+      <g data-m="celebrate" style="display:none">
+        <path class="ink" d="M78 76 Q84.5 67 91 76" stroke-width="3"/>
+        <path class="ink" d="M109 76 Q115.5 67 122 76" stroke-width="3"/>
+        <path class="ink" d="M75 51 Q84 45 93 50"/>
+        <path class="ink" d="M107 50 Q116 45 125 51"/>
+        <path class="white" d="M87 97 Q100 116 113 97 Z"/>
+        <path class="ink" d="M87 97 Q100 116 113 97"/>
+        <ellipse class="blush" cx="70" cy="91" rx="7.5" ry="4.2"/>
+        <ellipse class="blush" cx="130" cy="91" rx="7.5" ry="4.2"/>
+        <g stroke-width="2.4" stroke-linecap="round">
+          <path class="spark" d="M36 46 L36 36 M31 41 L41 41" stroke="#c4321f"/>
+          <path class="spark" d="M164 40 L164 30 M159 35 L169 35" stroke="#1f6b4f"/>
+          <path class="spark" d="M150 62 L150 54 M146 58 L154 58" stroke="#ffd63c"/>
+        </g>
+      </g>
+
+      <g data-m="wink" style="display:none">
+        <path class="ink" d="M78 75 Q84.5 69 91 75" stroke-width="3"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"/>
+        <circle cx="115" cy="74.5" r="3.3" fill="#2a2118"/>
+        <path class="ink" d="M75 53 Q84 47 93 52"/>
+        <path class="ink" d="M107 52 Q116 47 125 53"/>
+        <path class="ink" d="M91 101 Q100 110 110 100"/>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"/>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"/>
+      </g>
+
+      <g data-m="serious" style="display:none">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="6.6"/>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="6.6"/>
+        <circle class="eyes-open" cx="85" cy="74" r="3.1" fill="#2a2118"/>
+        <circle class="eyes-open" cx="115" cy="74" r="3.1" fill="#2a2118"/>
+        <path class="ink" d="M74 50 L93 55"/>
+        <path class="ink" d="M126 50 L107 55"/>
+        <path class="ink" d="M93 103 L107 103"/>
+      </g>
+
+      <rect class="lens" x="72" y="60" width="25" height="26" rx="9"/>
+      <rect class="lens" x="103" y="60" width="25" height="26" rx="9"/>
+      <path class="ink" d="M97 70 Q100 66 103 70"/>
+      <path class="thin" d="M72 68 L63 66"/>
+      <path class="thin" d="M128 68 L137 66"/>
+      <path class="ink" d="M96.5 86 Q100 92 103.5 86.5"/>
+      <path class="yellow" d="M139 66 L147 50 L152 53 L144 69 Z"/>
+      <path class="ink" d="M147 50 L152 53" stroke-width="2"/>
+    </g>
+
+    <!-- ============ hands and props (drawn in front) ============ -->
+    <g data-h="idle" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <circle class="hand" cx="164" cy="215" r="7.6"/>
+    </g>
+
+    <g data-h="wave" style="display:none">
+      <circle class="hand" cx="36" cy="215" r="7.6"/>
+      <g class="wave-hand">
+        <circle class="hand" cx="166" cy="101" r="8"/>
+        <path class="thin" d="M163 95 L162 89 M168 94 L169 88 M173 96 L176 91"/>
+      </g>
+    </g>
+
+    <g data-h="point" style="display:inline">
+      <circle class="hand" cx="169" cy="214" r="7.6"/>
+      <circle class="hand" cx="15" cy="144" r="7.2"/>
+      <rect class="hand" x="3" y="140.5" width="13" height="5.5" rx="2.75"/>
+    </g>
+
+    <g data-h="write" style="display:none">
+      <path class="ink" d="M101 216 L140 177" stroke-width="8"/>
+      <path d="M101 216 L140 177" stroke="var(--acct-yellow,#ffd63c)" stroke-width="5" stroke-linecap="round"/>
+      <path class="red" d="M101 216 L95 219 L102 222 Z"/>
+      <path class="ink" d="M136 173 L141 178" stroke-width="6"/>
+      <rect class="red" x="62" y="188" width="76" height="46" rx="4"/>
+      <rect class="paper" x="68" y="193" width="64" height="36" rx="2"/>
+      <path d="M74 202 H126 M74 210 H126 M74 218 H112" stroke="rgba(43,58,140,.35)" stroke-width="1.6"/>
+      <path d="M68 193 L68 229" stroke="rgba(42,33,24,.35)" stroke-width="1.6"/>
+      <circle class="hand" cx="76" cy="189" r="7.2"/>
+      <circle class="hand" cx="127" cy="191" r="7.2"/>
+    </g>
+
+    <g data-h="think" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="131" cy="108" r="7.4"/>
+    </g>
+
+    <g data-h="thumbsup" style="display:none">
+      <circle class="hand" cx="31" cy="214" r="7.6"/>
+      <circle class="hand" cx="152" cy="188" r="7.8"/>
+      <rect class="hand" x="148" y="168" width="8" height="17" rx="4"/>
+      <path class="thin" d="M148 172 L144 174"/>
+    </g>
+
+    <g data-h="shrug" style="display:none">
+      <circle class="hand" cx="26" cy="187" r="7"/>
+      <path class="thin" d="M19 184 L14 181 M26 180 L26 174 M33 184 L38 181"/>
+      <circle class="hand" cx="174" cy="187" r="7"/>
+      <path class="thin" d="M181 184 L186 181 M174 180 L174 174 M167 184 L162 181"/>
+    </g>
+
+    <g data-h="celebrate" style="display:none">
+      <circle class="hand" cx="38" cy="93" r="7.6"/>
+      <circle class="hand" cx="162" cy="93" r="7.6"/>
+    </g>
+  </g>
+</svg></span></div><div class="acct-talk"><div class="acct-name">SMSM</div><div class="acct-bubble" data-tone="plain" role="status"><p class="acct-text">اقرا الشرح وبعدين حل الأسئلة.</p></div></div></div></div>
+<a class="wl-go" href="./legal/study/">افتح موقع الشرح التفاعلي ←</a>
+<div class="wl-exams"><b>الامتحانات</b><span>١٠ امتحانات، كل امتحان ١٠٠ سؤال (صح وغلط، اختيار من متعدد، ومقالي)، وكل إجابة معاها شرح.</span>
+<a class="wl-go wl-go-exam" href="./legal/exams/">افتح امتحانات المبادئ القانونية ←</a></div>
+</section>
+<p class="wl-foot">مواقع الشرح والامتحانات بتفتح في نفس الصفحة، وزرار الرجوع في المتصفح بيرجعك هنا.</p>
+<a class="wl-fab" href="https://wa.me/201029393800" target="_blank" rel="noopener noreferrer" aria-label="الدعم الفني على واتساب"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 3C9 3 3.4 8.5 3.4 15.4c0 2.4.7 4.7 1.9 6.600L3.500 28.500l6.700-1.700c1.800 1 3.800 1.500 5.800 1.500 7 0 12.600-5.500 12.600-12.400C28.600 8.500 23 3 16 3zm0 22.700c-1.800 0-3.600-.5-5.100-1.400l-.4-.2-4 1 1.100-3.900-.3-.4a10 10 0 0 1-1.600-5.400C5.700 9.900 10.300 5.500 16 5.500s10.300 4.400 10.300 9.900-4.600 10.300-10.300 10.300zm5.700-7.700c-.3-.2-1.800-.9-2.100-1-.3-.1-.5-.2-.7.200-.2.300-.8 1-1 1.200-.2.200-.4.200-.7.100a8.300 8.300 0 0 1-4.100-3.600c-.3-.5.300-.5.900-1.600.1-.2 0-.4 0-.5l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400-.3.300-1.100 1.100-1.100 2.600s1.100 3 1.300 3.200c.2.200 2.200 3.400 5.400 4.700 2 .8 2.800.9 3.800.7.600-.1 1.800-.8 2.100-1.500.3-.7.300-1.300.2-1.500-.1-.1-.3-.2-.6-.4z"/></svg><span>الدعم الفني</span></a>
+</div></div></body></html>
