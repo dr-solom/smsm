@@ -159,8 +159,20 @@
     var card = el('div', { class: 'sm-card' });
     card.appendChild(el('div', { class: 'sm-stamp', text: 'كلية التجارة' }));
     card.appendChild(el('h1', { text: 'حسابك تحت المراجعة ⏳' }));
-    card.appendChild(el('p', { class: 'sm-muted', text: 'الأدمن بيراجع بيانات التسجيل (الاسم والإيميل ورقم الموبايل). أول ما يقبل حسابك، هتقدر تدخل وتستخدم الموقع كله. جرّب تدخل تاني بعد شوية.' }));
+    card.appendChild(el('p', { class: 'sm-muted', text: 'فريق الموقع بيراجع بيانات التسجيل (الاسم والإيميل ورقم الموبايل). أول ما يتقبل حسابك، هتقدر تدخل وتستخدم الموقع كله. جرّب تدخل تاني بعد شوية.' }));
     card.appendChild(el('button', { class: 'sm-btn block', text: 'تحقق تاني', onclick: function () { location.reload(); } }));
+    card.appendChild(el('button', { class: 'sm-btn light block', text: 'تسجيل خروج', onclick: logout }));
+    gate.appendChild(card); document.body.appendChild(gate);
+  }
+
+  function showBanned() {
+    document.documentElement.classList.add('smsm-lock');
+    var gate = el('div', { id: 'smsm-gate', class: 'smx' });
+    var card = el('div', { class: 'sm-card' });
+    card.appendChild(el('div', { class: 'sm-stamp', text: 'كلية التجارة' }));
+    card.appendChild(el('h1', { text: 'حسابك موقوف ⛔' }));
+    card.appendChild(el('p', { class: 'sm-muted', text: 'الحساب ده متوقف عن استخدام الموقع حاليًا. لو في حاجة أو في مشكلة، كلّم فريق الموقع على واتساب.' }));
+    card.appendChild(el('a', { class: 'sm-btn block', href: 'https://wa.me/201029393800', target: '_blank', rel: 'noopener noreferrer', text: 'كلّمنا على واتساب' }));
     card.appendChild(el('button', { class: 'sm-btn light block', text: 'تسجيل خروج', onclick: logout }));
     gate.appendChild(card); document.body.appendChild(gate);
   }
@@ -172,12 +184,12 @@
     var fresh = false; try { fresh = sessionStorage.getItem('smsm-me') === '1'; } catch (e) {}
     if (ME && fresh) return Promise.resolve(ME);
     return Promise.all([
-      sb.from('profiles').select('id,name,avatar_url,phone,approved').eq('id', session.user.id).maybeSingle(),
+      sb.from('profiles').select('id,name,avatar_url,phone,approved,banned').eq('id', session.user.id).maybeSingle(),
       sb.rpc('my_role')
     ]).then(function (r) {
       var p = r[0].data || { id: session.user.id, name: '', avatar_url: null };
       if (r[0].error && !ME) throw r[0].error;
-      ME = { id: session.user.id, name: p.name, avatar_url: p.avatar_url, phone: p.phone || null, approved: p.approved === true, admin: r[1].data === 'admin', mod: r[1].data === 'mod', staff: r[1].data === 'admin' || r[1].data === 'mod' };
+      ME = { id: session.user.id, name: p.name, avatar_url: p.avatar_url, phone: p.phone || null, approved: p.approved === true, banned: p.banned === true, admin: r[1].data === 'admin', mod: r[1].data === 'mod', staff: r[1].data === 'admin' || r[1].data === 'mod' };
       try { localStorage.setItem('smsm-me', JSON.stringify(ME)); sessionStorage.setItem('smsm-me', '1'); } catch (e) {}
       sb.rpc('touch_me');
       return ME;
@@ -552,11 +564,12 @@
   function adminPage() {
     var root = pageShell(ME.admin ? 'لوحة الأدمن' : 'لوحة المشرف', ME.admin ? 'للأدمن فقط' : 'للمشرفين', []);
     if (!ME.staff) { root.appendChild(el('p', { class: 'sm-empty', text: 'الصفحة دي للأدمن والمشرفين بس.' })); return; }
-    var stats = el('div', { class: 'sm-stats' }), search = el('input', { type: 'search', placeholder: 'ابحث بالاسم أو الإيميل أو الموبايل' }), list = el('div'), more = el('div', { style: 'text-align:center;margin-top:12px' }), top = el('div');
-    if (ME.admin) {
+    var stats = el('div', { class: 'sm-stats' }), search = el('input', { type: 'search', placeholder: ME.admin ? 'ابحث بالاسم أو الإيميل أو الموبايل' : 'ابحث بالاسم أو الإيميل' }), list = el('div'), more = el('div', { style: 'text-align:center;margin-top:12px' }), top = el('div');
+    if (ME.staff) {
       var pendBox = el('div');
       var pendH = el('h2', { text: 'طلبات التسجيل' });
       var pendCard = el('div', { class: 'sm-post' }, [pendH, pendBox]);
+      if (!ME.admin) pendCard.insertBefore(el('p', { class: 'sm-muted', text: 'بتقدر تقبل أو ترفض الحسابات الجديدة اللي مستنية. الحسابات القديمة والأدمن مش من صلاحيتك.' }), pendBox);
       var loadPending = function () {
         pendBox.innerHTML = ''; pendBox.textContent = 'ثواني...';
         sb.rpc('admin_pending_users').then(function (x) {
@@ -584,7 +597,6 @@
         });
       };
       var decide = function (u, ok) {
-        if (!ok && !confirm('الرفض هيحذف الحساب ده نهائيًا. متأكد؟')) return;
         sb.rpc('admin_set_approved', { uid: u.id, on_: ok }).then(function (r2) {
           if (r2.error) { toast('ماقدرتش أنفّذ'); return; }
           toast(ok ? 'اتقبل الحساب' : 'اترفض واتحذف'); loadPending();
@@ -666,7 +678,26 @@
           if ((x.data.mistakes || []).length) { d.appendChild(el('b', { text: 'أكتر الأسئلة اللي بيغلط فيها:' })); x.data.mistakes.slice(0, 8).forEach(function (m) { d.appendChild(el('div', { text: '– ' + m.q_text.slice(0, 120) + ' (×' + m.wrong_times + ')' })); }); }
         });
       });
+      if (u.banned) r.querySelector('.info').appendChild(el('span', { class: 'sm-chip r sm-ban-chip', text: 'محظور' }));
       if (ME.admin) {
+        var isBan = u.banned === true;
+        var banB = el('button', { class: 'sm-btn red small', text: isBan ? 'فك الحظر' : 'حظر من الموقع' });
+        banB.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (!isBan && !confirm('تحظر ' + (u.name || 'الحساب ده') + ' من الموقع كله؟ مش هيقدر يدخل ولا يشوف أي حاجة.')) return;
+          banB.disabled = true;
+          sb.rpc('admin_set_banned', { uid: u.id, on_: !isBan }).then(function (x) {
+            banB.disabled = false;
+            if (x.error) { toast('ماقدرتش أغيّر حالة الحظر'); return; }
+            isBan = !isBan; u.banned = isBan;
+            banB.textContent = isBan ? 'فك الحظر' : 'حظر من الموقع';
+            var chip = r.querySelector('.info .sm-ban-chip');
+            if (isBan && !chip) { chip = el('span', { class: 'sm-chip r sm-ban-chip', text: 'محظور' }); r.querySelector('.info').appendChild(chip); }
+            if (chip) chip.style.display = isBan ? 'inline-block' : 'none';
+            toast(isBan ? 'اتحظر من الموقع' : 'اتفك الحظر');
+          });
+        });
+        r.appendChild(banB);
         var isM = MODS.has(u.id);
         var mb = el('button', { class: 'sm-btn light small', text: isM ? 'شيل الإشراف' : 'خليه مشرف' });
         mb.addEventListener('click', function (ev) {
@@ -722,6 +753,7 @@
       if (!s) { showGate(); return; }
       var pending = loadMe(s);
       pending.then(function () {
+        if (ME.banned) { showBanned(); return; }
         if (!ME.staff && !ME.approved) { showPending(); return; }
         drawFab();
         if (PAGE === 'home') homeRow();
