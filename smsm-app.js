@@ -679,7 +679,7 @@
         });
       });
       if (u.banned) r.querySelector('.info').appendChild(el('span', { class: 'sm-chip r sm-ban-chip', text: 'محظور' }));
-      if (ME.admin) {
+      if (ME.admin && ROLES[u.id] !== 'admin') {
         var isBan = u.banned === true;
         var banB = el('button', { class: 'sm-btn red small', text: isBan ? 'فك الحظر' : 'حظر من الموقع' });
         banB.addEventListener('click', function (ev) {
