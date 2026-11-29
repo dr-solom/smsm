@@ -79,3 +79,28 @@ body.sm-page { margin: 0; min-height: 100vh; background: repeating-linear-gradie
 }
 .sm-ava.md, .sm-ava.sm { width: 44px; height: 44px; flex-basis: 44px; font-size: 18px; }
 @media (max-width: 560px) { .smx .sm-urow .sm-num b { font-size: 14px; } .smx .sm-urow .sm-num { font-size: 11px; } }
+
+/* role frames: gold admin, silver ring on gold edge moderator, bronze student */
+.sm-ava.fr-admin, .sm-ava.fr-mod, .sm-ava.fr-user { margin: 3px; }
+.sm-ava.fr-admin { border: 2px solid #d4af37; box-shadow: 0 0 0 2px #d4af37, 0 0 0 4px #8a6d1f; }
+.sm-ava.fr-mod { border: 2px solid #d4af37; box-shadow: 0 0 0 2px #c7cbd4; }
+.sm-ava.fr-user { border: 2px solid #6b4f2a; box-shadow: 0 0 0 2px #cd7f32; }
+/* post author + image */
+.sm-author { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; }
+.sm-post-img { margin-top: 10px; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; cursor: zoom-in; background: #e6dcbc; }
+.sm-post-img img { display: block; width: 100%; height: auto; }
+.sm-img-prev { margin-top: 8px; max-width: 240px; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; }
+.sm-img-prev img { display: block; width: 100%; }
+.sm-zoom { position: fixed; inset: 0; z-index: 2147483300; display: grid; place-items: center; padding: 14px; background: rgba(42,33,24,.82); cursor: zoom-out; }
+.sm-zoom img { max-width: 100%; max-height: 100%; border: 3px solid var(--paper); border-radius: 8px; }
+/* reactions */
+.sm-rx { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 2px dashed rgba(42,33,24,.35); }
+.sm-rx button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 2px 12px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
+.sm-rx button:active { transform: translate(2px,2px); box-shadow: none; }
+.sm-rx button.on { background: var(--green); color: #fff; }
+.sm-rx button .n { font-size: 13px; }
+/* comments */
+.sm-cm { margin-top: 12px; border-top: 2px dashed rgba(42,33,24,.35); padding-top: 8px; }
+.sm-cmt { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; }
+.sm-cmt-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.sm-mini-btn { border: 0; background: none; color: var(--ink2); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 2px; align-self: center; }

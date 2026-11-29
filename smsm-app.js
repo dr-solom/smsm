@@ -50,14 +50,29 @@
       img.src = u;
     });
   }
+  function resizeImage(file, maxW) {
+    return new Promise(function (res, rej) {
+      var img = new Image(); var u = URL.createObjectURL(file);
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, sc = Math.min(1, maxW / w);
+        var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        c.toBlob(function (b) { b ? res(b) : rej(new Error('img')); }, 'image/jpeg', 0.85);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); rej(new Error('img')); };
+      img.src = u;
+    });
+  }
   function uploadAvatar(uid, blob) {
     return sb.storage.from('avatars').upload(uid + '/avatar.jpg', blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' }).then(function (r) {
       if (r.error) throw r.error;
       return sb.storage.from('avatars').getPublicUrl(uid + '/avatar.jpg').data.publicUrl + '?v=' + Date.now();
     });
   }
-  function avaEl(me, cls) {
-    var a = el('span', { class: 'sm-ava ' + (cls || '') });
+  function avaEl(me, cls, role) {
+    var rr = role || (me && me.admin ? 'admin' : me && me.mod ? 'mod' : 'user');
+    var a = el('span', { class: 'sm-ava ' + (cls || '') + ' fr-' + rr });
     if (me && me.avatar_url) a.style.backgroundImage = 'url("' + me.avatar_url + '")'; else a.textContent = ((me && me.name) || '؟').trim().charAt(0) || '؟';
     return a;
   }
@@ -320,50 +335,126 @@
 
   function forumPage() {
     var root = pageShell('منتدى محاسبين', 'أخبار الكلية والمنهج', []);
-    root.appendChild(el('p', { class: 'sm-muted', text: 'هنا بتلاقي أخبار الكلية وكل جديد في المنهج. الأدمن والمشرفين بس اللي بينزّلوا، وإنت بتقرا.' }));
+    root.appendChild(el('p', { class: 'sm-muted', text: 'هنا بتلاقي أخبار الكلية وكل جديد في المنهج. الأدمن والمشرفين بينزّلوا، وإنت بتقرا وتتفاعل وتعلّق.' }));
     var composer = el('div'), list = el('div'), more = el('div', { style: 'text-align:center;margin-top:16px' });
     root.appendChild(composer); root.appendChild(list); root.appendChild(more);
-    var PAGE_N = 15, offset = 0;
-    function commentsBox(p) {
-      var box = el('div', { class: 'sm-cm', style: 'margin-top:12px;border-top:2px dashed #1f2430;padding-top:8px' }), lst = el('div');
-      box.appendChild(lst);
+    var PAGE_N = 15, offset = 0, GLOBAL_OPEN = true;
+    var RXS = {}, AUTHS = {};
+    var RXDEF = [{ k: 'like', e: '👍', t: 'لايك' }, { k: 'laugh', e: '😂', t: 'ضحك' }, { k: 'heart', e: '❤️', t: 'قلب' }, { k: 'sad', e: '😢', t: 'حزن' }];
+    function loadProfiles(ids) {
+      ids = ids.filter(function (x, i, a) { return x && !AUTHS[x] && a.indexOf(x) === i; });
+      if (!ids.length) return Promise.resolve();
+      return sb.rpc('public_profiles', { ids: ids }).then(function (r) { (r.data || []).forEach(function (p) { AUTHS[p.id] = p; }); });
+    }
+    function loadReactions(ids) {
+      if (!ids.length) return Promise.resolve();
+      return sb.from('reactions').select('post_id,user_id,reaction').in('post_id', ids).then(function (r) {
+        if (r.error) return;
+        ids.forEach(function (id) { RXS[id] = { like: 0, laugh: 0, heart: 0, sad: 0, mine: null }; });
+        (r.data || []).forEach(function (x) {
+          var o = RXS[x.post_id]; if (!o || !(x.reaction in o)) return;
+          o[x.reaction]++; if (x.user_id === ME.id) o.mine = x.reaction;
+        });
+      });
+    }
+    function reactionsBar(p) {
+      var bar = el('div', { class: 'sm-rx' });
       function draw() {
-        sb.from('comments').select('id,user_id,body,created_at').eq('post_id', p.id).order('created_at', { ascending: true }).limit(100).then(function (r) {
-          lst.innerHTML = ''; if (r.error) return;
-          r.data.forEach(function (c) {
-            lst.appendChild(el('div', { style: 'margin:6px 0;display:flex;gap:8px;align-items:flex-start' }, [
-              el('div', { style: 'flex:1' }, [el('small', { class: 'sm-muted', text: '💬 رد من الإدارة · ' + ago(c.created_at) }), el('div', { text: c.body })]),
-              ME.staff ? el('button', { class: 'sm-btn red small', text: 'حذف', onclick: function () { if (confirm('تحذف الرد ده؟')) sb.from('comments').delete().eq('id', c.id).then(draw); } }) : null]));
+        var rx = RXS[p.id] || { like: 0, laugh: 0, heart: 0, sad: 0, mine: null };
+        bar.innerHTML = '';
+        RXDEF.forEach(function (d) {
+          bar.appendChild(el('button', { type: 'button', class: rx.mine === d.k ? 'on' : '', title: d.t, onclick: function () { react(d.k); } }, [d.e, el('span', { class: 'n', text: String(rx[d.k]) })]));
+        });
+      }
+      function react(k) {
+        var rx = RXS[p.id] = RXS[p.id] || { like: 0, laugh: 0, heart: 0, sad: 0, mine: null };
+        var old = rx.mine, q;
+        if (old === k) { rx[k] = Math.max(0, rx[k] - 1); rx.mine = null; q = sb.from('reactions').delete().eq('post_id', p.id).eq('user_id', ME.id); }
+        else { if (old) rx[old] = Math.max(0, rx[old] - 1); rx[k]++; rx.mine = k; q = sb.from('reactions').upsert({ post_id: p.id, user_id: ME.id, reaction: k }); }
+        draw();
+        q.then(function (r) { if (r.error) { toast('ماقدرتش أسجل تفاعلك'); loadReactions([p.id]).then(draw); } });
+      }
+      draw();
+      return bar;
+    }
+    function zoom(src) {
+      var z = el('div', { class: 'smx sm-zoom', onclick: function () { z.remove(); } }, [el('img', { src: src, alt: '' })]);
+      document.body.appendChild(z);
+    }
+    function commentsBox(p) {
+      var box = el('div', { class: 'sm-cm' }), lst = el('div');
+      box.appendChild(lst);
+      function commentInput(ph, max, label) {
+        var inp = el('input', { type: 'text', maxlength: String(max), placeholder: ph });
+        var btn = el('button', { class: 'sm-btn small', text: label, onclick: function () {
+          var v = inp.value.trim(); if (!v) return;
+          btn.disabled = true;
+          sb.from('comments').insert({ post_id: p.id, user_id: ME.id, body: v }).then(function (r) {
+            btn.disabled = false;
+            if (r.error) { toast('التعليق اترفض. ممنوع الروابط والأكواد، وفيه حد لعدد التعليقات في الدقيقة، وممكن تكون مقفولة أو عليك منع.'); return; }
+            inp.value = ''; draw();
+          });
+        } });
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') btn.click(); });
+        return el('div', { style: 'display:flex;gap:8px;margin-top:8px' }, [inp, btn]);
+      }
+      function draw() {
+        sb.from('comments').select('id,user_id,body,created_at').eq('post_id', p.id).order('created_at', { ascending: true }).limit(200).then(function (r) {
+          if (r.error) return;
+          var rows = r.data || [];
+          loadProfiles(rows.map(function (c) { return c.user_id; })).then(function () {
+            lst.innerHTML = '';
+            if (!rows.length) lst.appendChild(el('p', { class: 'sm-muted', style: 'margin:6px 0', text: 'مفيش تعليقات لسه.' }));
+            rows.forEach(function (c) {
+              var pr = AUTHS[c.user_id] || { name: '', role: 'user' };
+              var staffC = pr.role === 'admin' || pr.role === 'mod';
+              var kids = [avaEl({ name: pr.name, avatar_url: pr.avatar_url }, 'xs', pr.role),
+                el('div', { style: 'flex:1;min-width:0' }, [
+                  el('div', { class: 'sm-cmt-meta' }, [el('b', { text: pr.name || 'طالب' }), staffC ? el('span', { class: 'sm-chip g', text: pr.role === 'admin' ? 'الأدمن' : 'مشرف' }) : null, el('small', { class: 'sm-muted', text: '· ' + ago(c.created_at) })]),
+                  el('div', { style: 'word-break:break-word', text: c.body })])];
+              if (ME.staff || c.user_id === ME.id) kids.push(el('button', { class: 'sm-mini-btn', text: 'حذف', onclick: function () { if (confirm('تحذف التعليق ده؟')) sb.from('comments').delete().eq('id', c.id).then(draw); } }));
+              if (c.user_id !== ME.id) kids.push(el('button', { class: 'sm-mini-btn', text: 'إبلاغ', onclick: function () {
+                sb.from('comment_reports').insert({ comment_id: c.id, user_id: ME.id }).then(function (x) {
+                  if (x.error) { toast(x.error.code === '23505' ? 'بلغت عن التعليق ده قبل كده' : 'ماقدرتش أبعت البلاغ'); return; }
+                  toast('وصل البلاغ للإدارة');
+                });
+              } }));
+              lst.appendChild(el('div', { class: 'sm-cmt' }, kids));
+            });
           });
         });
       }
       draw();
-      if (ME.staff) {
-        var inp = el('input', { type: 'text', maxlength: '2000', placeholder: 'اكتب رد...' });
-        box.appendChild(el('div', { style: 'display:flex;gap:8px;margin-top:6px' }, [inp, el('button', { class: 'sm-btn small', text: 'رد', onclick: function () {
-          var v = inp.value.trim(); if (!v) return;
-          sb.from('comments').insert({ post_id: p.id, user_id: ME.id, body: v }).then(function (r) { if (r.error) { toast('ماقدرتش أرد'); return; } inp.value = ''; draw(); });
-        } })]));
-      }
+      if (ME.staff) box.appendChild(commentInput('اكتب رد...', 2000, 'رد'));
+      else if (!GLOBAL_OPEN || !p.comments_open) box.appendChild(el('p', { class: 'sm-muted', style: 'margin:8px 0 0', text: 'التعليقات مقفولة على المنشور ده.' }));
+      else box.appendChild(commentInput('اكتب تعليقك...', 500, 'علّق'));
       return box;
     }
     function card(p) {
-      var kids = [el('div', { class: 'meta' }, [p.pinned ? el('span', { class: 'sm-chip r', text: '📌 مثبّت' }) : null, el('span', { class: 'sm-chip' + (p.kind === 'syllabus' ? ' g' : ''), text: p.kind === 'syllabus' ? 'المنهج' : 'أخبار الكلية' }), el('span', { text: fmtDate(p.created_at) })]),
-        el('h3', { text: p.title }), el('div', { class: 'body', text: p.body })];
-      if (ME.staff) kids.push(el('div', { style: 'margin-top:10px;display:flex;gap:8px' }, [
+      var kids = [el('div', { class: 'meta' }, [p.pinned ? el('span', { class: 'sm-chip r', text: '📌 مثبّت' }) : null, el('span', { class: 'sm-chip' + (p.kind === 'syllabus' ? ' g' : ''), text: p.kind === 'syllabus' ? 'المنهج' : 'أخبار الكلية' }), el('span', { text: fmtDate(p.created_at) })])];
+      var au = AUTHS[p.author];
+      if (au) kids.push(el('div', { class: 'sm-author' }, [avaEl({ name: au.name, avatar_url: au.avatar_url }, 'xs', au.role), el('b', { text: au.name || 'الإدارة' }), au.role === 'admin' ? el('span', { class: 'sm-chip g', text: 'الأدمن' }) : au.role === 'mod' ? el('span', { class: 'sm-chip g', text: 'مشرف' }) : null]));
+      kids.push(el('h3', { text: p.title }), el('div', { class: 'body', text: p.body }));
+      if (p.image_url) kids.push(el('div', { class: 'sm-post-img', onclick: function () { zoom(p.image_url); } }, [el('img', { src: p.image_url, alt: '', loading: 'lazy' })]));
+      kids.push(reactionsBar(p));
+      if (ME.staff) kids.push(el('div', { style: 'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap' }, [
         el('button', { class: 'sm-btn light small', text: p.pinned ? 'إلغاء التثبيت' : 'تثبيت', onclick: function () { sb.from('posts').update({ pinned: !p.pinned }).eq('id', p.id).then(function () { reload(); }); } }),
+        el('button', { class: 'sm-btn light small', text: p.comments_open ? 'قفل التعليقات' : 'فتح التعليقات', onclick: function () { sb.from('posts').update({ comments_open: !p.comments_open }).eq('id', p.id).then(function () { reload(); }); } }),
         el('button', { class: 'sm-btn red small', text: 'حذف', onclick: function () { if (confirm('تحذف المنشور ده؟')) sb.from('posts').delete().eq('id', p.id).then(function () { reload(); }); } })]));
       kids.push(commentsBox(p));
       return el('article', { class: 'sm-post' + (p.pinned ? ' pinned' : '') }, kids);
     }
     function load(reset) {
       if (reset) { offset = 0; list.innerHTML = ''; }
-      return sb.from('posts').select('id,kind,title,body,pinned,created_at').order('pinned', { ascending: false }).order('created_at', { ascending: false }).range(offset, offset + PAGE_N - 1).then(function (r) {
+      return sb.from('posts').select('id,kind,title,body,pinned,created_at,image_url,comments_open,author').order('pinned', { ascending: false }).order('created_at', { ascending: false }).range(offset, offset + PAGE_N - 1).then(function (r) {
         if (r.error) { list.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل المنشورات. جرب تاني.' })); return; }
-        r.data.forEach(function (p) { list.appendChild(card(p)); });
-        offset += r.data.length; more.innerHTML = '';
-        if (!list.children.length) list.appendChild(el('p', { class: 'sm-empty', text: 'مفيش منشورات لسه. أول ما الأدمن ينزّل خبر هتلاقيه هنا.' }));
-        if (r.data.length === PAGE_N) more.appendChild(el('button', { class: 'sm-btn light', text: 'المزيد', onclick: function () { load(false); } }));
+        var ids = r.data.map(function (p) { return p.id; }), auIds = r.data.map(function (p) { return p.author; });
+        Promise.all([loadReactions(ids), loadProfiles(auIds)]).then(function () {
+          r.data.forEach(function (p) { list.appendChild(card(p)); });
+          offset += r.data.length; more.innerHTML = '';
+          if (!list.children.length) list.appendChild(el('p', { class: 'sm-empty', text: 'مفيش منشورات لسه. أول ما الأدمن ينزّل خبر هتلاقيه هنا.' }));
+          if (r.data.length === PAGE_N) more.appendChild(el('button', { class: 'sm-btn light', text: 'المزيد', onclick: function () { load(false); } }));
+        });
       });
     }
     function reload() { load(true); }
@@ -371,18 +462,37 @@
       var title = el('input', { type: 'text', maxlength: '200', placeholder: 'العنوان' }), body = el('textarea', { maxlength: '8000', placeholder: 'اكتب الخبر هنا...' });
       var kind = el('select', null, [el('option', { value: 'college', text: 'أخبار الكلية' }), el('option', { value: 'syllabus', text: 'المنهج' })]);
       var pin = el('input', { type: 'checkbox' }); var err = el('div', { class: 'sm-err', style: 'display:none' });
+      var imgBlob = null;
+      var imgPrev = el('div', { class: 'sm-img-prev', style: 'display:none' });
+      var imgBtn = el('button', { type: 'button', class: 'sm-btn light small', text: '📷 أضِف صورة' });
+      var imgRm = el('button', { type: 'button', class: 'sm-btn red small', text: 'شيل الصورة', style: 'display:none' });
+      var file = el('input', { type: 'file', accept: 'image/*', style: 'display:none' });
+      file.addEventListener('change', function () {
+        var f = file.files && file.files[0]; if (!f) return;
+        resizeImage(f, 1280).then(function (b) {
+          imgBlob = b; imgPrev.innerHTML = ''; imgPrev.appendChild(el('img', { src: URL.createObjectURL(b), alt: '' })); imgPrev.style.display = 'block'; imgRm.style.display = ''; imgBtn.textContent = '📷 غيّر الصورة';
+        }).catch(function () { toast('الصورة دي مش شغالة. جرب صورة تانية.'); });
+      });
+      imgBtn.addEventListener('click', function () { file.click(); });
+      imgRm.addEventListener('click', function () { imgBlob = null; imgPrev.style.display = 'none'; imgPrev.innerHTML = ''; imgRm.style.display = 'none'; imgBtn.textContent = '📷 أضِف صورة'; file.value = ''; });
       var go = el('button', { class: 'sm-btn', text: 'نشر', onclick: function () {
         if (!title.value.trim() || !body.value.trim()) { err.textContent = 'اكتب العنوان والخبر.'; err.style.display = 'block'; return; }
         go.disabled = true; err.style.display = 'none';
-        sb.from('posts').insert({ title: title.value.trim(), body: body.value.trim(), kind: kind.value, pinned: pin.checked, author: ME.id }).then(function (r) {
+        var up = imgBlob ? sb.storage.from('forum-images').upload(ME.id + '/' + Date.now() + '.jpg', imgBlob, { contentType: 'image/jpeg', cacheControl: '3600' }).then(function (u) {
+          if (u.error) throw u.error;
+          return sb.storage.from('forum-images').getPublicUrl(u.data.path).data.publicUrl;
+        }) : Promise.resolve(null);
+        up.then(function (url) {
+          return sb.from('posts').insert({ title: title.value.trim(), body: body.value.trim(), kind: kind.value, pinned: pin.checked, author: ME.id, image_url: url });
+        }).then(function (r) {
           go.disabled = false;
           if (r.error) { err.textContent = 'ماقدرتش أنشر. جرب تاني.'; err.style.display = 'block'; return; }
-          title.value = ''; body.value = ''; pin.checked = false; toast('اتنشر'); reload();
-        });
+          title.value = ''; body.value = ''; pin.checked = false; imgRm.click(); toast('اتنشر'); reload();
+        }, function () { go.disabled = false; err.textContent = 'الصورة ما اترفعتش. جرب تاني.'; err.style.display = 'block'; });
       } });
-      composer.appendChild(el('div', { class: 'sm-post' }, [el('h2', { text: 'منشور جديد (للأدمن والمشرفين)' }), el('label', { text: 'العنوان' }), title, el('label', { text: 'النوع' }), kind, el('label', { text: 'الخبر' }), body, el('label', { style: 'display:flex;gap:8px;align-items:center' }, [pin, 'تثبيت فوق']), err, el('div', { style: 'margin-top:12px' }, [go])]));
+      composer.appendChild(el('div', { class: 'sm-post' }, [el('h2', { text: 'منشور جديد (للأدمن والمشرفين)' }), el('label', { text: 'العنوان' }), title, el('label', { text: 'النوع' }), kind, el('label', { text: 'الخبر' }), body, el('label', { text: 'صورة (اختياري)' }), el('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, [imgBtn, imgRm]), imgPrev, file, el('label', { style: 'display:flex;gap:8px;align-items:center' }, [pin, 'تثبيت فوق']), err, el('div', { style: 'margin-top:12px' }, [go])]));
     }
-    reload();
+    sb.from('settings').select('value').eq('key', 'comments_open').maybeSingle().then(function (r) { if (r.data) GLOBAL_OPEN = r.data.value === 'true'; reload(); });
   }
 
   function mistakesPage() {
@@ -415,16 +525,65 @@
     if (!ME.staff) { root.appendChild(el('p', { class: 'sm-empty', text: 'الصفحة دي للأدمن والمشرفين بس.' })); return; }
     var stats = el('div', { class: 'sm-stats' }), search = el('input', { type: 'search', placeholder: 'ابحث بالاسم أو الإيميل' }), list = el('div'), more = el('div', { style: 'text-align:center;margin-top:12px' }), top = el('div');
     root.appendChild(stats);
+    if (ME.staff) {
+      var ctrlKids = [el('h2', { text: 'التعليقات' })];
+      if (ME.admin) {
+        var stateLine = el('p', { class: 'sm-muted', text: '...' });
+        var tgl = el('button', { class: 'sm-btn light small' });
+        var drawTgl = function (open) {
+          stateLine.textContent = open ? 'التعليقات مفتوحة دلوقتي لكل الطلاب على كل المنشورات.' : 'التعليقات مقفولة على كل المنتدى. الطلاب يقدروا يقراوا بس.';
+          tgl.textContent = open ? 'قفل التعليقات على الكل' : 'فتح التعليقات للكل';
+          tgl.onclick = function () {
+            tgl.disabled = true;
+            sb.rpc('admin_set_comments_open', { open: !open }).then(function (x) {
+              tgl.disabled = false;
+              if (x.error) { toast('ماقدرتش أغيّر الإعداد'); return; }
+              toast(open ? 'اتقفلت التعليقات على كل المنتدى' : 'اتفتحت التعليقات للكل');
+              drawTgl(!open);
+            });
+          };
+        };
+        sb.from('settings').select('value').eq('key', 'comments_open').maybeSingle().then(function (r) { drawTgl(!r.data || r.data.value === 'true'); });
+        ctrlKids.push(stateLine); ctrlKids.push(tgl);
+      }
+      ctrlKids.push(el('h2', { text: 'البلاغات', style: 'margin-top:16px' }));
+      var repBox = el('div', { style: 'margin-top:6px' });
+      ctrlKids.push(repBox);
+      var loadReports = function () {
+        repBox.innerHTML = ''; repBox.textContent = 'ثواني...';
+        sb.rpc('staff_reports').then(function (x) {
+          repBox.innerHTML = '';
+          if (x.error) { repBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل البلاغات.' })); return; }
+          if (!x.data.length) { repBox.appendChild(el('p', { class: 'sm-empty', text: 'مفيش بلاغات. تمام.' })); return; }
+          var ids = x.data.map(function (r2) { return r2.commenter; });
+          sb.rpc('public_profiles', { ids: ids }).then(function (pr) {
+            var P = {}; (pr.data || []).forEach(function (p2) { P[p2.id] = p2; });
+            x.data.forEach(function (rep) {
+              var who = P[rep.commenter] || { name: 'طالب' };
+              repBox.appendChild(el('div', { class: 'sm-detail', style: 'display:block;margin-bottom:8px' }, [
+                el('div', { class: 'meta', style: 'margin-bottom:4px' }, [el('span', { class: 'sm-chip r', text: 'بلاغ' }), el('b', { text: who.name || 'طالب' }), el('small', { text: ago(rep.created_at) })]),
+                el('div', { text: rep.body }),
+                el('div', { style: 'margin-top:8px;display:flex;gap:8px;flex-wrap:wrap' }, [
+                  el('button', { class: 'sm-btn red small', text: 'حذف التعليق', onclick: function () { sb.from('comments').delete().eq('id', rep.comment_id).then(function () { sb.rpc('staff_resolve_report', { rid: rep.report_id }).then(loadReports); }); } }),
+                  el('button', { class: 'sm-btn light small', text: 'اسكات الطالب', onclick: function () { sb.rpc('staff_set_comment_ban', { uid: rep.commenter, on_: true }).then(function (e2) { if (e2.error) { toast('ماقدرتش'); return; } sb.rpc('staff_resolve_report', { rid: rep.report_id }).then(loadReports); }); } }),
+                  el('button', { class: 'sm-btn light small', text: 'تجاهل', onclick: function () { sb.rpc('staff_resolve_report', { rid: rep.report_id }).then(loadReports); } })])]));
+            });
+          });
+        });
+      };
+      loadReports();
+      root.appendChild(el('div', { class: 'sm-post' }, ctrlKids));
+    }
     root.appendChild(el('div', { class: 'sm-post' }, [el('h2', { text: 'الطلاب' }), search, list, more]));
     root.appendChild(el('div', { class: 'sm-post' }, [el('h2', { text: 'أكتر الأسئلة اللي الطلاب بيغلطوا فيها' }), top]));
     sb.rpc('admin_stats').then(function (r) {
       if (r.error) return; var d = r.data;
       [['users', 'إجمالي المسجلين'], ['active_today', 'دخلوا آخر ٢٤ ساعة'], ['new_today', 'جداد آخر ٢٤ ساعة'], ['answers', 'إجابات اتسجلت']].forEach(function (p) { stats.appendChild(el('div', { class: 'sm-stat' }, [el('b', { text: String(d[p[0]]) }), el('small', { text: p[1] })])); });
     });
-    var off = 0, N = 30, term = '', timer, MODS = new Set();
+    var off = 0, N = 30, term = '', timer, MODS = new Set(), BANS = new Set(), ROLES = {};
     function row(u) {
       var d = el('div', { class: 'sm-detail', style: 'display:none' });
-      var r = el('div', { class: 'sm-urow' }, [avaEl(u, 'md'), el('div', { class: 'info' }, [el('b', { text: u.name || '(بدون اسم)' }), el('small', { text: u.email })]),
+      var r = el('div', { class: 'sm-urow' }, [avaEl(u, 'md', ROLES[u.id] || 'user'), el('div', { class: 'info' }, [el('b', { text: u.name || '(بدون اسم)' }), el('small', { text: u.email })]),
         el('div', { class: 'sm-num' }, [el('b', { text: String(u.answered) }), 'إجابة']), el('div', { class: 'sm-num' }, [el('b', { text: u.correct_pct == null ? '-' : u.correct_pct + '%' }), 'صح']), el('div', { class: 'sm-num' }, [el('b', { text: ago(u.last_seen) }), 'آخر دخول'])]);
       var loaded = false;
       r.addEventListener('click', function () {
@@ -451,19 +610,36 @@
         var badge = el('span', { class: 'sm-chip g', text: 'مشرف', style: 'display:' + (isM ? 'inline-block' : 'none') });
         r.querySelector('.info').appendChild(badge); r.appendChild(mb);
       } else if (MODS.has(u.id)) r.querySelector('.info').appendChild(el('span', { class: 'sm-chip g', text: 'مشرف' }));
+      var uRole = ROLES[u.id] || 'user';
+      if (ME.staff && uRole === 'user' && u.id !== ME.id) {
+        var isB = BANS.has(u.id);
+        var badgeB = el('span', { class: 'sm-chip r', text: 'مكتوم', style: 'display:' + (isB ? 'inline-block' : 'none') });
+        var bb = el('button', { class: 'sm-btn light small', text: isB ? 'فك الاسكات' : 'اسكات من التعليقات' });
+        bb.addEventListener('click', function (ev) {
+          ev.stopPropagation(); bb.disabled = true;
+          sb.rpc('staff_set_comment_ban', { uid: u.id, on_: !isB }).then(function (x) {
+            bb.disabled = false; if (x.error) { toast('ماقدرتش أغيّر الحالة'); return; }
+            isB = !isB; if (isB) BANS.add(u.id); else BANS['delete'](u.id); bb.textContent = isB ? 'فك الاسكات' : 'اسكات من التعليقات'; badgeB.style.display = isB ? 'inline-block' : 'none'; toast(isB ? 'اتكتّم من التعليقات' : 'اتفكّ الاسكات');
+          });
+        });
+        r.querySelector('.info').appendChild(badgeB); r.appendChild(bb);
+      }
       return el('div', null, [r, d]);
     }
     function load(reset) {
       if (reset) { off = 0; list.innerHTML = ''; }
       sb.rpc('admin_users', { p_search: term, p_limit: N, p_offset: off }).then(function (r) {
         if (r.error) { list.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل القائمة.' })); return; }
-        r.data.forEach(function (u) { list.appendChild(row(u)); }); off += r.data.length; more.innerHTML = '';
-        if (!list.children.length) list.appendChild(el('p', { class: 'sm-empty', text: 'مفيش نتائج.' }));
-        if (r.data.length === N) more.appendChild(el('button', { class: 'sm-btn light', text: 'المزيد', onclick: function () { load(false); } }));
+        var ids = r.data.map(function (u) { return u.id; });
+        sb.rpc('public_profiles', { ids: ids }).then(function (pr) { (pr.data || []).forEach(function (x) { ROLES[x.id] = x.role; }); }).then(function () {
+          r.data.forEach(function (u) { list.appendChild(row(u)); }); off += r.data.length; more.innerHTML = '';
+          if (!list.children.length) list.appendChild(el('p', { class: 'sm-empty', text: 'مفيش نتائج.' }));
+          if (r.data.length === N) more.appendChild(el('button', { class: 'sm-btn light', text: 'المزيد', onclick: function () { load(false); } }));
+        });
       });
     }
     search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { term = search.value.trim().replace(/[%_]/g, ''); load(true); }, 400); });
-    sb.rpc('admin_moderators').then(function (m) { (m.data || []).forEach(function (id) { MODS.add(id); }); load(true); });
+    sb.rpc('admin_moderators').then(function (m) { (m.data || []).forEach(function (id) { MODS.add(id); }); return sb.rpc('staff_comment_bans'); }).then(function (b) { (b.data || []).forEach(function (id) { BANS.add(id); }); load(true); });
     sb.rpc('admin_top_mistakes').then(function (r) {
       if (r.error || !r.data.length) { top.appendChild(el('p', { class: 'sm-empty', text: 'لسه مفيش بيانات.' })); return; }
       r.data.forEach(function (m) { top.appendChild(el('div', { class: 'sm-post', style: 'margin-top:10px;box-shadow:none' }, [el('div', { class: 'meta' }, [el('span', { class: 'sm-chip g', text: m.subject }), el('span', { class: 'sm-chip r', text: m.students + ' طالب غلطوا' })]), el('div', { class: 'sm-q', text: m.q_text })])); });
