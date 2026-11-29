@@ -1,0 +1,490 @@
+(function () {
+  'use strict';
+  var CFG = { url: 'https://ipjdzvnoomdbfkyxtett.supabase.co', key: 'sb_publishable_HqOFfUdy4wr365F_5CKNuQ_ZSU-akn-', admin_hint: 'dreslamwesam@gmail.com' };
+  var SCRIPT = document.currentScript;
+  var BASE = SCRIPT ? SCRIPT.src.replace(/smsm-app\.js.*$/, '') : '/smsm/';
+  var SUBJECTS = { accounting: 'أصول المحاسبة المالية', management: 'مبادئ الإدارة', microeconomics: 'مبادئ الاقتصاد الجزئي', 'business-math': 'رياضيات الأعمال', 'computer-applications': 'تطبيقات الحاسب', 'org-behavior': 'السلوك التنظيمي', legal: 'المبادئ القانونية' };
+  var path = location.pathname;
+  var seg = path.replace(/^.*?\/smsm\//, '').replace(/^\//, '').split('/');
+  var folder = SUBJECTS[seg[0]] ? seg[0] : '';
+  var isExam = folder && seg[1] === 'exams';
+  var pageEl = document.getElementById('smsm-page');
+  var PAGE = pageEl ? pageEl.getAttribute('data-page') : (folder ? (isExam ? 'exams' : 'study') : 'home');
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) { if (k === 'class') e.className = attrs[k]; else if (k === 'text') e.textContent = attrs[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); }
+    (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function toast(t) { var d = el('div', { class: 'smx sm-toast', text: t }); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
+
+  if (!window.supabase) { console.warn('smsm: lib missing'); return; }
+  var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'smsm-auth' } });
+  var ME = null; // {id,name,avatar_url,admin}
+
+  function errAr(e) {
+    var m = ((e && (e.message || e.error_description)) || '').toLowerCase();
+    if (m.indexOf('invalid login') >= 0) return 'الإيميل أو الباسورد غلط.';
+    if (m.indexOf('already') >= 0 || m.indexOf('registered') >= 0) return 'الإيميل ده مسجّل قبل كده. ادخل بيه من تبويب «دخول».';
+    if (m.indexOf('password') >= 0 && (m.indexOf('least') >= 0 || m.indexOf('weak') >= 0 || m.indexOf('short') >= 0)) return 'الباسورد لازم يكون ٦ حروف أو أرقام على الأقل.';
+    if (m.indexOf('valid email') >= 0 || m.indexOf('invalid email') >= 0 || m.indexOf('unable to validate') >= 0) return 'اكتب إيميل صحيح.';
+    if (m.indexOf('rate') >= 0 || m.indexOf('too many') >= 0 || m.indexOf('seconds') >= 0) return 'محاولات كتير. استنى دقيقة وجرب تاني.';
+    if (m.indexOf('fetch') >= 0 || m.indexOf('network') >= 0) return 'مفيش نت. اتأكد من الاتصال وجرب تاني.';
+    return 'حصلت مشكلة. جرب تاني.';
+  }
+
+  /* ---------- photo helpers ---------- */
+  function resizePhoto(file) {
+    return new Promise(function (res, rej) {
+      var img = new Image(); var u = URL.createObjectURL(file);
+      img.onload = function () {
+        var S = 256, c = document.createElement('canvas'); c.width = S; c.height = S;
+        var w = img.naturalWidth, h = img.naturalHeight, m = Math.min(w, h);
+        c.getContext('2d').drawImage(img, (w - m) / 2, (h - m) / 2, m, m, 0, 0, S, S);
+        URL.revokeObjectURL(u);
+        c.toBlob(function (b) { b ? res(b) : rej(new Error('photo')); }, 'image/jpeg', 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); rej(new Error('photo')); };
+      img.src = u;
+    });
+  }
+  function uploadAvatar(uid, blob) {
+    return sb.storage.from('avatars').upload(uid + '/avatar.jpg', blob, { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' }).then(function (r) {
+      if (r.error) throw r.error;
+      return sb.storage.from('avatars').getPublicUrl(uid + '/avatar.jpg').data.publicUrl + '?v=' + Date.now();
+    });
+  }
+  function avaEl(me, cls) {
+    var a = el('span', { class: 'sm-ava ' + (cls || '') });
+    if (me && me.avatar_url) a.style.backgroundImage = 'url("' + me.avatar_url + '")'; else a.textContent = ((me && me.name) || '؟').trim().charAt(0) || '؟';
+    return a;
+  }
+
+  /* ---------- gate (signup / login) ---------- */
+  function showGate() {
+    document.documentElement.classList.add('smsm-lock');
+    var gate = el('div', { id: 'smsm-gate', class: 'smx' });
+    var mode = 'login', photoBlob = null;
+    var card = el('div', { class: 'sm-card' });
+    gate.appendChild(card); document.body.appendChild(gate);
+    function render() {
+      card.innerHTML = '';
+      card.appendChild(el('div', { class: 'sm-stamp', text: 'كلية التجارة' }));
+      var h = el('h1'); h.appendChild(document.createTextNode('أهلاً بيك في ')); h.appendChild(el('span', { text: 'أستاذ SMSM' })); card.appendChild(h);
+      card.appendChild(el('p', { class: 'sm-muted', text: mode === 'login' ? 'ادخل بحسابك وكمّل من حيث وقفت.' : 'اعمل حساب مرة واحدة بس، وبعدها الموبايل بيفتكرك ويدخّلك لوحده.' }));
+      var tabs = el('div', { class: 'sm-tabs' }, [
+        el('button', { type: 'button', class: 'sm-tab' + (mode === 'login' ? ' on' : ''), text: 'دخول', onclick: function () { mode = 'login'; render(); } }),
+        el('button', { type: 'button', class: 'sm-tab' + (mode === 'signup' ? ' on' : ''), text: 'حساب جديد', onclick: function () { mode = 'signup'; render(); } })]);
+      card.appendChild(tabs);
+      var form = el('form', { novalidate: 'novalidate' });
+      var name, file, prev;
+      if (mode === 'signup') {
+        form.appendChild(el('label', { text: 'اسمك' }));
+        name = el('input', { type: 'text', maxlength: '60', autocomplete: 'name', placeholder: 'الاسم بالكامل' }); form.appendChild(name);
+        form.appendChild(el('label', { text: 'صورتك الشخصية' }));
+        prev = el('span', { class: 'sm-ava', text: '📷' });
+        file = el('input', { type: 'file', accept: 'image/*', style: 'display:none' });
+        file.addEventListener('change', function () {
+          var f = file.files && file.files[0]; if (!f) return;
+          resizePhoto(f).then(function (b) { photoBlob = b; prev.textContent = ''; prev.style.backgroundImage = 'url("' + URL.createObjectURL(b) + '")'; }).catch(function () { showErr('الصورة دي مش شغالة. جرب صورة تانية.'); });
+        });
+        form.appendChild(el('div', { class: 'sm-photo' }, [prev, el('button', { type: 'button', class: 'sm-btn light small', text: 'اختار صورة', onclick: function () { file.click(); } }), file]));
+        if (photoBlob) { prev.textContent = ''; prev.style.backgroundImage = 'url("' + URL.createObjectURL(photoBlob) + '")'; }
+      }
+      form.appendChild(el('label', { text: 'الإيميل' }));
+      var email = el('input', { type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: 'name@example.com' }); form.appendChild(email);
+      form.appendChild(el('label', { text: 'الباسورد' }));
+      var pass = el('input', { type: 'password', autocomplete: mode === 'login' ? 'current-password' : 'new-password', placeholder: '٦ حروف أو أرقام على الأقل' }); form.appendChild(pass);
+      var err = el('div', { class: 'sm-err', style: 'display:none' }); form.appendChild(err);
+      var btn = el('button', { type: 'submit', class: 'sm-btn block', text: mode === 'login' ? 'دخول' : 'إنشاء الحساب' }); form.appendChild(btn);
+      function showErr(t) { err.textContent = t; err.style.display = 'block'; }
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault(); err.style.display = 'none';
+        var em = email.value.trim().toLowerCase(), pw = pass.value;
+        if (!em || em.indexOf('@') < 1) return showErr('اكتب إيميل صحيح.');
+        if (pw.length < 6) return showErr('الباسورد لازم يكون ٦ حروف أو أرقام على الأقل.');
+        if (mode === 'signup') { if (!name.value.trim()) return showErr('اكتب اسمك.'); if (!photoBlob) return showErr('ارفع صورتك الشخصية.'); }
+        btn.disabled = true; btn.textContent = 'ثواني...';
+        var p;
+        if (mode === 'login') p = sb.auth.signInWithPassword({ email: em, password: pw });
+        else p = sb.auth.signUp({ email: em, password: pw, options: { data: { name: name.value.trim().slice(0, 60) } } });
+        p.then(function (r) {
+          if (r.error) throw r.error;
+          if (!r.data.session) throw new Error('نفتح الحساب من اللينك');
+          if (mode === 'signup') {
+            var uid = r.data.user.id;
+            return uploadAvatar(uid, photoBlob).then(function (url) {
+              return sb.from('profiles').update({ name: name.value.trim().slice(0, 60), avatar_url: url }).eq('id', uid);
+            }).catch(function () { /* photo can be redone later */ });
+          }
+        }).then(function () { try { sessionStorage.removeItem('smsm-me'); } catch (e) {} location.reload(); })
+          .catch(function (e) { btn.disabled = false; btn.textContent = mode === 'login' ? 'دخول' : 'إنشاء الحساب'; showErr(errAr(e)); });
+      });
+      card.appendChild(form);
+    }
+    render();
+  }
+
+  /* ---------- profile / menu ---------- */
+  function loadMe(session) {
+    var cached = null; try { cached = JSON.parse(localStorage.getItem('smsm-me') || 'null'); } catch (e) {}
+    if (cached && cached.id === session.user.id) ME = cached;
+    var fresh = false; try { fresh = sessionStorage.getItem('smsm-me') === '1'; } catch (e) {}
+    if (ME && fresh) return Promise.resolve(ME);
+    return Promise.all([
+      sb.from('profiles').select('id,name,avatar_url').eq('id', session.user.id).maybeSingle(),
+      sb.rpc('my_role')
+    ]).then(function (r) {
+      var p = r[0].data || { id: session.user.id, name: '', avatar_url: null };
+      if (r[0].error && !ME) throw r[0].error;
+      ME = { id: session.user.id, name: p.name, avatar_url: p.avatar_url, admin: r[1].data === 'admin', mod: r[1].data === 'mod', staff: r[1].data === 'admin' || r[1].data === 'mod' };
+      try { localStorage.setItem('smsm-me', JSON.stringify(ME)); sessionStorage.setItem('smsm-me', '1'); } catch (e) {}
+      sb.rpc('touch_me');
+      return ME;
+    });
+  }
+  function logout() { flush(); sb.auth.signOut().then(function () { try { localStorage.removeItem('smsm-me'); sessionStorage.removeItem('smsm-me'); } catch (e) {} location.href = BASE; }); }
+
+  function editProfile() {
+    var blob = null;
+    var ov = el('div', { class: 'smx sm-overlay' }); var card = el('div', { class: 'sm-card' }); ov.appendChild(card);
+    card.appendChild(el('h2', { text: 'بياناتي' }));
+    var name = el('input', { type: 'text', maxlength: '60', value: ME.name || '' });
+    var prev = avaEl(ME); var file = el('input', { type: 'file', accept: 'image/*', style: 'display:none' });
+    file.addEventListener('change', function () { var f = file.files[0]; if (!f) return; resizePhoto(f).then(function (b) { blob = b; prev.textContent = ''; prev.style.backgroundImage = 'url("' + URL.createObjectURL(b) + '")'; }); });
+    card.appendChild(el('label', { text: 'الاسم' })); card.appendChild(name);
+    card.appendChild(el('label', { text: 'الصورة' }));
+    card.appendChild(el('div', { class: 'sm-photo' }, [prev, el('button', { type: 'button', class: 'sm-btn light small', text: 'غيّر الصورة', onclick: function () { file.click(); } }), file]));
+    var err = el('div', { class: 'sm-err', style: 'display:none', text: 'حصلت مشكلة. جرب تاني.' }); card.appendChild(err);
+    var save = el('button', { class: 'sm-btn', text: 'حفظ', onclick: function () {
+      if (!name.value.trim()) return; save.disabled = true;
+      var step = blob ? uploadAvatar(ME.id, blob) : Promise.resolve(ME.avatar_url);
+      step.then(function (url) { return sb.from('profiles').update({ name: name.value.trim().slice(0, 60), avatar_url: url }).eq('id', ME.id).then(function (r) { if (r.error) throw r.error; ME.name = name.value.trim(); ME.avatar_url = url; localStorage.setItem('smsm-me', JSON.stringify(ME)); ov.remove(); drawFab(); toast('تم الحفظ'); }); })
+        .catch(function () { save.disabled = false; err.style.display = 'block'; });
+    } });
+    card.appendChild(el('div', { style: 'display:flex;gap:10px;margin-top:16px' }, [save, el('button', { class: 'sm-btn light', text: 'إلغاء', onclick: function () { ov.remove(); } })]));
+    document.body.appendChild(ov);
+  }
+  var fab, menu;
+  function drawFab() {
+    if (fab) fab.remove(); if (menu) { menu.remove(); menu = null; }
+    fab = el('button', { class: 'smx sm-fab', type: 'button', 'aria-label': 'حسابي' }, [avaEl(ME, 'xs'), el('span', { class: 'n', text: ME.name || 'حسابي' })]);
+    fab.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (menu) { menu.remove(); menu = null; return; }
+      menu = el('div', { class: 'smx sm-menu' }, [
+        el('a', { href: BASE, text: '🏠 الرئيسية' }),
+        el('a', { href: BASE + 'forum/', text: '📢 منتدى محاسبين' }),
+        el('a', { href: BASE + 'mistakes/', text: '⚠️ خد بالك يا محاسب هتقع فيها' }),
+        ME.staff ? el('a', { href: BASE + 'admin/', text: ME.admin ? '🛠 لوحة الأدمن' : '🛠 لوحة المشرف' }) : null,
+        el('hr'),
+        el('button', { type: 'button', text: '✏️ بياناتي وصورتي', onclick: function () { menu.remove(); menu = null; editProfile(); } }),
+        el('button', { type: 'button', text: '🚪 تسجيل خروج', onclick: logout })]);
+      document.body.appendChild(menu);
+    });
+    document.addEventListener('click', function () { if (menu) { menu.remove(); menu = null; } });
+    document.body.appendChild(fab);
+  }
+  function homeRow() {
+    var hero = $('.wl-hero'); if (!hero) return;
+    var row = el('div', { class: 'smx sm-home-row' }, [
+      el('a', { class: 'sm-btn', href: BASE + 'forum/', text: '📢 منتدى محاسبين' }),
+      el('a', { class: 'sm-btn red', href: BASE + 'mistakes/', text: '⚠️ خد بالك يا محاسب هتقع فيها' }),
+      ME.staff ? el('a', { class: 'sm-btn light', href: BASE + 'admin/', text: ME.admin ? '🛠 لوحة الأدمن' : '🛠 لوحة المشرف' }) : null]);
+    hero.parentNode.insertBefore(row, hero.nextSibling);
+  }
+
+  /* ---------- answer tracker (exams pages) ---------- */
+  var Q = []; try { Q = JSON.parse(localStorage.getItem('smsm-q') || '[]'); } catch (e) {}
+  var flushing = false;
+  function saveQ() { try { localStorage.setItem('smsm-q', JSON.stringify(Q.slice(-300))); } catch (e) {} }
+  function flush() {
+    if (flushing || !Q.length) return; flushing = true;
+    var batch = Q.slice(0, 50);
+    sb.rpc('log_answers', { items: batch }).then(function (r) {
+      flushing = false;
+      if (!r.error) { Q.splice(0, batch.length); saveQ(); if (Q.length) setTimeout(flush, 300); }
+      else { setTimeout(flush, 15000); }
+    }, function () { flushing = false; });
+  }
+  function hash(s) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+  function norm(s) { return s.replace(/[\u064B-\u065F\u0640]/g, '').replace(/\s+/g, ' ').trim(); }
+  var RX_OPT = /(^|[-_])(opt|option|choice|ans|answer|tf)([-_]|$)/i;
+  var RX_BAD = /(^|-)(bad|wrong|incorrect|no|miss)$/i;
+  var RX_OK = /(^|-)(ok|right|correct|good|yes)$/i;
+  var RX_PICK = /(^|-)(chosen|picked|selected|mine|mine|yours|your|sel)$/i;
+  function tokens(e) { return (typeof e.className === 'string' ? e.className : '').split(/\s+/).filter(Boolean); }
+  var SKIP = /^(السابق|التالي|تلميح|إنهاء|خريطة|← |الرئيسية|النتيجة|سؤال \d|س \d|ص \d|صح$|غلط$|خطأ$|✓|✕|درجتك|الدرجة)/;
+  var BLOCK = { DIV:1, P:1, UL:1, OL:1, LI:1, SECTION:1, ARTICLE:1, H1:1, H2:1, H3:1, H4:1, TABLE:1, HEADER:1, FOOTER:1, MAIN:1 };
+  function isLeaf(e) { for (var c = e.firstElementChild; c; c = c.nextElementSibling) if (BLOCK[c.tagName] || c.tagName === 'BUTTON') return false; return true; }
+  function leafTexts(a, opts, after) {
+    var g = after ? opts[opts.length - 1] : opts[0];
+    var out = [], all = a.querySelectorAll('*');
+    for (var i = 0; i < all.length; i++) {
+      var e = all[i], tg = e.tagName;
+      if (tg === 'STYLE' || tg === 'SCRIPT' || tg === 'BUTTON' || e.closest('svg,button,.acct,style,script,nav,.smx')) continue;
+      if (e.contains(g) || opts.some(function (o) { return o === e || o.contains(e) || e.contains(o); })) continue;
+      if (!isLeaf(e)) continue;
+      var pos = g.compareDocumentPosition(e);
+      if (after ? !(pos & 4) : !(pos & 2)) continue;
+      var t = norm(e.textContent);
+      if (t.length >= 2 && !/^(السابق|التالي|تلميح|إنهاء)/.test(t)) out.push(t);
+    }
+    return out;
+  }
+  var RX_VW = /^(✕|✗|✖|❌)|^إجابة\s*(غلط|خاطئة|خطأ|غير صحيحة)/;
+  var RX_VR = /^(✓|✔)|^إجابة\s*صح/;
+  function describe(opts, groupsArr) {
+    var g = opts[0].parentElement;
+    var a = g, stem = '', top = null;
+    for (var i = 0; a && i < 7; i++, a = a.parentElement) {
+      var ls = leafTexts(a, opts, false).filter(function (x) { return x.length >= 12 && !SKIP.test(x); });
+      if (ls.length) { stem = ls.sort(function (x, y) { return y.length - x.length; })[0]; top = a; break; }
+    }
+    if (!stem) return null;
+    // card: widest ancestor that holds only this group
+    var card = g;
+    while (card.parentElement && card.parentElement !== document.body && !groupsArr.some(function (o) { return o !== g && card.parentElement.contains(o); })) card = card.parentElement;
+    var after = leafTexts(card, opts, true);
+    var verdict = null;
+    for (var j = 0; j < after.length && j < 12; j++) { if (RX_VW.test(after[j])) { verdict = 'w'; break; } if (RX_VR.test(after[j])) { verdict = 'r'; break; } }
+    var ex = after.filter(function (x) { return x.length >= 12 && !SKIP.test(x) && !/^(درجتك|الدرجة)/.test(x); }).filter(function (x, i2, ar) { return ar.indexOf(x) === i2; }).slice(0, 3).join(' · ').slice(0, 700);
+    var label = null; var lab = document.querySelector('[class*="bar-mid"] b, .bme-chip.is-green, h1');
+    if (lab) label = norm(lab.textContent).slice(0, 120);
+    return { q: stem.slice(0, 1400), x: ex || null, e: label, verdict: verdict };
+  }
+  var seen = {}, lastClick = 0, lastOpt = null;
+  function scan() {
+    if (Date.now() - lastClick > 20000) return;
+    var subject = SUBJECTS[folder];
+    var cands = [].slice.call(document.querySelectorAll('button, [role=button], label, li, div, span'));
+    cands = cands.filter(function (c) { return !c.closest('.smx, .acct') && !/^إجابة\s*(صح|غلط|خاطئة|خطأ)/.test(norm(c.textContent)) && tokens(c).some(function (t) { return RX_OPT.test(t); }); });
+    var set = new Set(cands);
+    var hasKid = new Set(); cands.forEach(function (c) { for (var p = c.parentElement; p; p = p.parentElement) if (set.has(p)) hasKid.add(p); });
+    cands = cands.filter(function (c) { if (hasKid.has(c)) return false; for (var p = c.parentElement; p; p = p.parentElement) if (set.has(p) && !hasKid.has(p)) return false; return true; });
+    var groups = new Map();
+    cands.forEach(function (c) { if (!c.parentElement) return; var arr = groups.get(c.parentElement) || []; arr.push(c); groups.set(c.parentElement, arr); });
+    var garr = []; groups.forEach(function (o, g) { if (o.length >= 2) garr.push(g); });
+    var out = [];
+    garr.forEach(function (g) {
+      var opts = groups.get(g), bad = false, ok = false, pick = false;
+      opts.forEach(function (o) { var tk = tokens(o); if (tk.some(function (t) { return RX_BAD.test(t); })) bad = true; if (tk.some(function (t) { return RX_OK.test(t); })) ok = true; if (tk.some(function (t) { return RX_PICK.test(t); })) pick = true; });
+      var okMine = opts.some(function (o) { return o === lastOpt && tokens(o).some(function (t) { return RX_OK.test(t); }); });
+      var d = describe(opts, garr); if (!d) return;
+      var st = null;
+      if (bad) st = 'w'; else if ((ok && pick) || okMine) st = 'r'; else if (d.verdict) st = d.verdict;
+      if (!st) return;
+      var h = hash(folder + '|' + norm(d.q));
+      if (seen[h] === st) return; seen[h] = st;
+      out.push({ h: h, s: subject, e: d.e, q: d.q, x: d.x, c: st === 'r' });
+    });
+    [].slice.call(document.querySelectorAll('.ex-q.is-right, .ex-q.is-wrong')).forEach(function (el) {
+      var qe = el.querySelector('.ex-q-text'); if (!qe || !el.querySelector('.is-pick, .is-on, [aria-pressed=true]')) return;
+      var q = norm(qe.textContent), st = el.classList.contains('is-right') ? 'r' : 'w';
+      var h = hash(folder + '|' + q); if (seen[h] === st) return; seen[h] = st;
+      var xe = el.querySelector('.ex-answer'), lab = document.querySelector('h1, .ex-title');
+      out.push({ h: h, s: subject, e: lab ? norm(lab.textContent).slice(0, 120) : null, q: q.slice(0, 1400), x: xe ? norm(xe.textContent).slice(0, 700) : null, c: st === 'r' });
+    });
+    [].slice.call(document.querySelectorAll('.exm-q')).forEach(function (el) {
+      var mk = el.querySelector('.exm-mark'), qe = el.querySelector('.exm-text');
+      if (!mk || !qe || !el.querySelector('[aria-pressed=true]')) return;
+      var st = mk.classList.contains('ok') ? 'r' : 'w';
+      var q = norm(qe.textContent), h = hash(folder + '|' + q); if (seen[h] === st) return; seen[h] = st;
+      var xe = el.querySelector('.exm-exp');
+      out.push({ h: h, s: subject, e: null, q: q.slice(0, 1400), x: xe ? norm(xe.textContent).slice(0, 700) : null, c: st === 'r' });
+    });
+    if (out.length) { Q = Q.concat(out); saveQ(); clearTimeout(scan.t); scan.t = setTimeout(flush, 1200); }
+  }
+  function startTracker() {
+    document.addEventListener('click', function (ev) { lastClick = Date.now(); var t = ev.target; while (t && t !== document.body) { if (tokens(t).some(function (x) { return RX_OPT.test(x); })) { lastOpt = t; break; } t = t.parentElement; } setTimeout(scan, 450); }, true);
+    var root = document.getElementById('root') || document.body, t;
+    new MutationObserver(function () { clearTimeout(t); t = setTimeout(scan, 300); }).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
+    window.addEventListener('pagehide', flush);
+    flush();
+  }
+  window.__smsm = { scan: scan, describe: describe, leafTexts: leafTexts, getQ: function () { return Q; } };
+
+  /* ---------- standalone pages ---------- */
+  function pageShell(title, stampText, kids) {
+    document.body.classList.add('sm-page');
+    var root = el('div', { class: 'smx sm-wrap' });
+    root.appendChild(el('div', { class: 'sm-top' }, [el('div', null, [el('div', { class: 'sm-stamp', text: stampText }), el('h1', { text: title })]), el('a', { class: 'sm-btn light small', href: BASE, text: '🏠 الرئيسية' })]));
+    (kids || []).forEach(function (k) { root.appendChild(k); });
+    pageEl.innerHTML = ''; pageEl.appendChild(root); return root;
+  }
+  function fmtDate(s) { try { return new Date(s).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
+  function ago(s) { var m = Math.max(0, (Date.now() - new Date(s).getTime()) / 60000); if (m < 2) return 'دلوقتي'; if (m < 60) return 'من ' + Math.round(m) + ' دقيقة'; if (m < 1440) return 'من ' + Math.round(m / 60) + ' ساعة'; return 'من ' + Math.round(m / 1440) + ' يوم'; }
+
+  function forumPage() {
+    var root = pageShell('منتدى محاسبين', 'أخبار الكلية والمنهج', []);
+    root.appendChild(el('p', { class: 'sm-muted', text: 'هنا بتلاقي أخبار الكلية وكل جديد في المنهج. الأدمن والمشرفين بس اللي بينزّلوا، وإنت بتقرا.' }));
+    var composer = el('div'), list = el('div'), more = el('div', { style: 'text-align:center;margin-top:16px' });
+    root.appendChild(composer); root.appendChild(list); root.appendChild(more);
+    var PAGE_N = 15, offset = 0;
+    function commentsBox(p) {
+      var box = el('div', { class: 'sm-cm', style: 'margin-top:12px;border-top:2px dashed #1f2430;padding-top:8px' }), lst = el('div');
+      box.appendChild(lst);
+      function draw() {
+        sb.from('comments').select('id,user_id,body,created_at').eq('post_id', p.id).order('created_at', { ascending: true }).limit(100).then(function (r) {
+          lst.innerHTML = ''; if (r.error) return;
+          r.data.forEach(function (c) {
+            lst.appendChild(el('div', { style: 'margin:6px 0;display:flex;gap:8px;align-items:flex-start' }, [
+              el('div', { style: 'flex:1' }, [el('small', { class: 'sm-muted', text: '💬 رد من الإدارة · ' + ago(c.created_at) }), el('div', { text: c.body })]),
+              ME.staff ? el('button', { class: 'sm-btn red small', text: 'حذف', onclick: function () { if (confirm('تحذف الرد ده؟')) sb.from('comments').delete().eq('id', c.id).then(draw); } }) : null]));
+          });
+        });
+      }
+      draw();
+      if (ME.staff) {
+        var inp = el('input', { type: 'text', maxlength: '2000', placeholder: 'اكتب رد...' });
+        box.appendChild(el('div', { style: 'display:flex;gap:8px;margin-top:6px' }, [inp, el('button', { class: 'sm-btn small', text: 'رد', onclick: function () {
+          var v = inp.value.trim(); if (!v) return;
+          sb.from('comments').insert({ post_id: p.id, user_id: ME.id, body: v }).then(function (r) { if (r.error) { toast('ماقدرتش أرد'); return; } inp.value = ''; draw(); });
+        } })]));
+      }
+      return box;
+    }
+    function card(p) {
+      var kids = [el('div', { class: 'meta' }, [p.pinned ? el('span', { class: 'sm-chip r', text: '📌 مثبّت' }) : null, el('span', { class: 'sm-chip' + (p.kind === 'syllabus' ? ' g' : ''), text: p.kind === 'syllabus' ? 'المنهج' : 'أخبار الكلية' }), el('span', { text: fmtDate(p.created_at) })]),
+        el('h3', { text: p.title }), el('div', { class: 'body', text: p.body })];
+      if (ME.staff) kids.push(el('div', { style: 'margin-top:10px;display:flex;gap:8px' }, [
+        el('button', { class: 'sm-btn light small', text: p.pinned ? 'إلغاء التثبيت' : 'تثبيت', onclick: function () { sb.from('posts').update({ pinned: !p.pinned }).eq('id', p.id).then(function () { reload(); }); } }),
+        el('button', { class: 'sm-btn red small', text: 'حذف', onclick: function () { if (confirm('تحذف المنشور ده؟')) sb.from('posts').delete().eq('id', p.id).then(function () { reload(); }); } })]));
+      kids.push(commentsBox(p));
+      return el('article', { class: 'sm-post' + (p.pinned ? ' pinned' : '') }, kids);
+    }
+    function load(reset) {
+      if (reset) { offset = 0; list.innerHTML = ''; }
+      return sb.from('posts').select('id,kind,title,body,pinned,created_at').order('pinned', { ascending: false }).order('created_at', { ascending: false }).range(offset, offset + PAGE_N - 1).then(function (r) {
+        if (r.error) { list.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل المنشورات. جرب تاني.' })); return; }
+        r.data.forEach(function (p) { list.appendChild(card(p)); });
+        offset += r.data.length; more.innerHTML = '';
+        if (!list.children.length) list.appendChild(el('p', { class: 'sm-empty', text: 'مفيش منشورات لسه. أول ما الأدمن ينزّل خبر هتلاقيه هنا.' }));
+        if (r.data.length === PAGE_N) more.appendChild(el('button', { class: 'sm-btn light', text: 'المزيد', onclick: function () { load(false); } }));
+      });
+    }
+    function reload() { load(true); }
+    if (ME.staff) {
+      var title = el('input', { type: 'text', maxlength: '200', placeholder: 'العنوان' }), body = el('textarea', { maxlength: '8000', placeholder: 'اكتب الخبر هنا...' });
+      var kind = el('select', null, [el('option', { value: 'college', text: 'أخبار الكلية' }), el('option', { value: 'syllabus', text: 'المنهج' })]);
+      var pin = el('input', { type: 'checkbox' }); var err = el('div', { class: 'sm-err', style: 'display:none' });
+      var go = el('button', { class: 'sm-btn', text: 'نشر', onclick: function () {
+        if (!title.value.trim() || !body.value.trim()) { err.textContent = 'اكتب العنوان والخبر.'; err.style.display = 'block'; return; }
+        go.disabled = true; err.style.display = 'none';
+        sb.from('posts').insert({ title: title.value.trim(), body: body.value.trim(), kind: kind.value, pinned: pin.checked, author: ME.id }).then(function (r) {
+          go.disabled = false;
+          if (r.error) { err.textContent = 'ماقدرتش أنشر. جرب تاني.'; err.style.display = 'block'; return; }
+          title.value = ''; body.value = ''; pin.checked = false; toast('اتنشر'); reload();
+        });
+      } });
+      composer.appendChild(el('div', { class: 'sm-post' }, [el('h2', { text: 'منشور جديد (للأدمن والمشرفين)' }), el('label', { text: 'العنوان' }), title, el('label', { text: 'النوع' }), kind, el('label', { text: 'الخبر' }), body, el('label', { style: 'display:flex;gap:8px;align-items:center' }, [pin, 'تثبيت فوق']), err, el('div', { style: 'margin-top:12px' }, [go])]));
+    }
+    reload();
+  }
+
+  function mistakesPage() {
+    var root = pageShell('خد بالك يا محاسب هتقع فيها', 'أخطاؤك', []);
+    root.appendChild(el('p', { class: 'sm-muted', text: 'كل سؤال غلطت فيه في الامتحانات بيتسجل هنا. ذاكره وارجع جاوبه صح، وبيتشال لوحده.' }));
+    var chips = el('div', { class: 'sm-chips' }), list = el('div'); root.appendChild(chips); root.appendChild(list);
+    var rows = [], cur = '';
+    function draw() {
+      chips.innerHTML = ''; list.innerHTML = '';
+      var subs = {}; rows.forEach(function (r) { subs[r.subject] = (subs[r.subject] || 0) + 1; });
+      chips.appendChild(el('button', { class: cur === '' ? 'on' : '', text: 'الكل (' + rows.length + ')', onclick: function () { cur = ''; draw(); } }));
+      Object.keys(subs).forEach(function (s) { chips.appendChild(el('button', { class: cur === s ? 'on' : '', text: s + ' (' + subs[s] + ')', onclick: function () { cur = s; draw(); } })); });
+      var shown = rows.filter(function (r) { return !cur || r.subject === cur; });
+      if (!shown.length) list.appendChild(el('p', { class: 'sm-empty', text: rows.length ? 'مفيش أخطاء في المادة دي.' : 'مفيش أخطاء متسجلة. كمّل حل امتحانات وأي سؤال تغلط فيه هيظهر هنا.' }));
+      shown.forEach(function (r) {
+        list.appendChild(el('article', { class: 'sm-post' }, [
+          el('div', { class: 'meta' }, [el('span', { class: 'sm-chip g', text: r.subject }), r.exam_label ? el('span', { text: r.exam_label }) : null, el('span', { class: 'sm-chip r', text: 'غلطت فيها ' + r.wrong_times + ' مرة' }), el('span', { text: ago(r.last_at) })]),
+          el('div', { class: 'sm-q', text: r.q_text }), r.explanation ? el('div', { class: 'sm-ex', text: r.explanation }) : null,
+          el('div', { style: 'margin-top:8px' }, [el('button', { class: 'sm-btn light small', text: 'فهمتها، شيلها', onclick: function () { sb.from('qlog').delete().eq('user_id', ME.id).eq('qhash', r.qhash).then(function () { rows = rows.filter(function (x) { return x !== r; }); draw(); }); } })])]));
+      });
+    }
+    sb.from('qlog').select('qhash,subject,exam_label,q_text,explanation,wrong_times,last_at').eq('user_id', ME.id).eq('correct', false).order('last_at', { ascending: false }).limit(200).then(function (r) {
+      if (r.error) { list.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل الأخطاء. جرب تاني.' })); return; }
+      rows = r.data; draw();
+    });
+  }
+
+  function adminPage() {
+    var root = pageShell(ME.admin ? 'لوحة الأدمن' : 'لوحة المشرف', ME.admin ? 'للأدمن فقط' : 'للمشرفين', []);
+    if (!ME.staff) { root.appendChild(el('p', { class: 'sm-empty', text: 'الصفحة دي للأدمن والمشرفين بس.' })); return; }
+    var stats = el('div', { class: 'sm-stats' }), search = el('input', { type: 'search', placeholder: 'ابحث بالاسم أو الإيميل' }), list = el('div'), more = el('div', { style: 'text-align:center;margin-top:12px' }), top = el('div');
+    root.appendChild(stats);
+    root.appendChild(el('div', { class: 'sm-post' }, [el('h2', { text: 'الطلاب' }), search, list, more]));
+    root.appendChild(el('div', { class: 'sm-post' }, [el('h2', { text: 'أكتر الأسئلة اللي الطلاب بيغلطوا فيها' }), top]));
+    sb.rpc('admin_stats').then(function (r) {
+      if (r.error) return; var d = r.data;
+      [['users', 'إجمالي المسجلين'], ['active_today', 'دخلوا آخر ٢٤ ساعة'], ['new_today', 'جداد آخر ٢٤ ساعة'], ['answers', 'إجابات اتسجلت']].forEach(function (p) { stats.appendChild(el('div', { class: 'sm-stat' }, [el('b', { text: String(d[p[0]]) }), el('small', { text: p[1] })])); });
+    });
+    var off = 0, N = 30, term = '', timer, MODS = new Set();
+    function row(u) {
+      var d = el('div', { class: 'sm-detail', style: 'display:none' });
+      var r = el('div', { class: 'sm-urow' }, [avaEl(u, 'md'), el('div', { class: 'info' }, [el('b', { text: u.name || '(بدون اسم)' }), el('small', { text: u.email })]),
+        el('div', { class: 'sm-num' }, [el('b', { text: String(u.answered) }), 'إجابة']), el('div', { class: 'sm-num' }, [el('b', { text: u.correct_pct == null ? '-' : u.correct_pct + '%' }), 'صح']), el('div', { class: 'sm-num' }, [el('b', { text: ago(u.last_seen) }), 'آخر دخول'])]);
+      var loaded = false;
+      r.addEventListener('click', function () {
+        d.style.display = d.style.display === 'none' ? 'block' : 'none';
+        if (loaded) return; loaded = true; d.textContent = 'ثواني...';
+        sb.rpc('admin_user_detail', { uid: u.id }).then(function (x) {
+          d.innerHTML = ''; if (x.error) { d.textContent = 'مش قادر أحمّل التفاصيل.'; return; }
+          d.appendChild(el('div', { text: 'سجّل في: ' + fmtDate(u.created_at) + ' · أخطاء مفتوحة: ' + u.open_mistakes }));
+          (x.data.subjects || []).forEach(function (s) { d.appendChild(el('div', { text: '• ' + s.subject + ': ' + s.answered + ' إجابة، صح ' + s.right_n + '، أخطاء مفتوحة ' + s.open_wrong })); });
+          if (!(x.data.subjects || []).length) d.appendChild(el('div', { text: 'لسه ما حلّش أسئلة.' }));
+          if ((x.data.mistakes || []).length) { d.appendChild(el('b', { text: 'أكتر الأسئلة اللي بيغلط فيها:' })); x.data.mistakes.slice(0, 8).forEach(function (m) { d.appendChild(el('div', { text: '– ' + m.q_text.slice(0, 120) + ' (×' + m.wrong_times + ')' })); }); }
+        });
+      });
+      if (ME.admin) {
+        var isM = MODS.has(u.id);
+        var mb = el('button', { class: 'sm-btn light small', text: isM ? 'شيل الإشراف' : 'خليه مشرف' });
+        mb.addEventListener('click', function (ev) {
+          ev.stopPropagation(); mb.disabled = true;
+          sb.rpc('admin_set_moderator', { uid: u.id, on_: !isM }).then(function (x) {
+            mb.disabled = false; if (x.error) { toast('ماقدرتش أغيّر الصلاحية'); return; }
+            isM = !isM; if (isM) MODS.add(u.id); else MODS['delete'](u.id); mb.textContent = isM ? 'شيل الإشراف' : 'خليه مشرف'; badge.style.display = isM ? 'inline-block' : 'none'; toast(isM ? 'بقى مشرف' : 'اتشال من الإشراف');
+          });
+        });
+        var badge = el('span', { class: 'sm-chip g', text: 'مشرف', style: 'display:' + (isM ? 'inline-block' : 'none') });
+        r.querySelector('.info').appendChild(badge); r.appendChild(mb);
+      } else if (MODS.has(u.id)) r.querySelector('.info').appendChild(el('span', { class: 'sm-chip g', text: 'مشرف' }));
+      return el('div', null, [r, d]);
+    }
+    function load(reset) {
+      if (reset) { off = 0; list.innerHTML = ''; }
+      sb.rpc('admin_users', { p_search: term, p_limit: N, p_offset: off }).then(function (r) {
+        if (r.error) { list.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل القائمة.' })); return; }
+        r.data.forEach(function (u) { list.appendChild(row(u)); }); off += r.data.length; more.innerHTML = '';
+        if (!list.children.length) list.appendChild(el('p', { class: 'sm-empty', text: 'مفيش نتائج.' }));
+        if (r.data.length === N) more.appendChild(el('button', { class: 'sm-btn light', text: 'المزيد', onclick: function () { load(false); } }));
+      });
+    }
+    search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { term = search.value.trim().replace(/[%_]/g, ''); load(true); }, 400); });
+    sb.rpc('admin_moderators').then(function (m) { (m.data || []).forEach(function (id) { MODS.add(id); }); load(true); });
+    sb.rpc('admin_top_mistakes').then(function (r) {
+      if (r.error || !r.data.length) { top.appendChild(el('p', { class: 'sm-empty', text: 'لسه مفيش بيانات.' })); return; }
+      r.data.forEach(function (m) { top.appendChild(el('div', { class: 'sm-post', style: 'margin-top:10px;box-shadow:none' }, [el('div', { class: 'meta' }, [el('span', { class: 'sm-chip g', text: m.subject }), el('span', { class: 'sm-chip r', text: m.students + ' طالب غلطوا' })]), el('div', { class: 'sm-q', text: m.q_text })])); });
+    });
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    sb.auth.getSession().then(function (r) {
+      var s = r.data && r.data.session;
+      if (!s) { showGate(); return; }
+      var pending = loadMe(s);
+      pending.then(function () {
+        drawFab();
+        if (PAGE === 'home') homeRow();
+        if (PAGE === 'exams') startTracker();
+        if (PAGE === 'forum') forumPage();
+        if (PAGE === 'mistakes') mistakesPage();
+        if (PAGE === 'admin') adminPage();
+      }).catch(function () { sb.auth.signOut().then(function () { showGate(); }); });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
