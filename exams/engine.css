@@ -1,0 +1,49 @@
+/* SMSM exam engine — notebook look, same tokens as smsm-app.css */
+.exm-wrap { max-width: 880px; margin: 0 auto; padding: 18px 14px 120px; direction: rtl; }
+.exm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.exm-head h1 { margin: 0; font-size: clamp(22px, 5.5vw, 30px); line-height: 1.35; }
+.exm-head p { margin: 4px 0 0; color: #6b5f4a; font-size: 14px; }
+.exm-card { margin-top: 16px; padding: 16px 18px; background: #fbf6e6; border: 2px solid #2a2118; border-radius: 4px 16px 4px 16px; box-shadow: 5px 5px 0 #2a2118; }
+.exm-card h2 { margin: 0 0 10px; font-size: 19px; }
+.exm-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.exm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 8px 18px; border: 2px solid #2a2118; border-radius: 8px; background: #1f6b4f; color: #fff; font: inherit; font-weight: 800; box-shadow: 3px 3px 0 #2a2118; cursor: pointer; text-decoration: none; }
+.exm-btn:active { transform: translate(3px, 3px); box-shadow: none; }
+.exm-btn[disabled] { opacity: .55; cursor: wait; }
+.exm-btn.light { background: #fff; color: #2a2118; }
+.exm-btn.red { background: #c4321f; }
+.exm-btn.small { min-height: 36px; padding: 2px 12px; font-size: 14px; box-shadow: 2px 2px 0 #2a2118; }
+.exm-ch { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; margin-top: 10px; border: 2px solid #2a2118; border-radius: 8px; background: #fff; }
+.exm-ch.on { background: #e8f1ec; }
+.exm-ch.cx { opacity: .6; }
+.exm-ch label { display: flex; align-items: center; gap: 8px; font-weight: 800; cursor: pointer; flex: 1; min-width: 180px; }
+.exm-ch .n { font-size: 12px; color: #6b5f4a; }
+.exm-chip { display: inline-block; padding: 0 10px; border: 2px solid #2a2118; border-radius: 999px; background: #e6dcbc; font-size: 12px; font-weight: 800; }
+.exm-chip.g { background: #1f6b4f; color: #fff; }
+.exm-chip.r { background: #fdecea; color: #c4321f; border-color: #c4321f; }
+.exm-chip.b { background: #e7e9f7; color: #2b3a8c; border-color: #2b3a8c; }
+.exm-prog { height: 10px; border: 2px solid #2a2118; border-radius: 999px; background: #fff; overflow: hidden; margin: 10px 0 4px; }
+.exm-prog i { display: block; height: 100%; background: #1f6b4f; width: 0; transition: width .25s; }
+.exm-q { font-size: 19px; font-weight: 800; line-height: 1.8; margin: 12px 0; }
+.exm-opt { display: block; width: 100%; text-align: start; margin-top: 10px; padding: 12px 14px; border: 2px solid #2a2118; border-radius: 10px; background: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.exm-opt:hover { background: #f4edd9; }
+.exm-opt.sel { background: #e7e9f7; border-color: #2b3a8c; }
+.exm-opt.ok { background: #e8f1ec; border-color: #1f6b4f; }
+.exm-opt.bad { background: #fdecea; border-color: #c4321f; }
+.exm-opt .mark { float: left; font-weight: 900; }
+.exm-fb { margin-top: 14px; padding: 12px 14px; border: 2px solid #2a2118; border-radius: 10px; background: #fff; }
+.exm-fb.ok { border-color: #1f6b4f; }
+.exm-fb.bad { border-color: #c4321f; }
+.exm-fb h3 { margin: 0 0 6px; font-size: 17px; }
+.exm-fb .why { margin: 8px 0; padding: 8px 12px; border-inline-start: 4px solid #1f6b4f; background: rgba(31,107,79,.08); }
+.exm-fb .wlist { margin: 8px 0; padding: 0; list-style: none; }
+.exm-fb .wlist li { margin: 6px 0; padding: 8px 12px; border-inline-start: 4px solid #c4321f; background: rgba(196,50,31,.06); font-size: 14px; }
+.exm-fb .srcq { margin: 8px 0 0; padding: 8px 12px; border: 2px dashed #6b5f4a; border-radius: 8px; font-size: 14px; color: #2a2118; background: #fbf6e6; }
+.exm-audio { display: inline-flex; align-items: center; gap: 6px; }
+.exm-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+.exm-table th, .exm-table td { border: 1px solid rgba(42,33,24,.3); padding: 8px 6px; text-align: start; }
+.exm-table th { background: #e6dcbc; }
+.exm-muted { color: #6b5f4a; font-size: 14px; }
+.exm-empty { padding: 14px; text-align: center; color: #6b5f4a; border: 2px dashed #6b5f4a; border-radius: 10px; }
+.exm-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.exm-essay { width: 100%; min-height: 130px; padding: 10px 12px; border: 2px solid #2a2118; border-radius: 10px; font: inherit; font-size: 16px; }
+@media (max-width: 520px) { .exm-q { font-size: 17px; } .exm-opt { font-size: 15px; } }

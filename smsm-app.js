@@ -23,6 +23,7 @@
   if (!window.supabase) { console.warn('smsm: lib missing'); return; }
   var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'smsm-auth' } });
   var ME = null; // {id,name,avatar_url,admin}
+  window.__smsmApi = { sb: sb, cfg: CFG, base: BASE, subjects: SUBJECTS, me: function () { return ME; } };
 
   function errAr(e) {
     var m = ((e && (e.message || e.error_description)) || '').toLowerCase();
@@ -550,14 +551,14 @@
       if (!shown.length) list.appendChild(el('p', { class: 'sm-empty', text: rows.length ? 'مفيش أخطاء في المادة دي.' : 'مفيش أخطاء متسجلة. كمّل حل امتحانات وأي سؤال تغلط فيه هيظهر هنا.' }));
       shown.forEach(function (r) {
         list.appendChild(el('article', { class: 'sm-post' }, [
-          el('div', { class: 'meta' }, [el('span', { class: 'sm-chip g', text: r.subject }), r.exam_label ? el('span', { text: r.exam_label }) : null, el('span', { class: 'sm-chip r', text: 'غلطت فيها ' + r.wrong_times + ' مرة' }), el('span', { text: ago(r.last_at) })]),
+          el('div', { class: 'meta' }, [el('span', { class: 'sm-chip g', text: r.subject }), r.chapter_label ? el('span', { class: 'sm-chip b', text: r.chapter_label }) : null, r.exam_label ? el('span', { text: r.exam_label }) : null, el('span', { class: 'sm-chip r', text: 'غلطت فيها ' + r.wrong_times + ' مرة' }), el('span', { text: ago(r.last_at) })]),
           el('div', { class: 'sm-q', text: r.q_text }), r.explanation ? el('div', { class: 'sm-ex', text: r.explanation }) : null,
           el('div', { style: 'margin-top:8px' }, [el('button', { class: 'sm-btn light small', text: 'فهمتها، شيلها', onclick: function () { sb.from('qlog').delete().eq('user_id', ME.id).eq('qhash', r.qhash).then(function () { rows = rows.filter(function (x) { return x !== r; }); draw(); }); } })])]));
       });
     }
-    sb.from('qlog').select('qhash,subject,exam_label,q_text,explanation,wrong_times,last_at').eq('user_id', ME.id).eq('correct', false).order('last_at', { ascending: false }).limit(200).then(function (r) {
+    sb.from('qlog').select('qhash,subject,exam_label,q_text,explanation,wrong_times,last_at,chapter,chapter_label').eq('user_id', ME.id).eq('correct', false).order('last_at', { ascending: false }).limit(200).then(function (r) {
       if (r.error) { list.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل الأخطاء. جرب تاني.' })); return; }
-      rows = r.data; draw();
+      rows = (r.data || []).filter(function (x) { return !(x.chapter && CXL.ids.indexOf(x.chapter) >= 0); }); draw();
     });
   }
 
@@ -654,6 +655,37 @@
       };
       loadReports();
       root.appendChild(el('div', { class: 'sm-post' }, ctrlKids));
+    if (ME.staff) {
+      var cxCard = el('div', { class: 'sm-post' }, [el('h2', { text: 'المنهج — إلغاء فصول' })]);
+      cxCard.appendChild(el('p', { class: 'sm-muted', text: 'أي فصل تلغيه بيختفي من الطلاب ومن الامتحانات والأخطاء، وتقدر ترجّعه في أي وقت. الطلاب مش بيشوفوا الأزرار دي.' }));
+      var cxBox = el('div', { text: 'ثواني...' }); cxCard.appendChild(cxBox);
+      fetch(BASE + 'banks/curriculum.json').then(function (r) { return r.json(); }).then(function (data) {
+        cxBox.innerHTML = '';
+        (data.books || []).forEach(function (b) {
+          if (!b.chapters || !b.chapters.length) return;
+          var wrap = el('div', { style: 'margin-top:14px' }, [el('b', { text: b.title || b.book })]);
+          b.chapters.forEach(function (c) {
+            var st = el('span', { class: 'sm-chip' + (c.excluded ? ' r' : ''), text: c.excluded ? 'ملغي' : 'مفعّل' });
+            var btn = el('button', { class: 'sm-btn light small', text: c.excluded ? 'رجّعه' : 'ألغيه' });
+            btn.addEventListener('click', function () {
+              btn.disabled = true;
+              sb.rpc('staff_set_curriculum', { p_book: b.book, p_item: c.id, p_kind: 'chapter', p_label: c.label, p_excluded: !c.excluded }).then(function (x) {
+                btn.disabled = false;
+                if (x.error) { toast('ماقدرتش أعدّل'); return; }
+                c.excluded = !c.excluded;
+                st.textContent = c.excluded ? 'ملغي' : 'مفعّل';
+                st.className = 'sm-chip' + (c.excluded ? ' r' : '');
+                btn.textContent = c.excluded ? 'رجّعه' : 'ألغيه';
+                toast(c.excluded ? 'الفصل اتلغى' : 'الفصل رجع');
+              });
+            });
+            wrap.appendChild(el('div', { class: 'sm-detail', style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px' }, [el('span', { style: 'flex:1;min-width:160px', text: c.n + '. ' + c.label }), st, btn]));
+          });
+          cxBox.appendChild(wrap);
+        });
+      }, function () { cxBox.textContent = 'مش قادر أحمّل قائمة الفصول.'; });
+      root.appendChild(cxCard);
+    }
     }
     root.appendChild(el('div', { class: 'sm-post' }, [el('h2', { text: 'الطلاب' }), search, list, more]));
     root.appendChild(el('div', { class: 'sm-post' }, [el('h2', { text: 'أكتر الأسئلة اللي الطلاب بيغلطوا فيها' }), top]));
@@ -746,6 +778,51 @@
     });
   }
 
+  /* ---------- curriculum (excluded chapters) ---------- */
+  var CXL = { book: '', ids: [], labels: [] };
+  function syncCurriculum() {
+    if (!folder) return Promise.resolve();
+    return sb.from('curriculum_state').select('item_id,label,excluded').eq('book', folder).then(function (r) {
+      var rows = (r.data || []).filter(function (x) { return x.excluded; });
+      CXL = { book: folder, ids: rows.map(function (x) { return x.item_id; }), labels: rows.map(function (x) { return (x.label || '').trim(); }).filter(Boolean) };
+      try { localStorage.setItem('smsm-cx-' + folder, JSON.stringify(CXL)); } catch (e) {}
+      if (PAGE === 'study') applyCurriculum();
+    }, function () {
+      try { var c = JSON.parse(localStorage.getItem('smsm-cx-' + folder) || 'null'); if (c) CXL = c; } catch (e) {}
+      if (PAGE === 'study') applyCurriculum();
+    });
+  }
+  function cxHit(text) {
+    var t = (text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return null;
+    for (var i = 0; i < CXL.labels.length; i++) { var lb = CXL.labels[i]; if (lb && t.indexOf(lb) >= 0) return lb; }
+    return null;
+  }
+  var cxTimer = null;
+  function applyCurriculum() {
+    if (PAGE !== 'study' || !CXL.labels.length) return;
+    clearTimeout(cxTimer);
+    cxTimer = setTimeout(function () {
+      var nav = document.querySelectorAll('.bm-chap, nav button, .acct-chap, [class*="chap"] button, [class*="chapters"] button');
+      var hitNow = null;
+      [].slice.call(nav).forEach(function (b) {
+        var lb = cxHit(b.textContent);
+        if (lb) { b.setAttribute('data-smsm-cx', lb); b.style.display = 'none'; }
+        else if (b.getAttribute('data-smsm-cx')) { b.removeAttribute('data-smsm-cx'); b.style.display = ''; }
+        if (b.getAttribute('aria-current') === 'page' || b.classList.contains('on')) { var h = cxHit(b.textContent); if (h) hitNow = h; }
+      });
+      var banner = document.getElementById('smsm-cx-note');
+      if (hitNow) {
+        if (!banner) {
+          banner = el('div', { id: 'smsm-cx-note', class: 'smx', style: 'margin:14px auto;max-width:860px;padding:14px 16px;border:2px dashed #c4321f;border-radius:10px;background:#fdecea;color:#c4321f;font-weight:800;text-align:center' });
+          document.body.appendChild(banner);
+        }
+        banner.textContent = 'الفصل ده ملغي من المنهج: ' + hitNow;
+        banner.style.display = '';
+      } else if (banner) { banner.style.display = 'none'; }
+    }, 350);
+  }
+
   /* ---------- boot ---------- */
   function boot() {
     sb.auth.getSession().then(function (r) {
@@ -756,6 +833,8 @@
         if (ME.banned) { showBanned(); return; }
         if (!ME.staff && !ME.approved) { showPending(); return; }
         drawFab();
+        syncCurriculum();
+        if (PAGE === 'study') { new MutationObserver(function () { applyCurriculum(); }).observe(document.body, { subtree: true, childList: true }); }
         if (PAGE === 'home') homeRow();
         if (PAGE === 'exams') startTracker();
         if (PAGE === 'forum') forumPage();
