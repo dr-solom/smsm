@@ -42,8 +42,9 @@
       askPassword('ادخل كلمة سر الأدمن لإظهار الرقم').then(function (pw) {
         if (!pw) return;
         sb.rpc('admin_reveal_phone', { p_uid: u.id, p_password: pw }).then(function (x) {
-          if (x.error) { toast(/wrong password/.test(x.error.message) ? 'كلمة السر غلط' : /too many/.test(x.error.message) ? 'محاولات كتير، استنى ١٠ دقايق' : 'مش مسموح'); return; }
-          t.firstChild.nodeValue = '📱 ' + (x.data || '—'); b.style.display = 'none';
+          if (x.error) { toast('مش مسموح'); return; }
+          if (!x.data || !x.data.ok) { toast(x.data && x.data.reason === 'locked' ? 'محاولات كتير، استنى ١٠ دقايق' : 'كلمة السر غلط'); return; }
+          t.firstChild.nodeValue = '📱 ' + (x.data.phone || '—'); b.style.display = 'none';
           setTimeout(function () { t.firstChild.nodeValue = '📱 ••••••••••• (مخفي)'; b.style.display = ''; }, 30000);
         });
       });
@@ -886,7 +887,8 @@
             askPassword('كلمة سر الأدمن: ' + (nv ? 'تفعيل ' : 'إلغاء ') + label).then(function (pw) {
               if (!pw) return;
               sb.rpc('admin_set_mod_perm', { p_uid: u.id, p_perm: key, p_on: nv, p_password: pw }).then(function (x) {
-                if (x.error) { toast(/wrong password/.test(x.error.message) ? 'كلمة السر غلط' : 'ماقدرتش أغيّر الصلاحية'); return; }
+                if (x.error) { toast('ماقدرتش أغيّر الصلاحية'); return; }
+                if (!x.data || !x.data.ok) { toast(x.data && x.data.reason === 'locked' ? 'محاولات كتير، استنى ١٠ دقايق' : 'كلمة السر غلط'); return; }
                 cur[key] = nv; MPERMS[u.id] = cur; toast((nv ? 'اتفعّلت: ' : 'اتلغت: ') + label); draw();
               });
             });
