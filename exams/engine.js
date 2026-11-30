@@ -15,6 +15,13 @@
   var HIST = {};               // qhash -> row
   var SHARDS = {};             // chapter id -> questions
   var AUD = { el: null, key: '', manifest: {}, file: '', id: '' };
+  // Books with one mp3 per question (file name = question id), stored in Supabase Storage.
+  var CLIP = { 'business-math': 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/business-math/' };
+  function clipUrl(q) { var m = /-c(\d+)-\d+$/.exec(q.id || ''); return m && CLIP[BOOK] ? CLIP[BOOK] + 'ch' + m[1] + '/' + q.id + '.mp3' : ''; }
+  function audioBtn(ch, q) {
+    if (CLIP[BOOK] && (!q.why || !clipUrl(q))) return null;
+    return el('button', { class: 'exm-btn light small exm-audio', text: '🔊 اسمع الشرح', onclick: function () { audioFor(ch, q); } });
+  }
   var Q = [];                  // pending log rows
   var ST = { view: 'home', sel: {}, count: 20, diff: 0, types: { tf: true, mcq: true, essay: true }, run: null, last: null };
 
@@ -95,6 +102,13 @@
 
   /* ---------- audio ---------- */
   function audioFor(ch, q) {
+    if (CLIP[BOOK]) {
+      var u = clipUrl(q); if (!u) { toast('مفيش صوت للسؤال ده.'); return; }
+      if (AUD.el) { try { AUD.el.pause(); } catch (e) {} AUD.el.ontimeupdate = null; }
+      AUD.el = new Audio(u); AUD.key = ''; AUD.id = q.id;
+      AUD.el.play().catch(function () { toast('مش قادر أشغّل الصوت.'); });
+      return;
+    }
     if (!ch || !ch.shard) return;
     var key = BOOK + '/' + ch.shard;
     var go = function () {
@@ -286,7 +300,7 @@
       }
       if (q.src) f.appendChild(el('div', { class: 'srcq', text: 'من الكتاب' + (q.srcPage ? ' (ص ' + q.srcPage + ')' : '') + ': «' + q.src + '»' }));
       f.appendChild(el('div', { class: 'exm-row', style: 'margin-top:10px' }, [
-        el('button', { class: 'exm-btn light small exm-audio', text: '🔊 اسمع الشرح', onclick: function () { audioFor(ch, q); } }),
+        audioBtn(ch, q),
         el('button', { class: 'exm-btn small', text: R.i + 1 < R.list.length ? 'السؤال اللي بعده' : 'خلّص الامتحان', onclick: next })
       ]));
       fb.innerHTML = ''; fb.appendChild(f);
@@ -312,7 +326,7 @@
             box.appendChild(ul);
           }
           box.appendChild(el('div', { class: 'exm-row', style: 'margin-top:10px' }, [
-            el('button', { class: 'exm-btn light small exm-audio', text: '🔊 اسمع الشرح', onclick: function () { audioFor(ch, q); } }),
+            audioBtn(ch, q),
             el('button', { class: 'exm-btn small', text: 'جبتها صح', onclick: function () { showFeedback(true); } }),
             el('button', { class: 'exm-btn red small', text: 'جبتها غلط', onclick: function () { showFeedback(false); } })
           ]));
@@ -379,7 +393,7 @@
         el('div', { class: 'exm-q', text: q.q }),
         q.why ? el('div', { class: 'why', text: q.why, style: 'padding:8px 12px;border-inline-start:4px solid #1f6b4f;background:rgba(31,107,79,.08)' }) : null,
         q.src ? el('div', { class: 'srcq', text: 'من الكتاب' + (q.srcPage ? ' (ص ' + q.srcPage + ')' : '') + ': «' + q.src + '»' }) : null,
-        el('div', { class: 'exm-row', style: 'margin-top:8px' }, [el('button', { class: 'exm-btn light small exm-audio', text: '🔊 اسمع الشرح', onclick: function () { audioFor(a.ch, q); } })])
+        el('div', { class: 'exm-row', style: 'margin-top:8px' }, [audioBtn(a.ch, q)])
       ]));
     });
     card.appendChild(el('div', { class: 'exm-row', style: 'margin-top:14px' }, [el('button', { class: 'exm-btn light', text: 'رجوع', onclick: function () { ST.view = 'done'; finishExam(); } })]));
