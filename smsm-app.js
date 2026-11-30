@@ -159,7 +159,7 @@
     var card = el('div', { class: 'sm-card' });
     card.appendChild(el('div', { class: 'sm-stamp', text: 'كلية التجارة' }));
     card.appendChild(el('h1', { text: 'حسابك تحت المراجعة ⏳' }));
-    card.appendChild(el('p', { class: 'sm-muted', text: 'فريق الموقع بيراجع بيانات التسجيل (الاسم والإيميل ورقم الموبايل). أول ما يتقبل حسابك، هتقدر تدخل وتستخدم الموقع كله. جرّب تدخل تاني بعد شوية.' }));
+    card.appendChild(el('p', { class: 'sm-muted', text: 'بيانات التسجيل (الاسم والإيميل ورقم الموبايل) بتتراجع. أول ما يتقبل حسابك، هتقدر تدخل وتستخدم الموقع كله. جرّب تدخل تاني بعد شوية.' }));
     card.appendChild(el('button', { class: 'sm-btn block', text: 'تحقق تاني', onclick: function () { location.reload(); } }));
     card.appendChild(el('button', { class: 'sm-btn light block', text: 'تسجيل خروج', onclick: logout }));
     gate.appendChild(card); document.body.appendChild(gate);
