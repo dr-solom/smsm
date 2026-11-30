@@ -17,8 +17,16 @@ const AR = s => String(s == null ? '' : s)
 const words = s => AR(s).split(' ').filter(w => w.length >= 3);
 const STOP = new Set(('هذا هذه ذلك التي الذي التى الذين من في على عن الى إلى مع او أو ثم كما لكن بين عند قد كان كانت يكون تكون هو هي هم ما لا أن ان إن كل بعض غير حيث لأن لان وهو وهي').split(' '));
 function sentences(t) {
-  return String(t || '').split(/(?<=[.؟!])\s+|\n+/).map(s => s.trim()).filter(s => s.length > 12);
+  // sentence, then clause: the source often names several wrong options in one
+  // sentence, each in its own clause separated by a comma and waw
+  const out = [];
+  for (const sent of String(t || '').split(/(?<=[.؟!])\s+|\n+/)) {
+    out.push(sent.trim());
+    for (const cl of sent.split(/[،,]\s*(?=و)/)) out.push(cl.trim());
+  }
+  return out.filter(s => s.length > 12);
 }
+const GENERIC = /(باقي|بقية|باقى)\s+(ال)?(خيارات|اختيارات|بدائل)|الخيارات\s+(الاخرى|التانية|الأخرى)/;
 const out = {};
 let mcq = 0, slots = 0, filled = 0, tf = 0, essay = 0, whyN = 0;
 src.questions.forEach((q, idx) => {
@@ -57,7 +65,14 @@ src.questions.forEach((q, idx) => {
       if (rightWords.some(w => sw.has(w))) return false;
       return !others.some(list => list.some(w => sw.has(w)));
     });
-    if (!hit) return;
+    if (!hit) {
+      // the source sometimes says it once for all the other options
+      const gen = sent.find(s => GENERIC.test(s) && ![...optSets[q.answer]].some(w => new Set(words(s)).has(w)));
+      if (!gen) return;
+      wrong[i] = gen.endsWith('.') ? gen : gen + '.';
+      filled++;
+      return;
+    }
     wrong[i] = hit.endsWith('.') ? hit : hit + '.';
     filled++;
   });
