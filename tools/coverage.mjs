@@ -16,8 +16,8 @@ const CONCEPTS = [
   ['المجموع اللانهائي', /اللانهائية/],
   ['ترتيب الحد', /ترتيب الحد/],
   ['مجموع متوالية', /مجموع/],
-  ['المتوالية الهندسية', /الهندسية/],
-  ['المتوالية العددية', /العددية/],
+  ['المتوالية الهندسية', /هندسية/],
+  ['المتوالية العددية', /عددية|متتابعة/],
   ['النهايات', /نهاية|النهاية|اتصال|قاعدة/],
   ['المشتقة', /مشتقة|المشتقة|f'/],
   ['المربعات الصغرى', /المربعات الصغرى/],
@@ -55,7 +55,7 @@ for (const q of src.questions) {
   let hit = null;
   for (const [name, re] of CONCEPTS) if (re.test(q.q)) { hit = name; break; }
   if (hit) c.concepts[hit] = (c.concepts[hit] || 0) + 1;
-  else c.unclassified++;
+  else { c.unclassified++; if (process.env.UNCL) console.log('UNCL ch' + ch, '|', q.type, '|', q.q.slice(0, 90)); }
 }
 
 const lines = [`# تقرير التغطية — ${book}`, ''];
