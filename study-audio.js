@@ -1,12 +1,15 @@
 /* Adds play buttons to the business-math study page (compiled bundle is not touched).
    Clip key: audio/business-math-study/ch<N>/ch<N>-s<NN>-<simple|detailed>.mp3 ; ready ids: business-math/study-audio/ready.json */
 (function () {
-  var BASE = 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/business-math-study/';
-  var READY = null, cur = null, curBtn = null, obs = null, busy = false;
+  var BOOK = /\/smsm\/([\w-]+)\/study/.exec(location.pathname); BOOK = BOOK ? BOOK[1] : 'business-math';
+  var BASE = 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/' + BOOK + '-study/';
+  var HEADS = null, READY = null, cur = null, curBtn = null, obs = null, busy = false;
   var css = document.createElement('style');
   css.textContent = '.bm-play{display:inline-flex;align-items:center;gap:6px;margin:6px 8px 2px;padding:5px 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer;opacity:.9}.bm-play[data-on="1"]{background:rgba(31,107,79,.15)}';
   document.head.appendChild(css);
-  function chapter() { var h = document.querySelector('.bm-head .bm-bignum'); var n = h ? parseInt(h.textContent, 10) : 0; return n > 0 ? n : 0; }
+  function chapter() {
+    if (HEADS) { var hd = document.querySelector('.bm-head'); var t = hd ? hd.textContent.replace(/\s+/g, ' ').trim() : ''; for (var k in HEADS) if (t.indexOf(k) === 0) return HEADS[k]; return 0; }
+    var h = document.querySelector('.bm-head .bm-bignum'); var n = h ? parseInt(h.textContent, 10) : 0; return n > 0 ? n : 0; }
   function stop() { if (cur) { try { cur.pause(); } catch (e) {} } if (curBtn) { curBtn.dataset.on = '0'; curBtn.textContent = curBtn.dataset.lbl; } cur = null; curBtn = null; }
   function mk(id, kind) {
     var b = document.createElement('button'); b.type = 'button'; b.className = 'bm-play'; b.dataset.id = id;
@@ -41,8 +44,8 @@
     } finally { busy = false; }
   }
   function start() {
-    fetch('/smsm/business-math/study-audio/ready.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
-      READY = {}; (j.ids || []).forEach(function (i) { READY[i] = 1; });
+    fetch('/smsm/' + BOOK + '/study-audio/ready.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) {
+      READY = {}; HEADS = j.heads || null; (j.ids || []).forEach(function (i) { READY[i] = 1; });
       apply(); var pend = false;
       obs = new MutationObserver(function () { if (pend) return; pend = true; setTimeout(function () { pend = false; apply(); }, 120); });
       obs.observe(document.getElementById('root') || document.body, { childList: true, subtree: true });

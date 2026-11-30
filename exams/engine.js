@@ -16,7 +16,7 @@
   var SHARDS = {};             // chapter id -> questions
   var AUD = { el: null, key: '', manifest: {}, file: '', id: '' };
   // Books with one mp3 per question (file name = question id), stored in Supabase Storage.
-  var CLIP = { 'business-math': 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/business-math/' };
+  var CLIP = { 'business-math': 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/business-math/', 'accounting': 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/accounting/' };
   function clipUrl(q) { var m = /-c(\d+)-\d+$/.exec(q.id || ''); return m && CLIP[BOOK] ? CLIP[BOOK] + 'ch' + m[1] + '/' + q.id + '.mp3' : ''; }
   function audioBtn(ch, q) {
     if (CLIP[BOOK] && (!q.why || !clipUrl(q))) return null;
