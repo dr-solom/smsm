@@ -115,7 +115,6 @@
       if (mode === 'signup') {
         form.appendChild(el('label', { text: 'رقم الموبايل' }));
         phone = el('input', { type: 'tel', autocomplete: 'tel', inputmode: 'numeric', placeholder: '01012345678', style: 'direction:ltr;text-align:left' }); form.appendChild(phone);
-        form.appendChild(el('p', { class: 'sm-muted', style: 'margin:2px 0 0;font-size:13px', text: 'رقمك بيستخدمه فريق الموقع للتواصل معاك.' }));
       }
       form.appendChild(el('label', { text: 'الباسورد' }));
       var pass = el('input', { type: 'password', autocomplete: mode === 'login' ? 'current-password' : 'new-password', placeholder: '٦ حروف أو أرقام على الأقل' }); form.appendChild(pass);
@@ -172,8 +171,7 @@
     var card = el('div', { class: 'sm-card' });
     card.appendChild(el('div', { class: 'sm-stamp', text: 'كلية التجارة' }));
     card.appendChild(el('h1', { text: 'حسابك موقوف ⛔' }));
-    card.appendChild(el('p', { class: 'sm-muted', text: 'الحساب ده متوقف عن استخدام الموقع حاليًا. لو في حاجة أو في مشكلة، كلّم فريق الموقع على واتساب.' }));
-    card.appendChild(el('a', { class: 'sm-btn block', href: 'https://wa.me/201029393800', target: '_blank', rel: 'noopener noreferrer', text: 'كلّمنا على واتساب' }));
+    card.appendChild(el('p', { class: 'sm-muted', text: 'الحساب ده متوقف عن استخدام الموقع حاليًا.' }));
     card.appendChild(el('button', { class: 'sm-btn light block', text: 'تسجيل خروج', onclick: logout }));
     gate.appendChild(card); document.body.appendChild(gate);
   }
@@ -208,7 +206,6 @@
     card.appendChild(el('label', { text: 'الاسم' })); card.appendChild(name);
     card.appendChild(el('label', { text: 'رقم الموبايل' }));
     var phoneIn = el('input', { type: 'tel', inputmode: 'numeric', value: ME.phone || '', placeholder: '01012345678', style: 'direction:ltr;text-align:left' }); card.appendChild(phoneIn);
-    card.appendChild(el('p', { class: 'sm-muted', style: 'margin:2px 0 0;font-size:13px', text: 'رقمك بيستخدمه فريق الموقع للتواصل معاك.' }));
     card.appendChild(el('label', { text: 'الصورة' }));
     card.appendChild(el('div', { class: 'sm-photo' }, [prev, el('button', { type: 'button', class: 'sm-btn light small', text: 'غيّر الصورة', onclick: function () { file.click(); } }), file]));
     var err = el('div', { class: 'sm-err', style: 'display:none', text: 'حصلت مشكلة. جرب تاني.' }); card.appendChild(err);
