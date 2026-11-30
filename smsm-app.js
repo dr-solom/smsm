@@ -553,9 +553,13 @@
           el('div', { style: 'margin-top:8px' }, [el('button', { class: 'sm-btn light small', text: 'فهمتها، شيلها', onclick: function () { sb.from('qlog').delete().eq('user_id', ME.id).eq('qhash', r.qhash).then(function () { rows = rows.filter(function (x) { return x !== r; }); draw(); }); } })])]));
       });
     }
+    var RAW = [];
+    function keep(x) { return !cxExcluded(x.subject, x.chapter, x.chapter_label); }
+    window.refreshMistakes = refreshMistakes;
+    function refreshMistakes() { rows = RAW.filter(keep); draw(); }
     sb.from('qlog').select('qhash,subject,exam_label,q_text,explanation,wrong_times,last_at,chapter,chapter_label').eq('user_id', ME.id).eq('correct', false).order('last_at', { ascending: false }).limit(200).then(function (r) {
       if (r.error) { list.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل الأخطاء. جرب تاني.' })); return; }
-      rows = (r.data || []).filter(function (x) { return !(x.chapter && CXL.ids.indexOf(x.chapter) >= 0); }); draw();
+      RAW = (r.data || []); rows = RAW.filter(keep); draw();
     });
   }
 
@@ -719,17 +723,42 @@
       root.appendChild(el('div', { class: 'sm-post' }, ctrlKids));
     if (ME.staff) {
       var cxCard = el('div', { class: 'sm-post' }, [el('h2', { text: 'المنهج — إلغاء فصول' })]);
-      cxCard.appendChild(el('p', { class: 'sm-muted', text: 'أي فصل تلغيه بيختفي من الطلاب ومن الامتحانات والأخطاء، وتقدر ترجّعه في أي وقت. الطلاب مش بيشوفوا الأزرار دي.' }));
+      cxCard.appendChild(el('p', { class: 'sm-muted', text: 'افتح الترم، بعدين المادة، وكل مادة تحت عنوانها فصولها. أي فصل تلغيه بيختفي من الطلاب من قائمة الفصول ومن صفحة أخطائهم، وبيتشال من الامتحانات لما المادة تبقى على المحرك الجديد. تقدر ترجّعه في أي وقت. الطلاب مش بيشوفوا الأزرار دي.' }));
       var cxBox = el('div', { text: 'ثواني...' }); cxCard.appendChild(cxBox);
       Promise.all([fetch(BASE + 'banks/curriculum.json').then(function (r) { return r.json(); }), sb.from('curriculum_state').select('book,item_id,excluded')]).then(function (res) {
         var data = res[0] || { books: [] };
         var ex = {}; ((res[1] && res[1].data) || []).forEach(function (row) { if (row.excluded) ex[row.book + '|' + row.item_id] = true; });
         (data.books || []).forEach(function (b) { (b.chapters || []).forEach(function (c) { c.excluded = !!ex[b.book + '|' + c.id]; }); });
         cxBox.innerHTML = '';
-        (data.books || []).forEach(function (b) {
-          if (!b.chapters || !b.chapters.length) return;
-          var wrap = el('div', { style: 'margin-top:14px' }, [el('b', { text: b.title || b.book })]);
+        var books = (data.books || []).filter(function (b) { return b.chapters && b.chapters.length; });
+        var totalCh = 0, totalOff = 0;
+        books.forEach(function (b) { totalCh += b.chapters.length; totalOff += b.chapters.filter(function (c) { return c.excluded; }).length; });
+
+        // term accordion -> book accordions -> chapter rows
+        var term = document.createElement('details'); term.open = true;
+        term.style.cssText = 'margin-top:6px;border:1px solid rgba(42,33,24,.18);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.5)';
+        var termSum = document.createElement('summary');
+        termSum.style.cssText = 'cursor:pointer;font-weight:900;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+        termSum.appendChild(el('span', { text: 'الترم الأول' }));
+        termSum.appendChild(el('span', { class: 'sm-chip', text: books.length + ' مادة' }));
+        var termOffChip = el('span', { class: 'sm-chip' + (totalOff ? ' r' : ''), text: totalOff ? totalOff + ' فصل ملغي' : 'مفيش ملغي' });
+        termSum.appendChild(termOffChip);
+        term.appendChild(termSum);
+
+        books.forEach(function (b) {
+          var off = b.chapters.filter(function (c) { return c.excluded; }).length;
+          var det = document.createElement('details');
+          det.style.cssText = 'margin-top:8px;border-top:1px dashed rgba(42,33,24,.18);padding-top:6px';
+          var sum = document.createElement('summary');
+          sum.style.cssText = 'cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:800;padding:4px 0';
+          sum.appendChild(el('span', { style: 'flex:1;min-width:140px', text: b.title || b.book }));
+          sum.appendChild(el('span', { class: 'sm-chip', text: b.chapters.length + ' فصل' }));
+          var offChip = el('span', { class: 'sm-chip' + (off ? ' r' : ''), text: off ? off + ' ملغي' : 'مفيش ملغي' });
+          sum.appendChild(offChip);
+          det.appendChild(sum);
+          var lastPart = null;
           b.chapters.forEach(function (c) {
+            if (c.part && c.part !== lastPart) { lastPart = c.part; det.appendChild(el('div', { class: 'sm-muted', style: 'margin-top:8px;font-weight:800;font-size:12px', text: c.part })); }
             var st = el('span', { class: 'sm-chip' + (c.excluded ? ' r' : ''), text: c.excluded ? 'ملغي' : 'مفعّل' });
             var btn = el('button', { class: 'sm-btn light small', text: c.excluded ? 'رجّعه' : 'ألغيه' });
             btn.addEventListener('click', function () {
@@ -741,13 +770,21 @@
                 st.textContent = c.excluded ? 'ملغي' : 'مفعّل';
                 st.className = 'sm-chip' + (c.excluded ? ' r' : '');
                 btn.textContent = c.excluded ? 'رجّعه' : 'ألغيه';
+                var n2 = b.chapters.filter(function (y) { return y.excluded; }).length;
+                offChip.textContent = n2 ? n2 + ' ملغي' : 'مفيش ملغي';
+                offChip.className = 'sm-chip' + (n2 ? ' r' : '');
+                var t2 = 0; books.forEach(function (bb) { t2 += bb.chapters.filter(function (y) { return y.excluded; }).length; });
+                termOffChip.textContent = t2 ? t2 + ' فصل ملغي' : 'مفيش ملغي';
+                termOffChip.className = 'sm-chip' + (t2 ? ' r' : '');
                 toast(c.excluded ? 'الفصل اتلغى' : 'الفصل رجع');
               });
             });
-            wrap.appendChild(el('div', { class: 'sm-detail', style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px' }, [el('span', { style: 'flex:1;min-width:160px', text: c.n + '. ' + c.label }), st, btn]));
+            det.appendChild(el('div', { class: 'sm-detail', style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px' }, [el('span', { style: 'flex:1;min-width:160px', text: c.n + '. ' + c.label }), st, btn]));
           });
-          cxBox.appendChild(wrap);
+          term.appendChild(det);
         });
+        cxBox.appendChild(term);
+        cxBox.insertBefore(el('p', { class: 'sm-muted', style: 'margin:0 0 4px', text: 'المواد: ' + books.length + ' · الفصول: ' + totalCh + ' · الملغي: ' + totalOff }), cxBox.firstChild);
       }, function () { cxBox.textContent = 'مش قادر أحمّل قائمة الفصول.'; });
       root.appendChild(cxCard);
     }
@@ -845,17 +882,34 @@
 
   /* ---------- curriculum (excluded chapters) ---------- */
   var CXL = { book: '', ids: [], labels: [] };
+  var CXLALL = {};   // book -> { ids: [], labels: [] } for every book with excluded items
   function syncCurriculum() {
-    if (!folder) return Promise.resolve();
-    return sb.from('curriculum_state').select('item_id,label,excluded').eq('book', folder).then(function (r) {
-      var rows = (r.data || []).filter(function (x) { return x.excluded; });
-      CXL = { book: folder, ids: rows.map(function (x) { return x.item_id; }), labels: rows.map(function (x) { return (x.label || '').trim(); }).filter(Boolean) };
+    return sb.from('curriculum_state').select('book,item_id,label,excluded').then(function (r) {
+      CXLALL = {};
+      (r.data || []).forEach(function (x) {
+        if (!x.excluded) return;
+        var b = CXLALL[x.book] || (CXLALL[x.book] = { ids: [], labels: [] });
+        if (x.item_id) b.ids.push(x.item_id);
+        if (x.label) b.labels.push(String(x.label).trim());
+      });
+      var cur = (folder && CXLALL[folder]) || { ids: [], labels: [] };
+      CXL = { book: folder, ids: cur.ids.slice(), labels: cur.labels.slice() };
       try { localStorage.setItem('smsm-cx-' + folder, JSON.stringify(CXL)); } catch (e) {}
+      try { localStorage.setItem('smsm-cxall', JSON.stringify(CXLALL)); } catch (e) {}
       if (PAGE === 'study') applyCurriculum();
+      if (PAGE === 'mistakes' && typeof refreshMistakes === 'function') refreshMistakes();
     }, function () {
       try { var c = JSON.parse(localStorage.getItem('smsm-cx-' + folder) || 'null'); if (c) CXL = c; } catch (e) {}
+      try { var a = JSON.parse(localStorage.getItem('smsm-cxall') || 'null'); if (a) CXLALL = a; } catch (e) {}
       if (PAGE === 'study') applyCurriculum();
     });
+  }
+  function cxExcluded(subject, chapter, label) {
+    var b = CXLALL[subject];
+    if (!b) return false;
+    if (chapter && b.ids.indexOf(chapter) >= 0) return true;
+    if (label) { var t = String(label).trim(); if (t && b.labels.indexOf(t) >= 0) return true; }
+    return false;
   }
   function cxHit(text) {
     var t = (text || '').replace(/\s+/g, ' ').trim();
@@ -868,7 +922,7 @@
     if (PAGE !== 'study' || !CXL.labels.length) return;
     clearTimeout(cxTimer);
     cxTimer = setTimeout(function () {
-      var nav = document.querySelectorAll('.bm-chap, nav button, .acct-chap, [class*="chap"] button, [class*="chapters"] button');
+      var nav = document.querySelectorAll('.bm-chap, nav button, nav a, .acct-chap, .mc-chap, [class*="chap"] button, [class*="chap"] a, [class*="chapters"] button, [class*="chapters"] a');
       var hitNow = null;
       [].slice.call(nav).forEach(function (b) {
         var lb = cxHit(b.textContent);
