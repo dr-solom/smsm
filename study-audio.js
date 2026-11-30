@@ -8,6 +8,7 @@
   css.textContent = '.bm-play{display:inline-flex;align-items:center;gap:6px;margin:6px 8px 2px;padding:5px 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer;opacity:.9}.bm-play[data-on="1"]{background:rgba(31,107,79,.15)}';
   document.head.appendChild(css);
   function chapter() {
+    var mh = document.querySelector('.mc-chhead'); if (mh && HEADS) { var tt = (mh.innerText || mh.textContent).replace(/\s+/g, ' ').trim(); return HEADS[tt] || 0; }
     if (HEADS) { var hd = document.querySelector('.bm-head'); var t = hd ? hd.textContent.replace(/\s+/g, ' ').trim() : ''; for (var k in HEADS) if (t.indexOf(k) === 0) return HEADS[k]; return 0; }
     var h = document.querySelector('.bm-head .bm-bignum'); var n = h ? parseInt(h.textContent, 10) : 0; return n > 0 ? n : 0; }
   function stop() { if (cur) { try { cur.pause(); } catch (e) {} } if (curBtn) { curBtn.dataset.on = '0'; curBtn.textContent = curBtn.dataset.lbl; } cur = null; curBtn = null; }
@@ -28,6 +29,16 @@
     if (!READY || busy) return; busy = true;
     try {
       var ch = chapter();
+      if (ch && document.querySelector('.mc-card')) document.querySelectorAll('.mc-card').forEach(function (card, idx) {
+        var sid = 'ch' + ch + '-s' + (idx + 1 < 10 ? '0' : '') + (idx + 1), cs = card.querySelector('.mc-cs'); if (!cs) return;
+        var row = card.querySelector('.mc-playrow'), want = ['simple', 'detailed'].filter(function (k) { return READY[sid + '-' + k]; });
+        if (!want.length) return;
+        if (row && row.dataset.k === sid + ':' + want.join()) return;
+        if (row) row.remove();
+        row = document.createElement('div'); row.className = 'mc-playrow'; row.dataset.k = sid + ':' + want.join(); row.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin:4px 0';
+        want.forEach(function (k) { row.appendChild(mk(sid + '-' + k, k)); });
+        cs.parentNode.insertBefore(row, cs.nextSibling);
+      });
       if (ch) document.querySelectorAll('.bm-topic').forEach(function (t) {
         var n = parseInt((t.querySelector('.bm-n') || {}).textContent, 10); if (!n) return;
         var sid = 'ch' + ch + '-s' + (n < 10 ? '0' : '') + n;

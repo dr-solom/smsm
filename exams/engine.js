@@ -17,9 +17,12 @@
   var AUD = { el: null, key: '', manifest: {}, file: '', id: '' };
   // Books with one mp3 per question (file name = question id), stored in Supabase Storage.
   var CLIP = { 'business-math': 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/business-math/', 'accounting': 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/accounting/' };
+  ['legal', 'microeconomics', 'management'].forEach(function (b) { CLIP[b] = 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/' + b + '/'; });
+  var GATED = { legal: 1, microeconomics: 1, management: 1 }, RQ = null;   // gated books show the button only for clips listed in ready-q.json
   function clipUrl(q) { var m = /-c(\d+)-\d+$/.exec(q.id || ''); return m && CLIP[BOOK] ? CLIP[BOOK] + 'ch' + m[1] + '/' + q.id + '.mp3' : ''; }
   function audioBtn(ch, q) {
     if (CLIP[BOOK] && (!q.why || !clipUrl(q))) return null;
+    if (GATED[BOOK] && !(RQ && RQ[q.id])) return null;
     return el('button', { class: 'exm-btn light small exm-audio', text: '🔊 اسمع الشرح', onclick: function () { audioFor(ch, q); } });
   }
   var Q = [];                  // pending log rows
@@ -54,7 +57,8 @@
   }
   function loadIndex() {
     if (IDX) return Promise.resolve(IDX);
-    return getJSON(BASE + 'banks/' + BOOK + '/index.json').then(function (j) { IDX = j; return j; });
+    var rq = GATED[BOOK] ? getJSON(BASE + BOOK + '/study-audio/ready-q.json').then(function (j) { RQ = {}; (j.ids || []).forEach(function (i) { RQ[i] = 1; }); }, function () { RQ = {}; }) : Promise.resolve();
+    return rq.then(function () { return getJSON(BASE + 'banks/' + BOOK + '/index.json'); }).then(function (j) { IDX = j; return j; });
   }
   function loadShard(ch) {
     if (SHARDS[ch.id]) return Promise.resolve(SHARDS[ch.id]);
