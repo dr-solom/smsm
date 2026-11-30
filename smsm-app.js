@@ -651,6 +651,71 @@
         });
       };
       loadReports();
+      // ---- staff: per-student mistakes (admins + moderators) ----
+      var mxCard = el('div', { class: 'sm-post' }, [el('h2', { text: 'أخطاء الطلاب' })]);
+      mxCard.appendChild(el('p', { class: 'sm-muted', text: 'كل طالب وأخطاؤه: المادة، الفصل، والسؤال، بعدد مرات الغلط. الشاشة دي للمشرفين بس.' }));
+      var mxBox = el('div', { text: 'ثواني...' }); mxCard.appendChild(mxBox);
+      var loadMistakes = function (bookFilter) {
+        mxBox.innerHTML = ''; mxBox.textContent = 'ثواني...';
+        sb.rpc('staff_mistake_summary', { p_book: bookFilter || null }).then(function (x) {
+          mxBox.innerHTML = '';
+          if (x.error) { mxBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل أخطاء الطلاب.' })); return; }
+          var rows = x.data || [];
+          if (!rows.length) { mxBox.appendChild(el('p', { class: 'sm-empty', text: 'مفيش أخطاء مسجّلة لحد دلوقتي.' })); return; }
+          var books = {}; rows.forEach(function (r2) { if (r2.book) books[r2.book] = (books[r2.book] || 0) + 1; });
+          var sel = el('select', { style: 'max-width:220px;margin-bottom:10px' });
+          sel.appendChild(el('option', { value: '', text: 'كل المواد' }));
+          Object.keys(books).sort().forEach(function (b2) { sel.appendChild(el('option', { value: b2, text: b2, selected: bookFilter === b2 ? 'selected' : null })); });
+          sel.addEventListener('change', function () { loadMistakes(sel.value); });
+          mxBox.appendChild(sel);
+          var byUser = {};
+          rows.forEach(function (r2) {
+            var u = byUser[r2.user_id] = byUser[r2.user_id] || { id: r2.user_id, name: r2.name, total: 0, q: 0, last: r2.last_at, ch: {} };
+            u.total += Number(r2.wrong_total || 0); u.q += Number(r2.wrong_q || 0);
+            if (r2.last_at && (!u.last || r2.last_at > u.last)) u.last = r2.last_at;
+            u.ch[r2.book + '|' + r2.chapter] = (u.ch[r2.book + '|' + r2.chapter] || 0) + Number(r2.wrong_q || 0);
+          });
+          Object.keys(byUser).sort(function (a, b2) { return byUser[b2].total - byUser[a].total; }).forEach(function (id) {
+            var u = byUser[id];
+            var detail = el('div', { style: 'display:none;margin-top:8px' });
+            var head = el('div', { class: 'sm-detail', style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;cursor:pointer' }, [
+              el('b', { style: 'flex:1;min-width:140px', text: u.name }),
+              el('span', { class: 'sm-chip r', text: u.q + ' سؤال غلط' }),
+              el('span', { class: 'sm-chip', text: '×' + u.total + ' مرة' }),
+              el('small', { class: 'sm-muted', text: ago(u.last) })
+            ]);
+            var opened = false;
+            head.addEventListener('click', function () {
+              detail.style.display = opened ? 'none' : 'block';
+              if (opened) { opened = false; return; }
+              opened = true;
+              if (detail.dataset.loaded) return;
+              detail.textContent = 'ثواني...';
+              sb.rpc('staff_student_mistakes', { p_uid: u.id, p_book: bookFilter || null }).then(function (y) {
+                detail.innerHTML = ''; detail.dataset.loaded = '1';
+                if (y.error) { detail.textContent = 'مش قادر أحمّل تفاصيل الطالب.'; return; }
+                var groups = {};
+                (y.data || []).forEach(function (q2) { var k2 = (q2.book || '') + '|' + (q2.chapter || '') + '|' + (q2.chapter_label || ''); (groups[k2] = groups[k2] || []).push(q2); });
+                var keys = Object.keys(groups);
+                if (!keys.length) { detail.textContent = 'مفيش أخطاء مفتوحة.'; return; }
+                keys.forEach(function (k2) {
+                  var parts = k2.split('|');
+                  detail.appendChild(el('div', { style: 'margin-top:8px;font-weight:800;font-size:13px', text: (parts[0] ? parts[0] + ' — ' : '') + (parts[2] || parts[1]) }));
+                  groups[k2].slice(0, 40).forEach(function (q2) {
+                    detail.appendChild(el('div', { style: 'font-size:13px;padding:4px 0;border-bottom:1px dashed rgba(42,33,24,.2)' }, [
+                      el('div', { text: (q2.q_text || '').slice(0, 160) }),
+                      el('small', { class: 'sm-muted', text: '×' + (q2.wrong_times || 0) + ' غلط · ' + (q2.correct ? 'اتصححت' : 'لسه غلط') + ' · ' + ago(q2.last_at) })
+                    ]));
+                  });
+                });
+              });
+            });
+            mxBox.appendChild(head); mxBox.appendChild(detail);
+          });
+        });
+      };
+      loadMistakes('');
+      root.appendChild(mxCard);
       root.appendChild(el('div', { class: 'sm-post' }, ctrlKids));
     if (ME.staff) {
       var cxCard = el('div', { class: 'sm-post' }, [el('h2', { text: 'المنهج — إلغاء فصول' })]);
