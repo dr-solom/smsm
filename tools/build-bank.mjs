@@ -21,7 +21,7 @@ let dupes = 0, missing = 0;
 for (const q of src.questions) {
   const chN = Number(q.ch) || 0;
   if (!src.chapters.some(c => c.n === chN)) { missing++; continue; }
-  const key = norm(q.q);
+  const key = norm(q.q) + (q.type === 'mcq' && Array.isArray(q.options) ? '|' + q.options.map(norm).join('|') : '');
   if (seen.has(key)) { dupes++; continue; }
   const seq = (byCh.get(chN) || 0) + 1;
   byCh.set(chN, seq);
@@ -56,7 +56,9 @@ for (const c of src.chapters) {
   const counts = { tf: 0, mcq: 0, essay: 0, all: list.length };
   list.forEach(q => counts[q.k]++);
   if (list.length) fs.writeFileSync(path.join(dir, shard), JSON.stringify({ book, chapter: 'ch' + c.n, label: c.short, order: c.n, questions: list }), 'utf8');
-  index.chapters.push({ id: 'ch' + c.n, n: c.n, label: c.short, title: c.title, topics: c.topics, shard: list.length ? shard : null, counts, studyQuiz: (c.studyQuiz || []).length });
+  const chRec = { id: 'ch' + c.n, n: c.n, label: c.short, title: c.title, topics: c.topics, shard: list.length ? shard : null, counts, studyQuiz: (c.studyQuiz || []).length };
+  if (c.cancelled) chRec.cancelled = true;
+  index.chapters.push(chRec);
   index.totals.tf += counts.tf; index.totals.mcq += counts.mcq; index.totals.essay += counts.essay; index.totals.all += counts.all;
 }
 index.enriched = { why: 0, wrong: 0, src: 0 };
