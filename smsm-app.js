@@ -18,6 +18,38 @@
     (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   }
+
+  function askPassword(title) {
+    return new Promise(function (resolve) {
+      var inp = el('input', { type: 'password', autocomplete: 'current-password', placeholder: 'كلمة السر', style: 'direction:ltr;text-align:left;width:100%;box-sizing:border-box' });
+      var ok = el('button', { class: 'sm-btn small', text: 'تأكيد' }), no = el('button', { class: 'sm-btn light small', text: 'إلغاء' });
+      var box = el('div', { class: 'smx', style: 'background:var(--card,#fff);color:inherit;border-radius:14px;padding:18px;max-width:340px;width:90%;box-shadow:0 10px 40px rgba(0,0,0,.3)' }, [el('b', { text: title || 'ادخل كلمة سر الحساب' }), el('div', { style: 'margin:10px 0' }, [inp]), el('div', { style: 'display:flex;gap:8px' }, [ok, no])]);
+      var ov = el('div', { class: 'smx', style: 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99999' }, [box]);
+      function done(v) { ov.remove(); resolve(v); }
+      ok.onclick = function () { done(inp.value || null); }; no.onclick = function () { done(null); };
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') done(inp.value || null); });
+      document.body.appendChild(ov); inp.focus();
+    });
+  }
+  function phoneEl(u) {
+    if (!u.phone) return null;
+    var can = ME && ME.perms && ME.perms.can_view_phone;
+    var t = el('small', { text: '📱 ' + u.phone, style: 'direction:ltr' });
+    if (!can) { t.textContent = '📱 ••••••••••• (مخفي)'; return t; }
+    var b = el('button', { class: 'sm-mini-btn', text: 'إظهار', style: 'margin-inline-start:8px' });
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      askPassword('ادخل كلمة سر الأدمن لإظهار الرقم').then(function (pw) {
+        if (!pw) return;
+        sb.rpc('admin_reveal_phone', { p_uid: u.id, p_password: pw }).then(function (x) {
+          if (x.error) { toast(/wrong password/.test(x.error.message) ? 'كلمة السر غلط' : /too many/.test(x.error.message) ? 'محاولات كتير، استنى ١٠ دقايق' : 'مش مسموح'); return; }
+          t.firstChild.nodeValue = '📱 ' + (x.data || '—'); b.style.display = 'none';
+          setTimeout(function () { t.firstChild.nodeValue = '📱 ••••••••••• (مخفي)'; b.style.display = ''; }, 30000);
+        });
+      });
+    });
+    t.appendChild(b); return t;
+  }
   function toast(t) { var d = el('div', { class: 'smx sm-toast', text: t }); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
 
   if (!window.supabase) { console.warn('smsm: lib missing'); return; }
@@ -184,11 +216,12 @@
     if (ME && fresh) return Promise.resolve(ME);
     return Promise.all([
       sb.from('profiles').select('id,name,avatar_url,phone,approved,banned').eq('id', session.user.id).maybeSingle(),
-      sb.rpc('my_role')
+      sb.rpc('my_role'),
+      sb.rpc('my_perms')
     ]).then(function (r) {
       var p = r[0].data || { id: session.user.id, name: '', avatar_url: null };
       if (r[0].error && !ME) throw r[0].error;
-      ME = { id: session.user.id, name: p.name, avatar_url: p.avatar_url, phone: p.phone || null, approved: p.approved === true, banned: p.banned === true, admin: r[1].data === 'admin', mod: r[1].data === 'mod', staff: r[1].data === 'admin' || r[1].data === 'mod' };
+      ME = { id: session.user.id, name: p.name, avatar_url: p.avatar_url, phone: p.phone || null, approved: p.approved === true, banned: p.banned === true, admin: r[1].data === 'admin', mod: r[1].data === 'mod', staff: r[1].data === 'admin' || r[1].data === 'mod', perms: (r[2] && r[2].data) || { can_view_phone: false, can_ban: false } };
       try { localStorage.setItem('smsm-me', JSON.stringify(ME)); sessionStorage.setItem('smsm-me', '1'); } catch (e) {}
       sb.rpc('touch_me');
       return ME;
@@ -591,7 +624,7 @@
           x.data.forEach(function (u) {
             pendBox.appendChild(el('div', { class: 'sm-urow', style: 'cursor:default' }, [
               avaEl({ name: u.name, avatar_url: u.avatar_url }, 'md', 'user'),
-              el('div', { class: 'info' }, [el('b', { text: u.name || '(بدون اسم)' }), el('small', { text: u.email }), el('small', { text: '📱 ' + (u.phone || '—') }), el('small', { text: 'سجّل ' + ago(u.created_at) })]),
+              el('div', { class: 'info' }, [el('b', { text: u.name || '(بدون اسم)' }), el('small', { text: u.email }), phoneEl(u) || el('small', { text: '📱 —' }), el('small', { text: 'سجّل ' + ago(u.created_at) })]),
               el('div', { style: 'display:flex;flex-direction:column;gap:6px' }, [
                 el('button', { class: 'sm-btn small', text: 'قبول', onclick: function () { decide(u, true); } }),
                 el('button', { class: 'sm-btn red small', text: 'رفض', onclick: function () { decide(u, false); } })])]));
@@ -795,10 +828,10 @@
       if (r.error) return; var d = r.data;
       [['users', 'إجمالي المسجلين'], ['active_today', 'دخلوا آخر ٢٤ ساعة'], ['new_today', 'جداد آخر ٢٤ ساعة'], ['answers', 'إجابات اتسجلت']].forEach(function (p) { stats.appendChild(el('div', { class: 'sm-stat' }, [el('b', { text: String(d[p[0]]) }), el('small', { text: p[1] })])); });
     });
-    var off = 0, N = 30, term = '', timer, MODS = new Set(), BANS = new Set(), ROLES = {};
+    var off = 0, N = 30, term = '', timer, MODS = new Set(), BANS = new Set(), ROLES = {}, MPERMS = {};
     function row(u) {
       var d = el('div', { class: 'sm-detail', style: 'display:none' });
-      var r = el('div', { class: 'sm-urow' }, [avaEl(u, 'md', ROLES[u.id] || 'user'), el('div', { class: 'info' }, [el('b', { text: u.name || '(بدون اسم)' }), el('small', { text: u.email }), (ME.admin && u.phone) ? el('small', { text: '📱 ' + u.phone }) : null]),
+      var r = el('div', { class: 'sm-urow' }, [avaEl(u, 'md', ROLES[u.id] || 'user'), el('div', { class: 'info' }, [el('b', { text: u.name || '(بدون اسم)' }), el('small', { text: u.email }), phoneEl(u)]),
         el('div', { class: 'sm-num' }, [el('b', { text: String(u.answered) }), 'إجابة']), el('div', { class: 'sm-num' }, [el('b', { text: u.correct_pct == null ? '-' : u.correct_pct + '%' }), 'صح']), el('div', { class: 'sm-num' }, [el('b', { text: ago(u.last_seen) }), 'آخر دخول'])]);
       var loaded = false;
       r.addEventListener('click', function () {
@@ -813,7 +846,7 @@
         });
       });
       if (u.banned) r.querySelector('.info').appendChild(el('span', { class: 'sm-chip r sm-ban-chip', text: 'محظور' }));
-      if (ME.admin && ROLES[u.id] !== 'admin') {
+      if ((ME.admin || (ME.staff && ME.perms && ME.perms.can_ban && ROLES[u.id] === 'user' && u.id !== ME.id)) && ROLES[u.id] !== 'admin') {
         var isBan = u.banned === true;
         var banB = el('button', { class: 'sm-btn red small', text: isBan ? 'فك الحظر' : 'حظر من الموقع' });
         banB.addEventListener('click', function (ev) {
@@ -832,6 +865,7 @@
           });
         });
         r.appendChild(banB);
+        if (ME.admin) {
         var isM = MODS.has(u.id);
         var mb = el('button', { class: 'sm-btn light small', text: isM ? 'شيل الإشراف' : 'خليه مشرف' });
         mb.addEventListener('click', function (ev) {
@@ -843,6 +877,27 @@
         });
         var badge = el('span', { class: 'sm-chip g', text: 'مشرف', style: 'display:' + (isM ? 'inline-block' : 'none') });
         r.querySelector('.info').appendChild(badge); r.appendChild(mb);
+        var pb = el('button', { class: 'sm-btn light small', text: 'صلاحيات المشرف', style: 'display:' + (isM ? 'inline-block' : 'none') });
+        pb.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var cur = MPERMS[u.id] || { can_view_phone: false, can_ban: false };
+          var pick = function (key, label) {
+            var nv = !cur[key];
+            askPassword('كلمة سر الأدمن: ' + (nv ? 'تفعيل ' : 'إلغاء ') + label).then(function (pw) {
+              if (!pw) return;
+              sb.rpc('admin_set_mod_perm', { p_uid: u.id, p_perm: key, p_on: nv, p_password: pw }).then(function (x) {
+                if (x.error) { toast(/wrong password/.test(x.error.message) ? 'كلمة السر غلط' : 'ماقدرتش أغيّر الصلاحية'); return; }
+                cur[key] = nv; MPERMS[u.id] = cur; toast((nv ? 'اتفعّلت: ' : 'اتلغت: ') + label); draw();
+              });
+            });
+          };
+          var draw = function () { pp.innerHTML = ''; [['can_view_phone', 'رؤية أرقام الطلاب'], ['can_ban', 'طرد/حظر الطلاب']].forEach(function (k) { pp.appendChild(el('button', { class: 'sm-btn small' + (cur[k[0]] ? '' : ' light'), text: (cur[k[0]] ? '✓ ' : '✗ ') + k[1], style: 'margin:4px', onclick: function () { pick(k[0], k[1]); } })); }); };
+          if (pp.style.display === 'none') { pp.style.display = 'block'; draw(); } else pp.style.display = 'none';
+        });
+        var pp = el('div', { style: 'display:none;width:100%' });
+        r.appendChild(pb); r.querySelector('.info').appendChild(pp);
+        mb.addEventListener('click', function () { setTimeout(function () { pb.style.display = isM ? 'inline-block' : 'none'; }, 700); });
+        }
       } else if (MODS.has(u.id)) r.querySelector('.info').appendChild(el('span', { class: 'sm-chip g', text: 'مشرف' }));
       var uRole = ROLES[u.id] || 'user';
       if (ME.staff && uRole === 'user' && u.id !== ME.id) {
@@ -873,7 +928,7 @@
       });
     }
     search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { term = search.value.trim().replace(/[%_]/g, ''); load(true); }, 400); });
-    sb.rpc('admin_moderators').then(function (m) { (m.data || []).forEach(function (id) { MODS.add(id); }); return sb.rpc('staff_comment_bans'); }).then(function (b) { (b.data || []).forEach(function (id) { BANS.add(id); }); load(true); });
+    (ME.admin ? sb.rpc('admin_mod_perms').then(function (mp) { (mp.data || []).forEach(function (x) { MPERMS[x.user_id] = x; }); }) : Promise.resolve()).then(function () { return sb.rpc('admin_moderators'); }).then(function (m) { (m.data || []).forEach(function (id) { MODS.add(id); }); return sb.rpc('staff_comment_bans'); }).then(function (b) { (b.data || []).forEach(function (id) { BANS.add(id); }); load(true); });
     sb.rpc('admin_top_mistakes').then(function (r) {
       if (r.error || !r.data.length) { top.appendChild(el('p', { class: 'sm-empty', text: 'لسه مفيش بيانات.' })); return; }
       r.data.forEach(function (m) { top.appendChild(el('div', { class: 'sm-post', style: 'margin-top:10px;box-shadow:none' }, [el('div', { class: 'meta' }, [el('span', { class: 'sm-chip g', text: m.subject }), el('span', { class: 'sm-chip r', text: m.students + ' طالب غلطوا' })]), el('div', { class: 'sm-q', text: m.q_text })])); });
