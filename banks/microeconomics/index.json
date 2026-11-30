@@ -1,0 +1,242 @@
+{
+ "book": "microeconomics",
+ "title": "اقتصاديات إدارة الوقت",
+ "built": "2026-11-30",
+ "chapters": [
+  {
+   "id": "ch1",
+   "n": 1,
+   "label": "ماهية الوقت وأهميته وكيفية قياسه",
+   "title": "ماهية الوقت وأهميته وكيفية قياسه",
+   "shard": "ch1.json",
+   "counts": {
+    "tf": 27,
+    "mcq": 27,
+    "essay": 14,
+    "all": 68
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch2",
+   "n": 2,
+   "label": "ماهية إدارة الوقت وأهميتها",
+   "title": "ماهية إدارة الوقت وأهميتها",
+   "shard": "ch2.json",
+   "counts": {
+    "tf": 11,
+    "mcq": 8,
+    "essay": 8,
+    "all": 27
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch3",
+   "n": 3,
+   "label": "اقتصاديات الوقت: المفهوم والحكم والخصائص",
+   "title": "اقتصاديات الوقت: المفهوم والحكم والخصائص",
+   "shard": "ch3.json",
+   "counts": {
+    "tf": 24,
+    "mcq": 22,
+    "essay": 8,
+    "all": 54
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch4",
+   "n": 4,
+   "label": "النماذج والنظريات والتطورات الحديثة",
+   "title": "النماذج والنظريات والتطورات الحديثة",
+   "shard": "ch4.json",
+   "counts": {
+    "tf": 24,
+    "mcq": 23,
+    "essay": 10,
+    "all": 57
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch5",
+   "n": 5,
+   "label": "نظام الإنتاج في الوقت المحدد JIT",
+   "title": "نظام الإنتاج في الوقت المحدد JIT",
+   "shard": "ch5.json",
+   "counts": {
+    "tf": 6,
+    "mcq": 4,
+    "essay": 3,
+    "all": 13
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch6",
+   "n": 6,
+   "label": "مستلزمات استثمار الوقت",
+   "title": "مستلزمات استثمار الوقت",
+   "shard": "ch6.json",
+   "counts": {
+    "tf": 1,
+    "mcq": 2,
+    "essay": 1,
+    "all": 4
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch7",
+   "n": 7,
+   "label": "فقر الوقت وفقر الاقتصاد",
+   "title": "فقر الوقت وفقر الاقتصاد",
+   "shard": "ch7.json",
+   "counts": {
+    "tf": 0,
+    "mcq": 1,
+    "essay": 2,
+    "all": 3
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch8",
+   "n": 8,
+   "label": "مفاهيم أساسية",
+   "title": "مفاهيم أساسية",
+   "shard": "ch8.json",
+   "counts": {
+    "tf": 37,
+    "mcq": 39,
+    "essay": 19,
+    "all": 95
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch9",
+   "n": 9,
+   "label": "الطلب والعرض والتوازن",
+   "title": "الطلب والعرض والتوازن",
+   "shard": "ch9.json",
+   "counts": {
+    "tf": 40,
+    "mcq": 40,
+    "essay": 20,
+    "all": 100
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch10",
+   "n": 10,
+   "label": "المرونة",
+   "title": "المرونة",
+   "shard": "ch10.json",
+   "counts": {
+    "tf": 37,
+    "mcq": 37,
+    "essay": 19,
+    "all": 93
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch11",
+   "n": 11,
+   "label": "تحليل سلوك المستهلك",
+   "title": "تحليل سلوك المستهلك",
+   "shard": "ch11.json",
+   "counts": {
+    "tf": 31,
+    "mcq": 32,
+    "essay": 16,
+    "all": 79
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch12",
+   "n": 12,
+   "label": "نظرية الإنتاج",
+   "title": "نظرية الإنتاج",
+   "shard": "ch12.json",
+   "counts": {
+    "tf": 37,
+    "mcq": 38,
+    "essay": 18,
+    "all": 93
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch13",
+   "n": 13,
+   "label": "نظرية تكاليف الإنتاج",
+   "title": "نظرية تكاليف الإنتاج",
+   "shard": "ch13.json",
+   "counts": {
+    "tf": 28,
+    "mcq": 21,
+    "essay": 8,
+    "all": 57
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch14",
+   "n": 14,
+   "label": "الإيرادات وتوازن المنتج وأشكال السوق",
+   "title": "الإيرادات وتوازن المنتج وأشكال السوق",
+   "shard": "ch14.json",
+   "counts": {
+    "tf": 20,
+    "mcq": 11,
+    "essay": 10,
+    "all": 41
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch15",
+   "n": 15,
+   "label": "المنافسة الكاملة",
+   "title": "المنافسة الكاملة",
+   "shard": "ch15.json",
+   "counts": {
+    "tf": 30,
+    "mcq": 31,
+    "essay": 18,
+    "all": 79
+   },
+   "studyQuiz": 0
+  },
+  {
+   "id": "ch16",
+   "n": 16,
+   "label": "الاحتكار التام",
+   "title": "الاحتكار التام",
+   "shard": "ch16.json",
+   "counts": {
+    "tf": 37,
+    "mcq": 36,
+    "essay": 16,
+    "all": 89
+   },
+   "studyQuiz": 0
+  }
+ ],
+ "totals": {
+  "tf": 390,
+  "mcq": 372,
+  "essay": 190,
+  "all": 952
+ },
+ "enriched": {
+  "why": 952,
+  "wrong": 0,
+  "src": 0
+ }
+}

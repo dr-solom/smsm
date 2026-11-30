@@ -18,15 +18,15 @@ const seen = new Map();
 const byCh = new Map();
 let dupes = 0, missing = 0;
 
-for (const q of src.questions) {
+src.questions.forEach((q, qIdx) => {
   const chN = Number(q.ch) || 0;
-  if (!src.chapters.some(c => c.n === chN)) { missing++; continue; }
+  if (!src.chapters.some(c => c.n === chN)) { missing++; return; }
   const key = norm(q.q) + (q.type === 'mcq' && Array.isArray(q.options) ? '|' + q.options.map(norm).join('|') : '');
-  if (seen.has(key)) { dupes++; continue; }
+  if (seen.has(key)) { dupes++; return; }
   const seq = (byCh.get(chN) || 0) + 1;
   byCh.set(chN, seq);
   const id = `${book.slice(0,2)}-c${chN}-${String(seq).padStart(4, '0')}`;
-  const e = enrich[id] || enrich[hash(key)] || {};
+  const e = enrich['q' + qIdx] || enrich[id] || enrich[hash(key)] || {};
   const kind = q.type === 'tf' ? 'tf' : q.type === 'mcq' ? 'mcq' : 'essay';
   const rec = {
     id, k: kind,
@@ -36,7 +36,7 @@ for (const q of src.questions) {
     why: e.why || q.explain || '',
     wrong: e.wrong || [],
     src: e.src || '',
-    srcPage: e.srcPage || '',
+    srcPage: e.srcPage || q.srcPage || '',
     d: e.d || (kind === 'tf' ? 1 : kind === 'mcq' ? 2 : 3),
     exam: q.exam || null,
   };
@@ -47,7 +47,7 @@ for (const q of src.questions) {
   seen.set(key, rec);
   if (!byCh.has('_list' + chN)) byCh.set('_list' + chN, []);
   byCh.get('_list' + chN).push(rec);
-}
+});
 
 const index = { book, title: src.title, built: new Date().toISOString().slice(0, 10), chapters: [], totals: { tf: 0, mcq: 0, essay: 0, all: 0 } };
 for (const c of src.chapters) {
