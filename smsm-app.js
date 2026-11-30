@@ -587,10 +587,53 @@
           el('div', { style: 'margin-top:8px' }, [el('button', { class: 'sm-btn light small', text: 'فهمتها، شيلها', onclick: function () { sb.from('qlog').delete().eq('user_id', ME.id).eq('qhash', r.qhash).then(function () { rows = rows.filter(function (x) { return x !== r; }); draw(); }); } })])]));
       });
     }
+    /* per-chapter level report, built from every answer stored in qlog (right_times / wrong_times) */
+    var repBox = el('section', { class: 'sm-post' });
+    root.insertBefore(repBox, chips);
+    var REP = null, CH = {};
+    function drawReport() {
+      repBox.innerHTML = '';
+      repBox.appendChild(el('h2', { text: 'مستواك في كل فصل' }));
+      if (!REP) { repBox.appendChild(el('p', { class: 'sm-muted', text: 'ثواني وأحسبلك...' })); return; }
+      var subs = {};
+      REP.forEach(function (r) { if (cxExcluded(r.subject, r.chapter, r.chapter_label)) return; var k = r.subject + '\u0001' + r.chapter; var o = subs[k] || (subs[k] = { subject: r.subject, chapter: r.chapter, label: r.chapter_label, right: 0, wrong: 0, qs: 0 }); o.right += r.right_times || 0; o.wrong += r.wrong_times || 0; o.qs += 1; });
+      var rows = Object.keys(subs).map(function (k) { return subs[k]; });
+      if (!rows.length) { repBox.appendChild(el('p', { class: 'sm-empty', text: 'لسه ما حليتش أسئلة. حل أي امتحان وهيظهرلك هنا مستواك في كل فصل بالنسبة المئوية.' })); return; }
+      repBox.appendChild(el('p', { class: 'sm-muted', text: 'النسبة = إجاباتك الصح ÷ كل إجاباتك في الفصل. الحكم بيظهر بعد 10 إجابات على الأقل، وقبل كده هتلاقي "عدد الإجابات لسه قليل". الفصول اللي ما حليتش فيها أسئلة مش بتتحسب كصفر.' }));
+      var bySub = {}; rows.forEach(function (r) { (bySub[r.subject] = bySub[r.subject] || []).push(r); });
+      var strong = [], weak = [];
+      Object.keys(bySub).forEach(function (sub) {
+        repBox.appendChild(el('h3', { text: sub, style: 'margin:12px 0 6px' }));
+        bySub[sub].sort(function (a, b) { return (parseInt(a.chapter, 10) || 0) - (parseInt(b.chapter, 10) || 0); }).forEach(function (r) {
+          var n = r.right + r.wrong, pct = n ? Math.round(r.right * 100 / n) : 0, ok = n >= 10;
+          var verdict = !ok ? 'عدد الإجابات لسه قليل (' + n + ')' : pct >= 80 ? '✓ ممتاز' : pct >= 60 ? 'كويس، محتاج مراجعة بسيطة' : '✗ محتاج تذاكر الفصل ده';
+          if (ok && pct >= 80) strong.push(r.label || r.chapter); if (ok && pct < 60) weak.push(r.label || r.chapter);
+          repBox.appendChild(el('div', { style: 'margin:6px 0' }, [
+            el('div', { style: 'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700' }, [el('span', { text: (r.label || ('فصل ' + r.chapter)) }), el('span', { text: r.right + ' صح من ' + n + ' إجابة (' + pct + '%)' })]),
+            el('div', { style: 'height:10px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff;margin:4px 0' }, [el('div', { style: 'height:100%;width:' + pct + '%;background:' + (ok ? (pct >= 60 ? 'var(--green)' : 'var(--red)') : '#9a9a9a') })]),
+            el('small', { text: verdict })]));
+        });
+      });
+      var sum = [];
+      if (strong.length) sum.push('إنت ممتاز في: ' + strong.join('، ') + '.');
+      if (weak.length) sum.push('محتاج تذاكر وتهتم بـ: ' + weak.join('، ') + '.');
+      if (!sum.length) sum.push('لسه مفيش فصل وصل لـ 10 إجابات عشان نحكم عليه بدقة. كمّل حل.');
+      repBox.insertBefore(el('p', { style: 'font-weight:800;margin:6px 0', text: sum.join(' ') }), repBox.children[2] || null);
+    }
+    (function loadReport() {
+      var acc = [], from = 0;
+      (function page() {
+        sb.from('qlog').select('subject,chapter,chapter_label,right_times,wrong_times').eq('user_id', ME.id).range(from, from + 999).then(function (r) {
+          if (r.error) { REP = null; repBox.innerHTML = ''; repBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل مستواك. جرب تاني.' })); return; }
+          acc = acc.concat(r.data || []);
+          if ((r.data || []).length === 1000 && from < 9000) { from += 1000; page(); } else { REP = acc; drawReport(); }
+        });
+      })();
+    })();
     var RAW = [];
     function keep(x) { return !cxExcluded(x.subject, x.chapter, x.chapter_label); }
     window.refreshMistakes = refreshMistakes;
-    function refreshMistakes() { rows = RAW.filter(keep); draw(); }
+    function refreshMistakes() { rows = RAW.filter(keep); draw(); if (REP) drawReport(); }
     sb.from('qlog').select('qhash,subject,exam_label,q_text,explanation,wrong_times,last_at,chapter,chapter_label').eq('user_id', ME.id).eq('correct', false).order('last_at', { ascending: false }).limit(200).then(function (r) {
       if (r.error) { list.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل الأخطاء. جرب تاني.' })); return; }
       RAW = (r.data || []); rows = RAW.filter(keep); draw();
