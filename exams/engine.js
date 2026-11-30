@@ -284,7 +284,7 @@
           f.appendChild(ul);
         }
       }
-      if (q.src) f.appendChild(el('div', { class: 'srcq', text: 'من الكتاب: ' + q.src }));
+      if (q.src) f.appendChild(el('div', { class: 'srcq', text: 'من الكتاب' + (q.srcPage ? ' (ص ' + q.srcPage + ')' : '') + ': «' + q.src + '»' }));
       f.appendChild(el('div', { class: 'exm-row', style: 'margin-top:10px' }, [
         el('button', { class: 'exm-btn light small exm-audio', text: '🔊 اسمع الشرح', onclick: function () { audioFor(ch, q); } }),
         el('button', { class: 'exm-btn small', text: R.i + 1 < R.list.length ? 'السؤال اللي بعده' : 'خلّص الامتحان', onclick: next })
@@ -378,7 +378,7 @@
         el('div', { class: 'exm-tags' }, [el('span', { class: 'exm-chip', text: a.ch.label }), el('span', { class: 'exm-chip b', text: q.k === 'tf' ? 'صح/غلط' : q.k === 'mcq' ? 'اختيار' : 'مقالي' })]),
         el('div', { class: 'exm-q', text: q.q }),
         q.why ? el('div', { class: 'why', text: q.why, style: 'padding:8px 12px;border-inline-start:4px solid #1f6b4f;background:rgba(31,107,79,.08)' }) : null,
-        q.src ? el('div', { class: 'srcq', text: 'من الكتاب: ' + q.src }) : null,
+        q.src ? el('div', { class: 'srcq', text: 'من الكتاب' + (q.srcPage ? ' (ص ' + q.srcPage + ')' : '') + ': «' + q.src + '»' }) : null,
         el('div', { class: 'exm-row', style: 'margin-top:8px' }, [el('button', { class: 'exm-btn light small exm-audio', text: '🔊 اسمع الشرح', onclick: function () { audioFor(a.ch, q); } })])
       ]));
     });

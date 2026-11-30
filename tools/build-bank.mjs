@@ -36,6 +36,7 @@ for (const q of src.questions) {
     why: e.why || q.explain || '',
     wrong: e.wrong || [],
     src: e.src || '',
+    srcPage: e.srcPage || '',
     d: e.d || (kind === 'tf' ? 1 : kind === 'mcq' ? 2 : 3),
     exam: q.exam || null,
   };
