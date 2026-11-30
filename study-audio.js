@@ -33,14 +33,14 @@
     var a = CAP.audio, d = CAP.el; if (!a || !d) return;
     var dur = a.duration, t = a.currentTime, f = dur > 0 ? Math.min(1, t / dur) : 0;
     d.querySelector('.sa-b i').style.width = Math.round(f * 100) + '%';
-    if (CAP.sents.length) { var tot = CAP.w.reduce(function (x, y) { return x + y; }, 0), acc = 0, i = 0; for (; i < CAP.sents.length - 1; i++) { acc += CAP.w[i]; if (f * tot < acc) break; } if (CAP.idx !== i) { CAP.idx = i; d.querySelector('.sa-s').textContent = CAP.sents[i]; } }
+    if (CAP.sents.length) { var tot = CAP.w.reduce(function (x, y) { return x + y; }, 0), acc = 0, i = 0; for (; i < CAP.sents.length - 1; i++) { acc += CAP.w[i]; if (f * tot < acc) break; } if (CAP.idx !== i) { CAP.idx = i; d.querySelector('.sa-s').textContent = CAP.sents[i]; capPad(); } }
     d.querySelector('.sa-pp').textContent = a.paused ? '▶' : '⏸'; d.querySelector('.sa-pp').setAttribute('aria-label', a.paused ? 'كمّل' : 'إيقاف مؤقت'); d.dataset.play = a.paused ? '0' : '1';
   }
   function capStart(audio, title, kind, text) {
     var d = capEnsure(); CAP.audio = audio; CAP.sents = capSplit(text); CAP.w = CAP.sents.map(function (x) { return x.length; }); CAP.idx = -1;
     d.querySelector('.sa-h').textContent = 'SMSM بيشرحلك' + (title ? ' · ' + title : '') + (kind === 'simple' ? ' (مبسط)' : ' (تفصيلي)');
     d.querySelector('.sa-s').textContent = CAP.sents.length ? '' : 'بيقرأ الشرح...';
-    d.dataset.on = '1'; d.dataset.play = '1'; clearInterval(CAP.timer); CAP.timer = setInterval(capTick, 250);
+    d.dataset.on = '1'; d.dataset.play = '1'; clearInterval(CAP.timer); CAP.timer = setInterval(capTick, 250); capPad();
     var fig = document.querySelector('.cs-hero-tutor .acct-fig'); if (fig && !d.querySelector('.sa-av svg')) { try { var av = d.querySelector('.sa-av'); av.innerHTML = ''; av.appendChild(fig.cloneNode(true)); var sv = av.querySelector('svg'); if (sv) { sv.style.width = '100%'; sv.style.height = '100%'; } } catch (e) {} }
     capTick();
   }
@@ -51,7 +51,9 @@
     if (SEGS[m[1]]) return go(SEGS[m[1]]);
     fetch('/smsm/' + BOOK + '/study-audio/ch' + m[1] + '.json').then(function (r) { return r.json(); }).then(function (j) { var o = {}; (j.segments || []).forEach(function (x) { o[x.id] = x; }); SEGS[m[1]] = o; go(o); }).catch(function () {});
   }
-  function capStop() { clearInterval(CAP.timer); CAP.audio = null; if (CAP.el) { CAP.el.dataset.on = '0'; CAP.el.dataset.play = '0'; } }
+  function capStop() { clearInterval(CAP.timer); CAP.audio = null; if (CAP.el) { CAP.el.dataset.on = '0'; CAP.el.dataset.play = '0'; } document.body.style.paddingBottom = ''; }
+  function capPad() { if (!CAP.el) return; document.body.style.paddingBottom = CAP.el.dataset.on === '1' ? (CAP.el.getBoundingClientRect().height + 20) + 'px' : ''; }
+  window.addEventListener('resize', function () { capPad(); });
   function capText(b) {
     var box = b.closest('.bm-simple, .bm-detail, .mc-cs, .mc-full'), card = b.closest('.bm-topic, .mc-card'), kind = b.dataset.id.slice(-6) === 'simple' ? 'simple' : 'detailed', t = '', ttl = '';
     if (card) { var h = card.querySelector('h3, .mc-ct'); ttl = h ? (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60) : '';
