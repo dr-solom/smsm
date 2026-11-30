@@ -659,7 +659,10 @@
       var cxCard = el('div', { class: 'sm-post' }, [el('h2', { text: 'المنهج — إلغاء فصول' })]);
       cxCard.appendChild(el('p', { class: 'sm-muted', text: 'أي فصل تلغيه بيختفي من الطلاب ومن الامتحانات والأخطاء، وتقدر ترجّعه في أي وقت. الطلاب مش بيشوفوا الأزرار دي.' }));
       var cxBox = el('div', { text: 'ثواني...' }); cxCard.appendChild(cxBox);
-      fetch(BASE + 'banks/curriculum.json').then(function (r) { return r.json(); }).then(function (data) {
+      Promise.all([fetch(BASE + 'banks/curriculum.json').then(function (r) { return r.json(); }), sb.from('curriculum_state').select('book,item_id,excluded')]).then(function (res) {
+        var data = res[0] || { books: [] };
+        var ex = {}; ((res[1] && res[1].data) || []).forEach(function (row) { if (row.excluded) ex[row.book + '|' + row.item_id] = true; });
+        (data.books || []).forEach(function (b) { (b.chapters || []).forEach(function (c) { c.excluded = !!ex[b.book + '|' + c.id]; }); });
         cxBox.innerHTML = '';
         (data.books || []).forEach(function (b) {
           if (!b.chapters || !b.chapters.length) return;
