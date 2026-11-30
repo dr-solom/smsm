@@ -35,7 +35,7 @@
     var d = el('div', { class: 'smx sm-toast', text: t, style: 'position:fixed;z-index:2147483600;bottom:18px;right:18px;padding:10px 16px;background:#2a2118;color:#fff;border-radius:10px;font-weight:700;max-width:80vw' });
     document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2800);
   }
-  function norm(s) { return (s || '').replace(/[\u064B-\u065F\u0640]/g, '').replace(/\s+/g, ' ').trim(); }
+  function norm(s) { return String(s == null ? '' : s).replace(/[\u064B-\u065F\u0640]/g, '').replace(/\s+/g, ' ').trim(); }
   function hash(s) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
   function qh(q) { return hash(BOOK + '|' + norm(q.q)); }
   function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
@@ -207,9 +207,9 @@
   }
 
   function pick(pool, n) {
-    var unseen = pool.filter(function (q) { return !HIST[qh(q)]; });
-    var wrong = pool.filter(function (q) { var r = HIST[qh(q)]; return r && !r.correct; });
-    var rest = pool.filter(function (q) { var r = HIST[qh(q)]; return r && r.correct; });
+    var unseen = pool.filter(function (x) { return !HIST[qh(x.q)]; });
+    var wrong = pool.filter(function (x) { var r = HIST[qh(x.q)]; return r && !r.correct; });
+    var rest = pool.filter(function (x) { var r = HIST[qh(x.q)]; return r && r.correct; });
     var out = [];
     var src = unseen.length >= n ? unseen : unseen.concat(wrong).concat(rest);
     for (var i = src.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = src[i]; src[i] = src[j]; src[j] = t; }
@@ -219,8 +219,6 @@
   function startExam() {
     var chosen = IDX.chapters.filter(function (c) { return ST.sel[c.id] !== false && !CX[c.id] && c.counts.all; });
     if (!chosen.length) { toast('اختار فصل واحد على الأقل.'); return; }
-    var btn = $('.exm-btn');
-    if (btn) btn.disabled = true;
     Promise.all(chosen.map(loadShard)).then(function (lists) {
       var pool = [];
       chosen.forEach(function (c, i) { lists[i].forEach(function (q) { pool.push({ q: q, ch: c }); }); });
