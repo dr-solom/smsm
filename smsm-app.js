@@ -186,16 +186,38 @@
     render();
   }
 
+  function clearMeCache() {
+    try { localStorage.removeItem('smsm-me'); } catch (e) {}
+    try { sessionStorage.removeItem('smsm-me'); } catch (e) {}
+  }
+
   function showPending() {
     document.documentElement.classList.add('smsm-lock');
     var gate = el('div', { id: 'smsm-gate', class: 'smx' });
     var card = el('div', { class: 'sm-card' });
     card.appendChild(el('div', { class: 'sm-stamp', text: 'كلية التجارة' }));
     card.appendChild(el('h1', { text: 'حسابك تحت المراجعة ⏳' }));
-    card.appendChild(el('p', { class: 'sm-muted', text: 'بيانات التسجيل (الاسم والإيميل ورقم الموبايل) بتتراجع. أول ما يتقبل حسابك، هتقدر تدخل وتستخدم الموقع كله. جرّب تدخل تاني بعد شوية.' }));
-    card.appendChild(el('button', { class: 'sm-btn block', text: 'تحقق تاني', onclick: function () { location.reload(); } }));
+    card.appendChild(el('p', { class: 'sm-muted', text: 'بيانات التسجيل (الاسم والإيميل ورقم الموبايل) بتتراجع. أول ما يتقبل حسابك، الموقع هيترستر ويفتح معاك على طول من غير ما تعمل حاجة.' }));
+    card.appendChild(el('button', { class: 'sm-btn block', text: 'تحقق تاني', onclick: function () { clearMeCache(); location.reload(); } }));
     card.appendChild(el('button', { class: 'sm-btn light block', text: 'تسجيل خروج', onclick: logout }));
     gate.appendChild(card); document.body.appendChild(gate);
+    /* poll so an approval resets the student's site automatically, without them reloading */
+    var tries = 0;
+    var pt = setInterval(function () {
+      if (!document.getElementById('smsm-gate') || ++tries > 240) { clearInterval(pt); return; }
+      sb.auth.getSession().then(function (r) {
+        var s = r.data && r.data.session;
+        if (!s) { clearInterval(pt); return; }
+        sb.from('profiles').select('approved,banned').eq('id', s.user.id).maybeSingle().then(function (x) {
+          var p = x.data;
+          if (p && p.approved === true) {
+            clearInterval(pt);
+            clearMeCache();
+            location.reload();
+          }
+        });
+      });
+    }, 15000);
   }
 
   function showBanned() {
