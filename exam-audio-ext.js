@@ -120,18 +120,23 @@
   }, true);
 
   /* ---- review mode: audio inside the app's own explanation block ---- */
+  var QTEXT = '.ox-q, .ex-q-text';           /* org-behavior markup, computer-applications markup */
+  var WHY = '.ox-why, .ex-explain';          /* their own explanation blocks */
   function scan() {
     if (!MAP) return;
     /* a panel left over from the previous question must never sit under a new one */
     document.querySelectorAll('.exa-fb').forEach(function (f) {
-      var card = f.closest('.ox-card'); var qEl = card ? card.querySelector('.ox-q') : null;
+      var card = f.closest('.ox-card') || f.parentNode;
+      var qEl = card ? card.querySelector(QTEXT) : null;
       var q = qEl ? MAP[norm(qEl.textContent)] : null;
       if (!q || q.id !== f.dataset.qid) { if (f.parentNode) f.parentNode.removeChild(f); }
     });
-    document.querySelectorAll('.ox-why').forEach(function (w) {
+    /* audio inside whichever explanation block that page uses; computer-applications already shows
+       its own answer and explanation right after an answer, so nothing is added there but sound */
+    document.querySelectorAll(WHY).forEach(function (w) {
       if (w.dataset.exa) return;
-      var card = w.closest('.ox-card') || w.parentNode;
-      var qEl = card ? card.querySelector('.ox-q') : null; if (!qEl) return;
+      var scope = w.closest('.ox-card, .ex-q') || w.parentNode;
+      var qEl = scope ? scope.querySelector(QTEXT) : null; if (!qEl) return;
       var q = MAP[norm(qEl.textContent)]; if (!q) return;
       w.dataset.exa = q.id;
       if (READY[q.id]) w.appendChild(playBtn(q.id));
