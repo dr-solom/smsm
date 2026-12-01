@@ -2107,3 +2107,6 @@ button {
       #fff 5px 9px);
   transition: height .8s;
 }
+
+/* unify phone insets with the sp-card family (20261201e) */
+@media(max-width:640px){.file-card{--file-pad-x:16px}}
