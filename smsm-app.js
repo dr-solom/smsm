@@ -231,6 +231,43 @@
     gate.appendChild(card); document.body.appendChild(gate);
   }
 
+
+  /* ---------- forced password reset ---------- */
+  function showResetGate() {
+    var old = document.getElementById('smsm-gate'); if (old) old.remove();
+    var gate = el('div', { id: 'smsm-gate', class: 'smx' });
+    var card = el('div', { class: 'sm-card' });
+    card.appendChild(el('div', { class: 'sm-stamp', text: 'كلية التجارة' }));
+    card.appendChild(el('h1', { text: 'لازم تعيّن باسورد جديدة 🔒' }));
+    card.appendChild(el('p', { class: 'sm-muted', text: 'الأدمن طلب إعادة تعيين كلمة السر لحسابك. اكتب باسورد جديدة (٦ حروف أو أرقام على الأقل) عشان تكمّل استخدام الموقع.' }));
+    var p1 = el('input', { type: 'password', placeholder: 'الباسورد الجديدة', autocomplete: 'new-password', style: 'direction:ltr;text-align:left' });
+    var p2 = el('input', { type: 'password', placeholder: 'تأكيد الباسورد الجديدة', autocomplete: 'new-password', style: 'direction:ltr;text-align:left' });
+    var err = el('div', { class: 'sm-err', style: 'display:none' });
+    var btn = el('button', { class: 'sm-btn block', text: 'حفظ الباسورد الجديدة' });
+    btn.addEventListener('click', function () {
+      var a = p1.value || '', b = p2.value || '';
+      if (a.length < 6) { err.textContent = 'الباسورد لازم تكون ٦ حروف أو أرقام على الأقل.'; err.style.display = 'block'; return; }
+      if (a !== b) { err.textContent = 'الباسوردين مش متطابقين.'; err.style.display = 'block'; return; }
+      btn.disabled = true; err.style.display = 'none';
+      sb.auth.updateUser({ password: a }).then(function (r) {
+        if (r.error) { btn.disabled = false; err.textContent = errAr(r.error); err.style.display = 'block'; return; }
+        sb.rpc('clear_my_pw_reset').then(function () { toast('اتغيّرت الباسورد ✅'); setTimeout(function () { location.reload(); }, 400); });
+      });
+    });
+    card.appendChild(p1); card.appendChild(p2); card.appendChild(err);
+    card.appendChild(btn);
+    card.appendChild(el('div', { style: 'margin-top:10px' }, [el('button', { class: 'sm-btn light block', text: 'تسجيل خروج', onclick: logout })]));
+    gate.appendChild(card); document.body.appendChild(gate);
+  }
+
+  /* ---------- visit beacon (anonymous device counter) ---------- */
+  function beacon(authed) {
+    try {
+      var vid = localStorage.getItem('smsm-vid') || '';
+      if (!vid) { vid = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('f' + Date.now().toString(16) + Math.random().toString(16).slice(2, 12)); localStorage.setItem('smsm-vid', vid); }
+      sb.rpc('log_visit', { p_device: String(vid).toLowerCase().slice(0, 40), p_path: location.pathname.slice(0, 120), p_authed: authed === true }).then(function () {}, function () {});
+    } catch (e) {}
+  }
   /* ---------- profile / menu ---------- */
   function loadMe(session) {
     var cached = null; try { cached = JSON.parse(localStorage.getItem('smsm-me') || 'null'); } catch (e) {}
@@ -238,14 +275,14 @@
     var fresh = false; try { fresh = sessionStorage.getItem('smsm-me') === '1'; } catch (e) {}
     if (ME && fresh) return Promise.resolve(ME);
     return Promise.all([
-      sb.from('profiles').select('id,name,avatar_url,phone,approved,banned').eq('id', session.user.id).maybeSingle(),
+      sb.from('profiles').select('id,name,avatar_url,phone,approved,banned,must_reset_password').eq('id', session.user.id).maybeSingle(),
       sb.rpc('my_role'),
       sb.rpc('my_perms')
     ]).then(function (r) {
       var p = r[0].data || { id: session.user.id, name: '', avatar_url: null };
       if (r[0].error && !ME) throw r[0].error;
       if (r[0].error && ME) { if (isAuthErr(r[0].error)) throw r[0].error; return ME; }   /* offline: keep the saved profile, never downgrade it */
-      ME = { id: session.user.id, name: p.name, avatar_url: p.avatar_url, phone: p.phone || null, approved: p.approved === true, banned: p.banned === true, admin: r[1].data === 'admin', mod: r[1].data === 'mod', staff: r[1].data === 'admin' || r[1].data === 'mod', perms: (r[2] && r[2].data) || { can_view_phone: false, can_ban: false } };
+      ME = { id: session.user.id, name: p.name, avatar_url: p.avatar_url, phone: p.phone || null, approved: p.approved === true, banned: p.banned === true, must_reset: p.must_reset_password === true, admin: r[1].data === 'admin', mod: r[1].data === 'mod', staff: r[1].data === 'admin' || r[1].data === 'mod', perms: (r[2] && r[2].data) || { can_view_phone: false, can_ban: false } };
       try { localStorage.setItem('smsm-me', JSON.stringify(ME)); sessionStorage.setItem('smsm-me', '1'); } catch (e) {}
       sb.rpc('touch_me').then(function () {}, function () {});
       return ME;
@@ -717,6 +754,21 @@
     }
     root.appendChild(stats);
     if (ME.staff) {
+      var visitBox = el('div');
+      root.appendChild(el('div', { class: 'sm-post' }, [el('h2', { text: 'زيارات الموقع (آخر ١٤ يوم)' }), visitBox]));
+      visitBox.textContent = 'ثواني...';
+      sb.rpc('admin_visit_stats').then(function (x) {
+        visitBox.innerHTML = '';
+        if (x.error || !x.data) { visitBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل الزيارات.' })); return; }
+        var days = x.data.days || [], pages = x.data.pages || [];
+        if (!days.length) { visitBox.appendChild(el('p', { class: 'sm-empty', text: 'لسه مفيش زيارات متسجلة. العدّاد بيسجّل كل زيارة حتى لو الزائر مش مسجّل، من غير أي بيانات شخصية.' })); return; }
+        days.forEach(function (d2) { visitBox.appendChild(el('div', { class: 'sm-detail', style: 'display:block;margin-bottom:6px' }, [el('div', { class: 'meta' }, [el('b', { text: fmtDate(d2.day) }), el('span', { class: 'sm-chip g', text: d2.visits + ' زيارة' }), el('span', { class: 'sm-chip', text: d2.devices + ' جهاز' }), el('span', { class: 'sm-chip r', text: d2.anon + ' بدون تسجيل' })])])); });
+        if (pages.length) { visitBox.appendChild(el('b', { text: 'أكتر الصفحات زيارة:' })); pages.forEach(function (p2) { visitBox.appendChild(el('div', { style: 'margin-top:4px', text: '– ' + p2.path + ' (' + p2.visits + ' زيارة · ' + p2.devices + ' جهاز)' })); }); }
+        visitBox.appendChild(el('p', { class: 'sm-muted', text: 'العدّاد بيسجّل رقم عشوائي للجهاز + الصفحة + اليوم بس. مفيش IP ولا اسم ولا أي بيانات شخصية، والزيارات بتتمسح تلقائيًا بعد ٣٠ يوم.' }));
+      });
+    }
+
+    if (ME.staff) {
       var ctrlKids = [el('h2', { text: 'التعليقات' })];
       if (ME.admin) {
         var stateLine = el('p', { class: 'sm-muted', text: '...' });
@@ -1023,6 +1075,40 @@
         r.appendChild(pb); r.querySelector('.info').appendChild(pp);
         mb.addEventListener('click', function () { setTimeout(function () { pb.style.display = isM ? 'inline-block' : 'none'; }, 700); });
         }
+      if (ME.admin && u.id !== ME.id) {
+        var rstB = el('button', { class: 'sm-btn light small', text: '🔑 باسورد جديدة إجباري' });
+        rstB.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (!confirm('لما تدوس موافق، ' + (u.name || 'الحساب ده') + ' هيطلع من كل أجهزته، وأول ما يدخل تاني الموقع هيطلب منه يعيّن باسورد جديدة قبل ما يشوف أي حاجة.')) return;
+          askPassword('كلمة سر الأدمن: إجبار على باسورد جديدة').then(function (pw) {
+            if (!pw) return;
+            sb.rpc('admin_force_password_reset', { p_uid: u.id, p_password: pw }).then(function (x) {
+              if (x.error) { toast('ماقدرتش أنفّذ'); return; }
+              if (!x.data || !x.data.ok) { toast(x.data && x.data.reason === 'locked' ? 'محاولات كتير، استنى ١٠ دقايق' : (x.data && x.data.reason === 'admin' ? 'مش ممكن على حساب أدمن' : 'كلمة السر غلط')); return; }
+              toast('اتفعّل: هيتطلب منه باسورد جديدة عند الدخول 🔑');
+            });
+          });
+        });
+        r.appendChild(rstB);
+        var delB = el('button', { class: 'sm-btn red small', text: '🗑 حذف نهائي' });
+        delB.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          if (!confirm('حذف نهائي لـ ' + (u.name || 'الحساب ده') + '؟\n\nده بيمسح الحساب كله: بياناته وإجاباته وتعليقاته ومنشوراته. مش هيعرف يدخل تاني إلا لو سجّل من الأول وحصل على قبول جديد.\n(الحظر بيمنع الدخول بس — الحذف بيمسح الحساب نهائيًا ومش بيتراجع عنه)')) return;
+          if (!confirm('متأكد ١٠٠٪؟ اضغط موافق للحذف النهائي.')) return;
+          askPassword('كلمة سر الأدمن: تأكيد الحذف النهائي').then(function (pw) {
+            if (!pw) return;
+            delB.disabled = true;
+            sb.rpc('admin_delete_user', { p_uid: u.id, p_password: pw }).then(function (x) {
+              delB.disabled = false;
+              if (x.error) { toast('ماقدرتش أنفّذ'); return; }
+              if (!x.data || !x.data.ok) { toast(x.data && x.data.reason === 'locked' ? 'محاولات كتير، استنى ١٠ دقايق' : (x.data && x.data.reason === 'admin' ? 'مش ممكن حذف حساب أدمن' : (x.data && x.data.reason === 'self' ? 'مش ممكن تحذف حسابك' : 'كلمة السر غلط'))); return; }
+              toast('اتحذف الحساب نهائيًا');
+              load(true);
+            });
+          });
+        });
+        r.appendChild(delB);
+      }
       } else if (MODS.has(u.id)) r.querySelector('.info').appendChild(el('span', { class: 'sm-chip g', text: 'مشرف' }));
       var uRole = ROLES[u.id] || 'user';
       if (ME.staff && uRole === 'user' && u.id !== ME.id) {
@@ -1206,6 +1292,7 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   }
   function enter() {
+    if (ME.must_reset) { showResetGate(); skReady(); return; }
     if (ME.banned) { showBanned(); skReady(); return; }
     if (!ME.staff && !ME.approved) { showPending(); skReady(); return; }
     try {
@@ -1224,16 +1311,19 @@
   /* quick sign-in: the session lives on this device (localStorage 'smsm-auth', auto-refreshing), so a returning student goes straight in.
      Only a real auth failure (revoked/deleted account, bad refresh token) signs out; a network blip never does. */
   function recheck() {
-    sb.from('profiles').select('approved,banned').eq('id', ME.id).maybeSingle().then(function (x) {
+    sb.from('profiles').select('approved,banned,must_reset_password').eq('id', ME.id).maybeSingle().then(function (x) {
       if (x.error) { if (isAuthErr(x.error)) { clearMeCache(); sb.auth.signOut().then(function () { location.reload(); }); } return; }
       var p = x.data;
-      if (!p || p.banned === true || (!ME.staff && p.approved !== true)) { clearMeCache(); location.reload(); }
+      if (!p || p.banned === true || (!ME.staff && p.approved !== true)) { clearMeCache(); location.reload(); return; }
+      if (p.must_reset_password === true && !ME.must_reset) { ME.must_reset = true; showResetGate(); }
     }, function () {});
   }
   function boot() {
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    beacon(false);
     sb.auth.getSession().then(function (r) {
       var s = r.data && r.data.session;
+      if (s) beacon(true);
       if (!s) { if (r.error && !isAuthErr(r.error) && localStorage.getItem('smsm-auth')) showOffline(); else { showGate(); skReady(); } return; }
       var touch = function () { sb.rpc('touch_me').then(function () {}, function () {}); };
       touch(); setInterval(function () { touch(); if (ME) recheck(); }, 5 * 60 * 1000);
