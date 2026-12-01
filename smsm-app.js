@@ -244,6 +244,7 @@
     ]).then(function (r) {
       var p = r[0].data || { id: session.user.id, name: '', avatar_url: null };
       if (r[0].error && !ME) throw r[0].error;
+      if (r[0].error && ME) { if (isAuthErr(r[0].error)) throw r[0].error; return ME; }   /* offline: keep the saved profile, never downgrade it */
       ME = { id: session.user.id, name: p.name, avatar_url: p.avatar_url, phone: p.phone || null, approved: p.approved === true, banned: p.banned === true, admin: r[1].data === 'admin', mod: r[1].data === 'mod', staff: r[1].data === 'admin' || r[1].data === 'mod', perms: (r[2] && r[2].data) || { can_view_phone: false, can_ban: false } };
       try { localStorage.setItem('smsm-me', JSON.stringify(ME)); sessionStorage.setItem('smsm-me', '1'); } catch (e) {}
       sb.rpc('touch_me').then(function () {}, function () {});
@@ -1082,26 +1083,58 @@
   }
 
   /* ---------- boot ---------- */
+  function skReady() { try { window.dispatchEvent(new Event('smsm:ready')); } catch (e) {} }
+  function isAuthErr(e) {
+    var st = e && (e.status || e.code), m = ((e && (e.message || e.error_description)) || '').toLowerCase();
+    return st === 401 || st === 403 || st === 'PGRST301' || /jwt|refresh token|not authenticated|invalid claim|user not found/.test(m);
+  }
+  function showOffline() {
+    document.documentElement.classList.add('smsm-lock');
+    var gate = el('div', { id: 'smsm-gate', class: 'smx' });
+    var card = el('div', { class: 'sm-card' });
+    card.appendChild(el('div', { class: 'sm-stamp', text: 'كلية التجارة' }));
+    card.appendChild(el('h1', { text: 'مفيش اتصال بالنت' }));
+    card.appendChild(el('p', { class: 'sm-muted', text: 'حسابك لسه مسجّل على الجهاز ده. أول ما النت يرجع دوس «حاول تاني» وهتدخل على طول.' }));
+    card.appendChild(el('button', { class: 'sm-btn block', text: 'حاول تاني', onclick: function () { location.reload(); } }));
+    gate.appendChild(card); document.body.appendChild(gate); skReady();
+  }
+  function enter() {
+    if (ME.banned) { showBanned(); skReady(); return; }
+    if (!ME.staff && !ME.approved) { showPending(); skReady(); return; }
+    try {
+      drawFab();
+      syncCurriculum();
+      if (PAGE === 'study') { new MutationObserver(function () { applyCurriculum(); }).observe(document.body, { subtree: true, childList: true }); }
+      if (PAGE === 'home') homeRow();
+      if (PAGE === 'exams') startTracker();
+      if (PAGE === 'forum') forumPage();
+      if (PAGE === 'mistakes') mistakesPage();
+      if (PAGE === 'admin') adminPage();
+    } catch (e) { console.warn('smsm: page setup', e); }   /* a page bug must never sign the student out */
+    skReady();
+  }
+  /* quick sign-in: the session lives on this device (localStorage 'smsm-auth', auto-refreshing), so a returning student goes straight in.
+     Only a real auth failure (revoked/deleted account, bad refresh token) signs out; a network blip never does. */
+  function recheck() {
+    sb.from('profiles').select('approved,banned').eq('id', ME.id).maybeSingle().then(function (x) {
+      if (x.error) { if (isAuthErr(x.error)) { clearMeCache(); sb.auth.signOut().then(function () { location.reload(); }); } return; }
+      var p = x.data;
+      if (!p || p.banned === true || (!ME.staff && p.approved !== true)) { clearMeCache(); location.reload(); }
+    }, function () {});
+  }
   function boot() {
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     sb.auth.getSession().then(function (r) {
       var s = r.data && r.data.session;
-      if (!s) { showGate(); return; }
+      if (!s) { if (r.error && !isAuthErr(r.error) && localStorage.getItem('smsm-auth')) showOffline(); else { showGate(); skReady(); } return; }
       var touch = function () { sb.rpc('touch_me').then(function () {}, function () {}); };
-      touch(); setInterval(touch, 5 * 60 * 1000);
-      var pending = loadMe(s);
-      pending.then(function () {
-        if (ME.banned) { showBanned(); return; }
-        if (!ME.staff && !ME.approved) { showPending(); return; }
-        drawFab();
-        syncCurriculum();
-        if (PAGE === 'study') { new MutationObserver(function () { applyCurriculum(); }).observe(document.body, { subtree: true, childList: true }); }
-        if (PAGE === 'home') homeRow();
-        if (PAGE === 'exams') startTracker();
-        if (PAGE === 'forum') forumPage();
-        if (PAGE === 'mistakes') mistakesPage();
-        if (PAGE === 'admin') adminPage();
-      }).catch(function () { sb.auth.signOut().then(function () { showGate(); }); });
-    });
+      touch(); setInterval(function () { touch(); if (ME) recheck(); }, 5 * 60 * 1000);
+      loadMe(s).then(enter).catch(function (e) {
+        if (isAuthErr(e)) { clearMeCache(); sb.auth.signOut().then(function () { showGate(); skReady(); }); return; }
+        if (ME) { enter(); return; }          /* offline but this device is known: use the saved profile */
+        showOffline();
+      });
+    }, function () { showOffline(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
