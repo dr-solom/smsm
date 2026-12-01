@@ -57,12 +57,12 @@
     "معكوس المصفوفة",
     "حل المعادلات بالمصفوفات"
    ],
-   "shard": null,
+   "shard": "ch3.json",
    "counts": {
-    "tf": 0,
-    "mcq": 0,
-    "essay": 0,
-    "all": 0
+    "tf": 30,
+    "mcq": 50,
+    "essay": 20,
+    "all": 100
    },
    "studyQuiz": 6
   },
@@ -129,14 +129,14 @@
   }
  ],
  "totals": {
-  "tf": 300,
-  "mcq": 500,
-  "essay": 200,
-  "all": 1000
+  "tf": 330,
+  "mcq": 550,
+  "essay": 220,
+  "all": 1100
  },
  "enriched": {
-  "why": 1000,
-  "wrong": 800,
-  "src": 950
+  "why": 1100,
+  "wrong": 880,
+  "src": 1050
  }
 }
