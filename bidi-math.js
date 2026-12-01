@@ -1,16 +1,19 @@
-/* رياضيات الأعمال: تصحيح اتجاه المعادلات جوه الجُمل العربية + ترتيب مثال (12) زي الكتاب المطبوع.
-   الـ bundle المترجم مش بنلمسه — كل حاجة بتتظبط بعد الرسم على الـ DOM. */
+/* تصحيح اتجاه المعادلات اللي جوه جُمل عربية في صفحات الشرح (اتنين وأربعين: رياضيات الأعمال، المحاسبة،
+   الاقتصاد الجزئي، المدخل للعلوم القانونية، تطبيقات الحاسب، السلوك التنظيمي).
+   في رياضيات الأعمال كمان: ترتيب مثال (12) زي الكتاب المطبوع، ومثال (13) في سطر LTR لوحده.
+   الـ bundles المترجمة مش بنلمسها — كل حاجة بتتظبط بعد الرسم على الـ DOM. */
 (function () {
   var BOOK = /\/smsm\/([\w-]+)\/study/.exec(location.pathname);
   BOOK = BOOK ? BOOK[1] : '';
-  if (BOOK !== 'business-math') return;
+  var BOOKS = ['business-math', 'accounting', 'microeconomics', 'legal', 'computer-applications', 'org-behavior'];
+  if (BOOKS.indexOf(BOOK) < 0) return;
 
   var DIGIT = /[0-9\u0660-\u0669\u06F0-\u06F9]/;
   var OPER = /[=\/\u00F7\u00D7+\u2212]/;               // = / ÷ × + − (الشرطة العادية مش محسوبة)
   var SUP = '\u00B2\u00B3\u00B9\u2070-\u209F';
-  var RUN = new RegExp('[A-Za-z0-9' + SUP + '\u0394\u03A3\u03C0\u221E\u2212\u00D7\u00F7\u00B7()\\[\\]{}.,+\\/=\u221A\u2264\u2265<>^%\u0660-\u0669\u06F0-\u06F9 ]+', 'g');
-  var START_OK = new RegExp('[A-Za-z0-9' + SUP + '(]');
-  var END_OK = new RegExp('[A-Za-z0-9' + SUP + ')%]');
+  var RUN = new RegExp('[A-Za-z0-9' + SUP + '\u0391-\u03C9\u221E\u2212\u00D7\u00F7\u00B7()\\[\\]{}.,+\\/=\u221A\u2264\u2265<>^%\u0660-\u0669\u06F0-\u06F9 ]+', 'g');
+  var START_OK = new RegExp('[A-Za-z0-9\\u0391-\\u03C9' + SUP + '(]');
+  var END_OK = new RegExp('[A-Za-z0-9\\u0391-\\u03C9' + SUP + ')%]');
   var ELL = /(\.{2,}|\u2026)\s*$/;
   var SKIP = '[dir="ltr"],bdi,code,pre,input,textarea,select,option,.bm-m,.bm-mb,.bfx-panel,.lc-card';
 
@@ -78,6 +81,7 @@
       pieces.push(document.createTextNode(s.slice(last, it.start)));
       var bdi = document.createElement('bdi');
       bdi.dir = 'ltr';
+      bdi.setAttribute('data-bx', '1');
       bdi.textContent = it.core;
       pieces.push(bdi);
       last = it.end;
@@ -103,6 +107,7 @@
 
   // مثال (13): المعادلة كلها — ومعاها "= 2" — في سطر LTR لوحده زي الكتاب
   function fix13() {
+    if (BOOK !== 'business-math') return;
     var ps = document.querySelectorAll('p:not([data-bmfix])');
     for (var i = 0; i < ps.length; i++) {
       var p = ps[i], t = p.textContent || '';
@@ -129,6 +134,7 @@
 
   // مثال (12): البسط والمقام بترتيب الكتاب المطبوع 130,000 − 155,000 على 100 − 150
   function fix12() {
+    if (BOOK !== 'business-math') return;
     var bs = document.querySelectorAll('div.bm-mb');
     for (var i = 0; i < bs.length; i++) {
       var blk = bs[i];
