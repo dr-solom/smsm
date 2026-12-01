@@ -290,6 +290,7 @@
         el('a', { href: BASE + 'forum/', text: '📢 منتدى محاسبين' }),
         el('a', { href: BASE + 'mistakes/', text: '⚠️ خد بالك يا محاسب هتقع فيها' }),
         ME.staff ? el('a', { href: BASE + 'admin/', text: ME.admin ? '🛠 لوحة الأدمن' : '🛠 لوحة المشرف' }) : null,
+        ME.staff && pushSupported() ? el('button', { type: 'button', class: 'sm-pushbtn', text: '🔔 فعّل إشعارات الطلبات', onclick: function () { menu.remove(); menu = null; enablePush(); } }) : null,
         el('hr'),
         el('button', { type: 'button', text: '✏️ بياناتي وصورتي', onclick: function () { menu.remove(); menu = null; editProfile(); } }),
         el('button', { type: 'button', text: '🚪 تسجيل خروج', onclick: logout })]);
@@ -1137,11 +1138,66 @@
     card.appendChild(el('button', { class: 'sm-btn block', text: 'حاول تاني', onclick: function () { location.reload(); } }));
     gate.appendChild(card); document.body.appendChild(gate); skReady();
   }
+
+  /* ---------- staff alert: new sign-up requests (admin + supervisors) ---------- */
+
+  var VAPID = 'BBy9eWOs82sRIMrOxh18exZ3lgSu3aR6axAC6km8I-IHJ7p22yiL5xaim0XvQKpxE5zplZHRKewXpOr77ofwzA0';
+  function u8(b) { var p = '='.repeat((4 - b.length % 4) % 4), r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
+  function pushSupported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function enablePush() {
+    if (!pushSupported()) { toast('المتصفح ده مش بيدعم الإشعارات'); return; }
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== 'granted') { toast('لازم تسمح بالإشعارات'); return; }
+      return navigator.serviceWorker.register(BASE + 'sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (sub) { return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(VAPID) }); });
+      }).then(function (sub) {
+        var j = sub.toJSON();
+        return sb.from('push_subscriptions').upsert({ endpoint: j.endpoint, user_id: ME.id, p256dh: j.keys.p256dh, auth: j.keys.auth }, { onConflict: 'endpoint' });
+      }).then(function (r) { if (r && r.error) throw r.error; try { localStorage.setItem('smsm-push', '1'); } catch (e) {} toast('✅ الإشعارات اتفعلت على الجهاز ده'); var m = document.querySelector('.sm-pushbtn'); if (m) m.remove(); });
+    }).catch(function () { toast('معرفتش أفعّل الإشعارات'); });
+  }
+  function MSG() { return ME && ME.admin ? 'هنالك عميل' : 'افتح شوف شغلك منك ليها'; }
+  var pendSeen = -1, pendBanner = null;
+  function staffWatch() {
+    if (!ME.staff || window.__smWatch) return; window.__smWatch = 1;
+    var base = document.title;
+    var lastKey = ''; try { lastKey = localStorage.getItem('smsm-pend-seen') || ''; } catch (e) {}
+    function paint(n, ids) {
+      if (fab) { var b = fab.querySelector('.sm-badge'); if (b) b.remove(); if (n > 0) fab.appendChild(el('span', { class: 'sm-badge', text: String(n) })); }
+      document.title = (n > 0 ? '(' + n + ') ' : '') + base;
+      if (pendBanner) { pendBanner.remove(); pendBanner = null; }
+      if (n > 0 && PAGE !== 'admin') {
+        pendBanner = el('a', { class: 'smx sm-pendbar', href: BASE + 'admin/', text: '🔔 ' + MSG() + ' (' + n + ')' });
+        document.body.appendChild(pendBanner);
+      }
+      var key = ids.join(',');
+      if (n > 0 && key !== lastKey) {
+        var fresh = ids.filter(function (i) { return lastKey.indexOf(i) < 0; }).length;
+        if (fresh > 0 || pendSeen === -1) {
+          toast('🔔 ' + MSG());
+          try { if (window.Notification && Notification.permission === 'granted' && document.hidden) new Notification('طلب إضافة جديد', { body: MSG(), tag: 'smsm-pend' }); } catch (e) {}
+        }
+      }
+      lastKey = key; try { localStorage.setItem('smsm-pend-seen', key); } catch (e) {}
+      pendSeen = n;
+    }
+    function check() {
+      if (document.hidden && pendSeen !== -1) return;
+      sb.rpc('admin_pending_users').then(function (x) {
+        if (x.error || !x.data) return;
+        paint(x.data.length, x.data.map(function (u) { return String(u.id); }));
+      }, function () {});
+    }
+    try { if (pushSupported() && Notification.permission === 'granted' && localStorage.getItem('smsm-push')) enablePush(); } catch (e) {}
+    check(); setInterval(check, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+  }
   function enter() {
     if (ME.banned) { showBanned(); skReady(); return; }
     if (!ME.staff && !ME.approved) { showPending(); skReady(); return; }
     try {
       drawFab();
+      staffWatch();
       syncCurriculum();
       if (PAGE === 'study') { new MutationObserver(function () { applyCurriculum(); }).observe(document.body, { subtree: true, childList: true }); }
       if (PAGE === 'home') homeRow();
