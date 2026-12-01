@@ -161,7 +161,6 @@
   }
   function start() {
     fetch('/smsm/' + BOOK + '/study-audio/laws.json?v=3', { cache: 'no-store' })
-      .then(function (r) { return r.json(); })
       .then(function (r) {
         if (!r || !r.ok) throw new Error('no laws.json for this book');
         return r.json();
