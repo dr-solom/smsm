@@ -117,9 +117,19 @@
   function apply() {
     if (!DATA || busy) return; busy = true;
     try {
-      document.querySelectorAll('.bm-topic').forEach(function (card) {
+      var cards = [], seen = [];
+      document.querySelectorAll('h3').forEach(function (h) {
+        var el = h.parentElement, card = null;
+        while (el && el !== document.body) {
+          var c = (el.className || '') + '';
+          if (/(^|\s)(bm-topic|[\w-]+-card|[\w-]+-topic)(\s|$)/.test(c)) { card = el; break; }
+          el = el.parentElement;
+        }
+        if (card && seen.indexOf(card) < 0) { seen.push(card); cards.push([card, h]); }
+      });
+      cards.forEach(function (pair) {
+        var card = pair[0], h = pair[1];
         if (card.querySelector('.lc-btn')) return;
-        var h = card.querySelector('h3');
         var title = h ? (h.innerText || h.textContent) : '';
         var hit = find(title);
         if (!hit) return;
@@ -137,7 +147,7 @@
           btn.setAttribute('aria-expanded', open ? 'true' : 'false');
           btn.textContent = open ? '✕ اقفل القوانين' : '📐 القوانين بالتفصيل';
         });
-        var anchor = card.querySelector('.bm-simple') || h;
+        var anchor = card.querySelector('.mc-cs, .bm-simple, .ac-cs, p') || h;
         if (anchor && anchor.parentNode) {
           anchor.parentNode.insertBefore(btn, anchor.nextSibling);
           anchor.parentNode.insertBefore(panel, btn.nextSibling);
