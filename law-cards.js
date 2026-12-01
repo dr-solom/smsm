@@ -87,21 +87,44 @@
     var n = document.createElement(tag);
     if (cls) n.className = cls;
     if (whole || !AR.test(text)) { n.appendChild(block(text)); return n; }
-    /* سطر فيه عربي ورياضة: الكلام العربي في سطر RTL، وأي معادلة فيها = أو ÷ أو × أو − أو ⇒ في بلوك LTR لوحده */
-    var parts = text.split(/([\u0600-\u06FF][\u0600-\u06FF\s\u060C\u061B\u061F\u066B]*)/);
-    var cur = null;
-    function flush() { if (cur && cur.childNodes.length) n.appendChild(cur); cur = null; }
-    function open() { if (!cur) { cur = document.createElement('div'); cur.style.direction = 'rtl'; cur.style.textAlign = 'right'; } return cur; }
-    parts.forEach(function (p) {
-      if (!p || !p.trim()) { if (p && cur) cur.appendChild(document.createTextNode(p)); return; }
-      if (AR.test(p)) { open().appendChild(document.createTextNode(p)); return; }
-      if (/[=+\u2212\u00D7\u00F7\u21D2]/.test(p)) { flush(); n.appendChild(block(p.trim())); return; }
-      var m = p.match(/^(\s*)(.*?)(\s*)$/);
-      var d = open(); if (m[1]) d.appendChild(document.createTextNode(m[1]));
-      var bd = document.createElement('bdi'); bd.setAttribute('dir', 'ltr'); bd.style.unicodeBidi = 'isolate'; bd.textContent = m[2]; d.appendChild(bd);
-      if (m[3]) d.appendChild(document.createTextNode(m[3]));
-    });
-    flush();
+    /* سطر فيه عربي ورياضة: جملة عربية طويلة = سطر RTL كامل. المعادلة = بلوك LTR، وأي كلمة أو كلمتين عربي ملزوقين بيها بيتعزلوا جواه */
+    var OP = /[=+<>\u2212\u00D7\u00F7\u21D2]/;
+    var raw = text.split(/([\u0600-\u06FF][\u0600-\u06FF\s\u060C\u061B\u061F\u066B]*)/).filter(function (p) { return p && p.trim(); });
+    var P = raw.map(function (p) { return { ar: AR.test(p), s: p }; });
+    /* علامات الترقيم اللي في أول جزء لاتيني تروح لآخر جزء عربي قبله */
+    for (var i = 1; i < P.length; i++) {
+      if (!P[i].ar && P[i - 1].ar) {
+        var mm = P[i].s.match(/^\s*([:\u061B\u060C,;.]+)\s*/);
+        if (mm) { P[i - 1].s = P[i - 1].s.replace(/\s+$/, '') + mm[1]; P[i].s = P[i].s.slice(mm[0].length); }
+      }
+    }
+    P = P.filter(function (p) { return p.s.trim(); });
+    function words(x) { return x.trim().split(/\s+/).length; }
+    function mathy(p) { return !p.ar && OP.test(p.s); }
+    var out = [], k = 0;
+    while (k < P.length) {
+      var p = P[k];
+      if (p.ar && words(p.s) > 2 || (!p.ar && !mathy(p))) {
+        /* نص عربي عادي، المتغيرات المفردة جواه معزولة */
+        var d = document.createElement('div'); d.style.direction = 'rtl'; d.style.textAlign = 'right';
+        while (k < P.length && (P[k].ar ? words(P[k].s) > 2 || !(k + 1 < P.length && mathy(P[k + 1])) && !(k > 0 && mathy(P[k - 1])) : !mathy(P[k]))) {
+          if (P[k].ar) d.appendChild(document.createTextNode(P[k].s));
+          else { var m = P[k].s.match(/^(\s*)(.*?)(\s*)$/); if (m[1]) d.appendChild(document.createTextNode(m[1])); var bd = document.createElement('bdi'); bd.setAttribute('dir', 'ltr'); bd.style.unicodeBidi = 'isolate'; bd.textContent = m[2]; d.appendChild(bd); if (m[3]) d.appendChild(document.createTextNode(m[3])); }
+          k++;
+        }
+        if (d.childNodes.length) out.push(d); else k++;
+        continue;
+      }
+      /* سطر معادلة: يجمع الأجزاء الرياضية والكلمات العربي القصيرة اللي بينها */
+      var e = document.createElement('div'); e.style.direction = 'ltr'; e.style.textAlign = 'left'; e.style.unicodeBidi = 'isolate';
+      while (k < P.length && (mathy(P[k]) || (P[k].ar && words(P[k].s) <= 2))) {
+        if (P[k].ar) { var bi = document.createElement('bdi'); bi.setAttribute('dir', 'rtl'); bi.style.unicodeBidi = 'isolate'; bi.textContent = P[k].s.trim(); e.appendChild(document.createTextNode(' ')); e.appendChild(bi); e.appendChild(document.createTextNode(' ')); }
+        else e.appendChild(document.createTextNode(P[k].s.trim()));
+        k++;
+      }
+      out.push(e);
+    }
+    out.forEach(function (x) { x.style.lineHeight = '1.8'; n.appendChild(x); });
     return n;
   }
   function block(text) {
