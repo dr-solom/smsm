@@ -17,8 +17,9 @@
   var AUD = { el: null, key: '', manifest: {}, file: '', id: '' };
   // Books with one mp3 per question (file name = question id), stored in Supabase Storage.
   var CLIP = { 'business-math': 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/business-math/', 'accounting': 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/accounting/' };
-  ['legal', 'microeconomics', 'management'].forEach(function (b) { CLIP[b] = 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/' + b + '/'; });
-  var GATED = { legal: 1, microeconomics: 1, management: 1 }, RQ = null;   // gated books show the button only for clips listed in ready-q.json
+  ['legal', 'microeconomics', 'management', 'org-behavior', 'computer-applications'].forEach(function (b) { CLIP[b] = 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/' + b + '/'; });
+  var GATED = { legal: 1, microeconomics: 1, management: 1, 'org-behavior': 1, 'computer-applications': 1 }, RQ = null;   // gated books show the button only for clips listed in ready-q.json
+  var NOESSAY = { legal: 1 };   // books whose real exam has no essay questions: hide the type and never pick essays
   function clipUrl(q) { var m = /-c(\d+)-\d+$/.exec(q.id || ''); return m && CLIP[BOOK] ? CLIP[BOOK] + 'ch' + m[1] + '/' + q.id + '.mp3' : ''; }
   function audioBtn(ch, q) {
     if (CLIP[BOOK] && (!q.why || !clipUrl(q))) return null;
@@ -27,6 +28,7 @@
   }
   var Q = [];                  // pending log rows
   var ST = { view: 'home', sel: {}, count: 20, diff: 0, types: { tf: true, mcq: true, essay: true }, run: null, last: null };
+  if (NOESSAY[BOOK]) ST.types.essay = false;
 
   function $(s, r) { return (r || document).querySelector(s); }
   function el(tag, attrs, kids) {
@@ -210,6 +212,7 @@
     box.appendChild(el('div', { class: 'exm-row', style: 'margin-top:12px' }, [countSel, diffSel]));
     var typeBox = el('div', { class: 'exm-row', style: 'margin-top:10px' });
     [['tf', 'صح / غلط'], ['mcq', 'اختيار من متعدد'], ['essay', 'مقالي']].forEach(function (t) {
+      if (t[0] === 'essay' && NOESSAY[BOOK]) return;
       var cb = el('input', { type: 'checkbox' }); cb.checked = ST.types[t[0]] !== false;
       cb.addEventListener('change', function () { ST.types[t[0]] = cb.checked; });
       typeBox.appendChild(el('label', { class: 'exm-chip', style: 'padding:6px 10px;cursor:pointer' }, [cb, ' ' + t[1]]));
