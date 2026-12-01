@@ -51,6 +51,22 @@
     });
     t.appendChild(b); return t;
   }
+
+  function askConfirm(msg, danger) {
+    return new Promise(function (resolve) {
+      var box = el('div', { class: 'smx', style: 'background:var(--card,#fff);color:inherit;border-radius:14px;padding:18px;max-width:360px;width:92%;box-shadow:0 10px 40px rgba(0,0,0,.3)' });
+      box.appendChild(el('div', { text: msg, style: 'white-space:pre-line;font-weight:700;line-height:1.9' }));
+      var ok = el('button', { class: 'sm-btn small' + (danger ? ' red' : ''), text: 'موافق' });
+      var no = el('button', { class: 'sm-btn light small', text: 'إلغاء' });
+      box.appendChild(el('div', { style: 'display:flex;gap:8px;margin-top:14px' }, [ok, no]));
+      var ov = el('div', { class: 'smx', style: 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99999' }, [box]);
+      function done(v) { ov.remove(); resolve(v); }
+      ok.addEventListener('click', function () { done(true); });
+      no.addEventListener('click', function () { done(false); });
+      ov.addEventListener('click', function (e) { if (e.target === ov) done(false); });
+      document.body.appendChild(ov);
+    });
+  }
   function toast(t) { var d = el('div', { class: 'smx sm-toast', text: t }); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
 
   if (!window.supabase) {   /* app lib blocked/failed: keep the page hidden, offer a reload instead of exposing content */
@@ -556,7 +572,7 @@
                 el('div', { style: 'flex:1;min-width:0' }, [
                   el('div', { class: 'sm-cmt-meta' }, [el('b', { text: pr.name || 'طالب' }), staffC ? el('span', { class: 'sm-chip g', text: pr.role === 'admin' ? 'الأدمن' : 'مشرف' }) : null, el('small', { class: 'sm-muted', text: '· ' + ago(c.created_at) })]),
                   el('div', { style: 'word-break:break-word', text: c.body })])];
-              if (ME.staff || c.user_id === ME.id) kids.push(el('button', { class: 'sm-mini-btn', text: 'حذف', onclick: function () { if (confirm('تحذف التعليق ده؟')) sb.from('comments').delete().eq('id', c.id).then(draw); } }));
+              if (ME.staff || c.user_id === ME.id) kids.push(el('button', { class: 'sm-mini-btn', text: 'حذف', onclick: function () { askConfirm('تحذف التعليق ده؟', true).then(function (ok) { if (ok) sb.from('comments').delete().eq('id', c.id).then(draw); }); } }));
               if (c.user_id !== ME.id) kids.push(el('button', { class: 'sm-mini-btn', text: 'إبلاغ', onclick: function () {
                 sb.from('comment_reports').insert({ comment_id: c.id, user_id: ME.id }).then(function (x) {
                   if (x.error) { toast(x.error.code === '23505' ? 'بلغت عن التعليق ده قبل كده' : 'ماقدرتش أبعت البلاغ'); return; }
@@ -584,7 +600,7 @@
       if (ME.staff) kids.push(el('div', { style: 'margin-top:10px;display:flex;gap:8px;flex-wrap:wrap' }, [
         el('button', { class: 'sm-btn light small', text: p.pinned ? 'إلغاء التثبيت' : 'تثبيت', onclick: function () { sb.from('posts').update({ pinned: !p.pinned }).eq('id', p.id).then(function () { reload(); }); } }),
         el('button', { class: 'sm-btn light small', text: p.comments_open ? 'قفل التعليقات' : 'فتح التعليقات', onclick: function () { sb.from('posts').update({ comments_open: !p.comments_open }).eq('id', p.id).then(function () { reload(); }); } }),
-        el('button', { class: 'sm-btn red small', text: 'حذف', onclick: function () { if (confirm('تحذف المنشور ده؟')) sb.from('posts').delete().eq('id', p.id).then(function () { reload(); }); } })]));
+        el('button', { class: 'sm-btn red small', text: 'حذف', onclick: function () { askConfirm('تحذف المنشور ده؟', true).then(function (ok) { if (ok) sb.from('posts').delete().eq('id', p.id).then(function () { reload(); }); }); } })]));
       kids.push(commentsBox(p));
       return el('article', { class: 'sm-post' + (p.pinned ? ' pinned' : '') }, kids);
     }
@@ -729,10 +745,12 @@
           if (!x.data.length) { pendBox.appendChild(el('p', { class: 'sm-empty', text: 'مفيش طلبات جديدة.' })); return; }
           if (x.data.length > 1) {
             var all = el('button', { class: 'sm-btn light small', text: 'قبول الكل (' + x.data.length + ')', onclick: function () {
-              if (!confirm('تقبل كل الطلبات (' + x.data.length + ')؟')) return;
+              askConfirm('تقبل كل الطلبات (' + x.data.length + ')؟').then(function (okA) {
+              if (!okA) return;
               all.disabled = true; var i = 0;
               var next = function () { if (i >= x.data.length) { toast('تم قبول الكل'); loadPending(); return; } sb.rpc('admin_set_approved', { uid: x.data[i].id, on_: true }).then(function () { i++; next(); }); };
               next();
+              });
             } });
             pendBox.appendChild(el('div', { style: 'margin-bottom:8px' }, [all]));
           }
@@ -785,7 +803,7 @@
         var banB = el('button', { class: 'sm-btn red small', text: isBan ? 'فك الحظر' : 'حظر من الموقع' });
         banB.addEventListener('click', function (ev) {
           ev.stopPropagation();
-          if (!isBan && !confirm('تحظر ' + (u.name || 'الحساب ده') + ' من الموقع كله؟ مش هيقدر يدخل ولا يشوف أي حاجة.')) return;
+          var doBan = function () {
           banB.disabled = true;
           sb.rpc('admin_set_banned', { uid: u.id, on_: !isBan }).then(function (x) {
             banB.disabled = false;
@@ -797,6 +815,9 @@
             if (chip) chip.style.display = isBan ? 'inline-block' : 'none';
             toast(isBan ? 'اتحظر من الموقع' : 'اتفك الحظر');
           });
+          };
+          if (!isBan) askConfirm('تحظر ' + (u.name || 'الحساب ده') + ' من الموقع كله؟ مش هيقدر يدخل ولا يشوف أي حاجة.', true).then(function (ok) { if (ok) doBan(); });
+          else doBan();
         });
         r.appendChild(banB);
         if (ME.admin) {
@@ -837,7 +858,8 @@
         var rstB = el('button', { class: 'sm-btn light small', text: '🔑 باسورد جديدة إجباري' });
         rstB.addEventListener('click', function (ev) {
           ev.stopPropagation();
-          if (!confirm('لما تدوس موافق، ' + (u.name || 'الحساب ده') + ' هيطلع من كل أجهزته، وأول ما يدخل تاني الموقع هيطلب منه يعيّن باسورد جديدة قبل ما يشوف أي حاجة.')) return;
+          askConfirm('لما تدوس موافق، ' + (u.name || 'الحساب ده') + ' هيطلع من كل أجهزته، وأول ما يدخل تاني الموقع هيطلب منه يعيّن باسورد جديدة قبل ما يشوف أي حاجة.').then(function (okR) {
+          if (!okR) return;
           askPassword('كلمة سر الأدمن: إجبار على باسورد جديدة').then(function (pw) {
             if (!pw) return;
             sb.rpc('admin_force_password_reset', { p_uid: u.id, p_password: pw }).then(function (x) {
@@ -846,13 +868,16 @@
               toast('اتفعّل: هيتطلب منه باسورد جديدة عند الدخول 🔑');
             });
           });
+          });
         });
         r.appendChild(rstB);
         var delB = el('button', { class: 'sm-btn red small', text: '🗑 حذف نهائي' });
         delB.addEventListener('click', function (ev) {
           ev.stopPropagation();
-          if (!confirm('حذف نهائي لـ ' + (u.name || 'الحساب ده') + '؟\n\nده بيمسح الحساب كله: بياناته وإجاباته وتعليقاته ومنشوراته. مش هيعرف يدخل تاني إلا لو سجّل من الأول وحصل على قبول جديد.\n(الحظر بيمنع الدخول بس — الحذف بيمسح الحساب نهائيًا ومش بيتراجع عنه)')) return;
-          if (!confirm('متأكد ١٠٠٪؟ اضغط موافق للحذف النهائي.')) return;
+          askConfirm('حذف نهائي لـ ' + (u.name || 'الحساب ده') + '؟\n\nده بيمسح الحساب كله: بياناته وإجاباته وتعليقاته ومنشوراته. مش هيعرف يدخل تاني إلا لو سجّل من الأول وحصل على قبول جديد.\n(الحظر بيمنع الدخول بس — الحذف بيمسح الحساب نهائيًا ومش بيتراجع عنه)', true).then(function (ok1) {
+          if (!ok1) return;
+          askConfirm('متأكد ١٠٠٪؟ دوس موافق للحذف النهائي.', true).then(function (ok2) {
+          if (!ok2) return;
           askPassword('كلمة سر الأدمن: تأكيد الحذف النهائي').then(function (pw) {
             if (!pw) return;
             delB.disabled = true;
@@ -863,6 +888,8 @@
               toast('اتحذف الحساب نهائيًا');
               load(true);
             });
+          });
+          });
           });
         });
         r.appendChild(delB);

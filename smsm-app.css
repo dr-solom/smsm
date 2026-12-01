@@ -126,3 +126,7 @@ body.sm-page { margin: 0; min-height: 100vh; background: repeating-linear-gradie
 
 /* keep hero kicker clear of the stamp on phones (20261201e) */
 @media(max-width:640px){.bm-hero .bm-kicker{padding-inline-end:90px}}
+
+/* no blue tap flash on touch, themed text selection instead of the browser blue */
+* { -webkit-tap-highlight-color: transparent; }
+::selection { background: #ffe9a8; color: #26303a; }
