@@ -104,14 +104,7 @@
     if (!AR.test(text)) {
       d.style.direction = 'ltr'; d.style.textAlign = 'left'; d.style.unicodeBidi = 'isolate'; d.textContent = text; return d;
     }
-    d.style.direction = 'rtl'; d.style.textAlign = 'right';
-    var last = 0, m; RUN.lastIndex = 0;
-    while ((m = RUN.exec(text)) !== null) {
-      if (m.index > last) d.appendChild(document.createTextNode(text.slice(last, m.index)));
-      var b = document.createElement('bdi'); b.setAttribute('dir', 'ltr'); b.style.unicodeBidi = 'isolate';
-      b.textContent = m[0]; d.appendChild(b); last = m.index + m[0].length;
-    }
-    if (last < text.length) d.appendChild(document.createTextNode(text.slice(last)));
+    d.style.direction = 'rtl'; d.style.textAlign = 'right'; d.textContent = text;
     return d;
   }
   function build(entry, panel, hit) {
