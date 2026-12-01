@@ -44,6 +44,7 @@
   }
 
   /* ---------- 2) المقاطع الرياضية ---------- */
+  function isOpTok(v) { return /^[=+\u00F7\u00D7\u2212\u2013\/*\-]+$/.test(v); }
   function isMathTok(v) { return MATHTOK.test(v) && /[A-Za-z0-9]/.test(v); }
   function wrapMath(node) {
     var text = node.nodeValue;
@@ -55,7 +56,12 @@
     while (i < toks.length) {
       if (isMathTok(toks[i][2])) {
         var j = i;
-        while (j + 1 < toks.length && isMathTok(toks[j + 1][2])) j++;
+        var last = i;
+        while (j + 1 < toks.length && (isMathTok(toks[j + 1][2]) || isOpTok(toks[j + 1][2]))) {
+          j++;
+          if (isMathTok(toks[j][2])) last = j;
+        }
+        j = last;
         var s = toks[i][0], e = toks[j][1], v = text.slice(s, e);
         if (OPS.test(v) && /\d/.test(v) && (/=/.test(v) || j > i)) {
           while (e > s && /[.،:;]/.test(text.charAt(e - 1))) e--;
