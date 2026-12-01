@@ -13,7 +13,7 @@
     '.lc-btn[data-open="1"]{background:rgba(31,107,79,.14)}',
     '.lc-panel{margin:8px 0 6px;border:1.5px solid rgba(42,33,24,.35);border-radius:14px;background:#fff;padding:12px 14px;direction:rtl}',
     '.lc-h{font-weight:900;font-size:15px;margin:0 0 8px}',
-    '.lc-f{direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.9;background:#fbf6e6;border:1.5px dashed rgba(31,107,79,.5);border-radius:10px;padding:8px 10px;margin:0 0 10px;overflow-x:auto;white-space:pre-wrap}',
+    '.lc-f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;line-height:1.9;background:#fbf6e6;border:1.5px dashed rgba(31,107,79,.5);border-radius:10px;padding:8px 10px;margin:0 0 10px;overflow-x:auto;white-space:pre-wrap}',
     '.lc-sub{font-weight:900;font-size:13px;color:#1f6b4f;margin:10px 0 4px}',
     '.lc-sym{margin:0;padding:0;list-style:none}',
     '.lc-sym li{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:14px;line-height:1.6}',
@@ -22,7 +22,7 @@
     '.lc-ex{background:rgba(251,246,230,.75);border-radius:10px;padding:8px 10px;margin-top:8px}',
     '.lc-q{font-size:14px;font-weight:800;line-height:1.7;margin:0 0 6px}',
     '.lc-w{margin:0;padding:0 18px 0 0;list-style:none}',
-    '.lc-w li{font-size:13.5px;line-height:1.9;padding:2px 0;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace}',
+    '.lc-w li{font-size:13.5px;line-height:1.9;padding:2px 0}',
     '.lc-a{font-size:14px;font-weight:800;line-height:1.7;margin:6px 0 0;color:#1f6b4f}'
   ].join('');
   document.head.appendChild(css);
@@ -80,12 +80,29 @@
     });
     box.appendChild(b);
   }
+  var AR = /[\u0600-\u06FF]/;
+  var RUN = /[A-Za-z0-9_=+\u2212\u00D7\u00F7<>][^\u0600-\u06FF]*[A-Za-z0-9_%]|[A-Za-z0-9_]/g;
+  /* سطر فيه عربي: اتجاه RTL، وكل مقطع لاتيني/رياضي معزول LTR عشان ترتيبه يفضل زي ما هو */
+  function line(tag, text, cls) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (!AR.test(text)) { n.style.direction = 'ltr'; n.style.textAlign = 'left'; n.textContent = text; return n; }
+    n.style.direction = 'rtl'; n.style.textAlign = 'right';
+    var last = 0, m; RUN.lastIndex = 0;
+    while ((m = RUN.exec(text)) !== null) {
+      if (m.index > last) n.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var b = document.createElement('bdi'); b.setAttribute('dir', 'ltr'); b.style.unicodeBidi = 'isolate';
+      b.textContent = m[0]; n.appendChild(b); last = m.index + m[0].length;
+    }
+    if (last < text.length) n.appendChild(document.createTextNode(text.slice(last)));
+    return n;
+  }
   function build(entry, panel, hit) {
     panel.innerHTML = '';
     panel.appendChild(el('p', 'lc-h', 'القانون بالتفصيل: ' + entry.t));
     var abox = el('div'); panel.appendChild(abox);
     var f = el('div', 'lc-f');
-    f.textContent = (entry.f || []).join('\n');
+    (entry.f || []).forEach(function (t) { f.appendChild(line('div', t)); });
     panel.appendChild(f);
     if (entry.sym && entry.sym.length) {
       panel.appendChild(el('div', 'lc-sub', 'كل رمز معناه إيه'));
@@ -107,7 +124,7 @@
       var box = el('div', 'lc-ex');
       box.appendChild(el('p', 'lc-q', entry.ex.q || ''));
       var ol = el('ul', 'lc-w');
-      (entry.ex.work || []).forEach(function (w) { ol.appendChild(el('li', null, w)); });
+      (entry.ex.work || []).forEach(function (w) { ol.appendChild(line('li', w)); });
       box.appendChild(ol);
       box.appendChild(el('p', 'lc-a', entry.ex.a || ''));
       panel.appendChild(box);
