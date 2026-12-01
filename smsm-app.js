@@ -298,9 +298,16 @@
     document.addEventListener('click', function () { if (menu) { menu.remove(); menu = null; } });
     document.body.appendChild(fab);
   }
+  var APK_URL = 'https://github.com/dr-solom/smsm/releases/latest/download/SMSM.apk';
+  function apkBtn() {
+    var a = el('a', { class: 'sm-btn', href: APK_URL, 'aria-label': 'تحميل تطبيق SMSM للأندرويد' });
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" style="flex:0 0 18px"><rect x="6.2" y="2.2" width="11.6" height="19.6" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.6v5.6m0 0-2.5-2.5M12 13.2l2.5-2.5M9.4 18.2h5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>حمّل التطبيق</span>';
+    return a;
+  }
   function homeRow() {
     var hero = $('.wl-hero'); if (!hero) return;
     var row = el('div', { class: 'smx sm-home-row' }, [
+      apkBtn(),
       el('a', { class: 'sm-btn', href: BASE + 'forum/', text: '📢 منتدى محاسبين' }),
       el('a', { class: 'sm-btn red', href: BASE + 'mistakes/', text: '⚠️ خد بالك يا محاسب هتقع فيها' }),
       ME.staff ? el('a', { class: 'sm-btn light', href: BASE + 'admin/', text: ME.admin ? '🛠 لوحة الأدمن' : '🛠 لوحة المشرف' }) : null]);

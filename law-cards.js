@@ -18,6 +18,9 @@
     '.lc-sym{margin:0;padding:0;list-style:none}',
     '.lc-sym li{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:14px;line-height:1.6}',
     '.lc-sym b{direction:ltr;min-width:44px;color:#1f6b4f;font-family:ui-monospace,Menlo,Consolas,monospace}',
+    '.lc-fa{font-family:inherit;font-size:15px;line-height:1.9;white-space:normal;direction:rtl;text-align:right}',
+    '.lc-an{direction:rtl;min-width:0;flex:0 0 32%;font-family:inherit;font-weight:900;color:#1f6b4f}',
+    '.lc-cond{margin:0;padding:0 18px 0 0;font-size:14px;line-height:1.7;list-style:disc}',
     '.lc-use{font-size:14px;line-height:1.7;margin:0}',
     '.lc-ex{background:rgba(251,246,230,.75);border-radius:10px;padding:8px 10px;margin-top:8px}',
     '.lc-q{font-size:14px;font-weight:800;line-height:1.7;margin:0 0 6px}',
@@ -139,19 +142,28 @@
     panel.innerHTML = '';
     panel.appendChild(el('p', 'lc-h', 'القانون بالتفصيل: ' + entry.t));
     var abox = el('div'); panel.appendChild(abox);
-    var f = el('div', 'lc-f');
+    if (entry.fl) panel.appendChild(el('div', 'lc-sub', entry.fl));
+    var f = el('div', 'lc-f' + (entry.fl ? ' lc-fa' : ''));
     (entry.f || []).forEach(function (t) { f.appendChild(line('div', t, null, true)); });
     panel.appendChild(f);
     if (entry.sym && entry.sym.length) {
-      panel.appendChild(el('div', 'lc-sub', 'كل رمز معناه إيه'));
+      panel.appendChild(el('div', 'lc-sub', entry.sl || 'كل رمز معناه إيه'));
       var ul = el('ul', 'lc-sym');
       entry.sym.forEach(function (s) {
         var li = document.createElement('li');
-        li.appendChild(el('b', null, s[0]));
+        var bb = el('b', null, s[0]);
+        if (entry.sl) bb.className = 'lc-an';
+        li.appendChild(bb);
         li.appendChild(el('span', null, s[1]));
         ul.appendChild(li);
       });
       panel.appendChild(ul);
+    }
+    if (entry.cond && entry.cond.length) {
+      panel.appendChild(el('div', 'lc-sub', entry.cl || 'شروطها'));
+      var cu = el('ul', 'lc-cond');
+      entry.cond.forEach(function (c) { var li = document.createElement('li'); li.appendChild(block(c)); cu.appendChild(li); });
+      panel.appendChild(cu);
     }
     if (entry.use) {
       panel.appendChild(el('div', 'lc-sub', 'امتى تستخدمه'));
