@@ -186,25 +186,48 @@
     shell(kids);
   }
 
+  function typeCount(c) {
+    var n = 0;
+    if (ST.types.tf) n += c.counts.tf || 0;
+    if (ST.types.mcq) n += c.counts.mcq || 0;
+    if (ST.types.essay && !NOESSAY[BOOK]) n += c.counts.essay || 0;
+    return n;
+  }
+  function poolTotal() {
+    var t = 0;
+    IDX.chapters.forEach(function (c) { if (CX[c.id] || ST.sel[c.id] === false) return; t += typeCount(c); });
+    return t;
+  }
+
   function renderBuilder() {
     var kids = [header('اختار الفصول وعدد الأسئلة، والسؤال بيتجمّع لوحده.')];
     var box = el('div', { class: 'exm-card' }, [el('h2', { text: 'إعداد الامتحان' })]);
     var chBox = el('div');
     IDX.chapters.forEach(function (c) {
       if (CX[c.id]) return;
-      if (!c.counts.all) return;
+      var avail = typeCount(c);
       if (ST.sel[c.id] === undefined) ST.sel[c.id] = true;
       var cb = el('input', { type: 'checkbox' });
-      cb.checked = ST.sel[c.id] !== false;
-      cb.addEventListener('change', function () { ST.sel[c.id] = cb.checked; });
-      chBox.appendChild(el('div', { class: 'exm-ch' + (cb.checked ? ' on' : '') }, [
+      cb.checked = avail > 0 && ST.sel[c.id] !== false;
+      cb.disabled = !avail;
+      cb.addEventListener('change', function () { ST.sel[c.id] = cb.checked; refreshCountSel(); });
+      chBox.appendChild(el('div', { class: 'exm-ch' + (cb.checked ? ' on' : ''), style: avail ? null : 'opacity:.45' }, [
         el('label', {}, [cb, String(c.n) + '. ' + c.label]),
-        el('span', { class: 'n', text: c.counts.all + ' سؤال' })
+        el('span', { class: 'n', text: avail + ' سؤال' })
       ]));
     });
     box.appendChild(chBox);
     var countSel = el('select', { class: 'exm-btn light small', style: 'min-height:38px;padding:2px 10px' });
-    [10, 15, 20, 30, 40, 50].forEach(function (n) { var o = el('option', { value: n, text: n + ' سؤال' }); if (n === ST.count) o.selected = true; countSel.appendChild(o); });
+    var opts = [10, 15, 20, 30, 40, 50];
+    function refreshCountSel() {
+      var total = poolTotal();
+      var enabled = opts.filter(function (n) { return n <= total; });
+      if (!enabled.length) enabled = [opts[0]];
+      if (enabled.indexOf(ST.count) < 0) ST.count = enabled[enabled.length - 1];
+      countSel.innerHTML = '';
+      opts.forEach(function (n) { var o = el('option', { value: n, text: n + ' سؤال' }); if (enabled.indexOf(n) < 0) o.disabled = true; if (n === ST.count) o.selected = true; countSel.appendChild(o); });
+    }
+    refreshCountSel();
     countSel.addEventListener('change', function () { ST.count = Number(countSel.value); });
     var diffSel = el('select', { class: 'exm-btn light small', style: 'min-height:38px;padding:2px 10px' });
     [['0', 'كل المستويات'], ['1', 'سهل بس'], ['2', 'متوسط بس'], ['3', 'صعب بس']].forEach(function (p) { var o = el('option', { value: p[0], text: p[1] }); if (Number(p[0]) === ST.diff) o.selected = true; diffSel.appendChild(o); });
@@ -214,7 +237,7 @@
     [['tf', 'صح / غلط'], ['mcq', 'اختيار من متعدد'], ['essay', 'مقالي']].forEach(function (t) {
       if (t[0] === 'essay' && NOESSAY[BOOK]) return;
       var cb = el('input', { type: 'checkbox' }); cb.checked = ST.types[t[0]] !== false;
-      cb.addEventListener('change', function () { ST.types[t[0]] = cb.checked; });
+      cb.addEventListener('change', function () { ST.types[t[0]] = cb.checked; renderBuilder(); });
       typeBox.appendChild(el('label', { class: 'exm-chip', style: 'padding:6px 10px;cursor:pointer' }, [cb, ' ' + t[1]]));
     });
     box.appendChild(el('div', { class: 'exm-muted', style: 'margin-top:10px', text: 'نوع الأسئلة' }));
@@ -238,7 +261,7 @@
   }
 
   function startExam() {
-    var chosen = IDX.chapters.filter(function (c) { return ST.sel[c.id] !== false && !CX[c.id] && c.counts.all; });
+    var chosen = IDX.chapters.filter(function (c) { return ST.sel[c.id] !== false && !CX[c.id] && typeCount(c) > 0; });
     if (!chosen.length) { toast('اختار فصل واحد على الأقل.'); return; }
     Promise.all(chosen.map(loadShard)).then(function (lists) {
       var pool = [];
