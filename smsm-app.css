@@ -123,3 +123,6 @@ body.sm-page { margin: 0; min-height: 100vh; background: repeating-linear-gradie
 
 /* keep hero title/sub clear of the red margin line on phones (20261201d) */
 @media(max-width:640px){.bm-hero .bm-title,.bm-hero .bm-sub-hero{padding-inline-start:26px}}
+
+/* keep hero kicker clear of the stamp on phones (20261201e) */
+@media(max-width:640px){.bm-hero .bm-kicker{padding-inline-end:90px}}
