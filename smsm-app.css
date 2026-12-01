@@ -117,3 +117,6 @@ body.sm-page { margin: 0; min-height: 100vh; background: repeating-linear-gradie
 .mc-table{min-width:0}
 .mc-table td:first-child,.mc-table th:first-child{white-space:nowrap}
 .mc-table th,.mc-table td{padding-inline:7px;overflow-wrap:break-word}
+
+/* microeconomics study: use full phone width under 640px (20261201c) */
+@media(max-width:640px){.mc-root{padding-inline-start:12px;padding-inline-end:10px}.mc-root:before{inset-inline-start:6px}}
