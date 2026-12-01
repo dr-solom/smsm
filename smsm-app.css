@@ -120,3 +120,6 @@ body.sm-page { margin: 0; min-height: 100vh; background: repeating-linear-gradie
 
 /* microeconomics study: use full phone width under 640px (20261201c) */
 @media(max-width:640px){.mc-root{padding-inline-start:12px;padding-inline-end:10px}.mc-root:before{inset-inline-start:6px}}
+
+/* keep hero title/sub clear of the red margin line on phones (20261201d) */
+@media(max-width:640px){.bm-hero .bm-title,.bm-hero .bm-sub-hero{padding-inline-start:26px}}
