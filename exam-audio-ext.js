@@ -8,7 +8,7 @@
   var m = /\/smsm\/([\w-]+)\/exam/.exec(location.pathname); if (!m) return;
   var BOOK = m[1];
   var BASE = 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/' + BOOK + '/';
-  var MAP = null, READY = {}, loading = false, cur = null, curBtn = null;
+  var MAP = null, READY = {}, PARTS = {}, loading = false, cur = null, curBtn = null;
 
   function norm(t) {
     return String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[إأآا]/g, 'ا')
@@ -27,7 +27,8 @@
       '.exa-fb.no{border-color:#a4482c;background:rgba(164,72,44,.10)}',
       '.exa-fb h5{margin:0 0 6px;font-size:15px;font-weight:800}',
       '.exa-fb p{margin:4px 0 0}',
-      '.exa-play{display:inline-flex;align-items:center;gap:6px;margin:8px 0 0;padding:5px 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer;opacity:.9}',
+      '.exa-play{display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;max-width:100%;box-sizing:border-box;margin:12px 0 2px;padding:7px 16px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer;opacity:.9;float:none;clear:both;position:relative;z-index:1}',
+      '.exa-play-row{display:block;clear:both;width:100%;margin:0;padding:0}',
       '.exa-play[data-on="1"]{background:rgba(31,107,79,.15)}'
     ].join('');
     document.head.appendChild(s);
@@ -38,6 +39,11 @@
     if (curBtn) { curBtn.dataset.on = '0'; curBtn.textContent = curBtn.dataset.lbl; }
     cur = null; curBtn = null;
   }
+  function urls(id) {
+    var list = PARTS[id];
+    if (list && list.length) return list.map(function (x) { var c = /-c(\d+)-/.exec(x); return c ? BASE + 'ch' + c[1] + '/' + x + '.mp3' : ''; }).filter(Boolean);
+    var u = clipUrl(id); return u ? [u] : [];
+  }
   function playBtn(id) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'exa-play'; b.dataset.lbl = '🔊 اسمع الشرح'; b.textContent = b.dataset.lbl;
@@ -45,10 +51,16 @@
       e.stopPropagation(); e.preventDefault();
       if (curBtn === b) { stop(); return; }
       stop();
-      var u = clipUrl(id); if (!u) return;
-      cur = new Audio(u); curBtn = b; b.dataset.on = '1'; b.textContent = '⏹ إيقاف';
-      cur.onended = stop; cur.onerror = stop;
-      try { cur.play().catch(stop); } catch (e2) { stop(); }
+      var list = urls(id); if (!list.length) return;
+      curBtn = b; b.dataset.on = '1'; b.textContent = '⏹ إيقاف';
+      var n = 0;
+      var next = function () {
+        if (n >= list.length) { stop(); return; }
+        cur = new Audio(list[n++]);
+        cur.onended = next; cur.onerror = next;
+        try { cur.play().catch(next); } catch (e2) { next(); }
+      };
+      next();
     });
     return b;
   }
@@ -58,7 +70,7 @@
     if (MAP || loading) return; loading = true;
     fetch('/smsm/' + BOOK + '/study-audio/ready-q.json', { cache: 'no-cache' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { (j && j.ids || []).forEach(function (i) { READY[i] = 1; }); })
+      .then(function (j) { (j && j.ids || []).forEach(function (i) { READY[i] = 1; }); if (j && j.parts) PARTS = j.parts; })
       .catch(function () {})
       .then(function () { return fetch('/smsm/banks/' + BOOK + '/index.json', { cache: 'no-cache' }); })
       .then(function (r) { return r.ok ? r.json() : null; })
@@ -102,8 +114,18 @@
       var qEl = scope ? scope.querySelector(QTEXT) : null; if (!qEl) return;
       var q = MAP[norm(qEl.textContent)]; if (!q) return;
       w.dataset.exa = q.id;
-      if (READY[q.id]) w.appendChild(playBtn(q.id));
+      if (!(READY[q.id] || (PARTS[q.id] && PARTS[q.id].length))) return;
+      var btn = playBtn(q.id);
+      var row = document.createElement('div'); row.className = 'exa-play-row'; row.appendChild(btn);
+      try { place(row, w, btn); } catch (e) { w.appendChild(btn); }
     });
+  }
+  function place(row, w, btn) {
+      var host = w;
+      while (host && host !== document.body && getComputedStyle(host).display.indexOf('inline') === 0) host = host.parentNode;
+      if (!host || host === document.body) host = w;
+      if (host.tagName === 'P' || /^(SPAN|B|I|EM|STRONG|SMALL|A|LABEL)$/.test(host.tagName)) host.parentNode.insertBefore(row, host.nextSibling);
+      else host.appendChild(row);
   }
   function boot() { style(); load(); new MutationObserver(function () { scan(); }).observe(document.body, { childList: true, subtree: true }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
