@@ -87,16 +87,21 @@
     var n = document.createElement(tag);
     if (cls) n.className = cls;
     if (whole || !AR.test(text)) { n.appendChild(block(text)); return n; }
-    /* سطر فيه عربي ورياضة: كل مقطع عربي في سطر RTL لوحده وكل مقطع رياضي في بلوك LTR لوحده */
+    /* سطر فيه عربي ورياضة: الكلام العربي في سطر RTL، وأي معادلة فيها = أو ÷ أو × أو − أو ⇒ في بلوك LTR لوحده */
     var parts = text.split(/([\u0600-\u06FF][\u0600-\u06FF\s\u060C\u061B\u061F\u066B]*)/);
-    var segs = [];
+    var cur = null;
+    function flush() { if (cur && cur.childNodes.length) n.appendChild(cur); cur = null; }
+    function open() { if (!cur) { cur = document.createElement('div'); cur.style.direction = 'rtl'; cur.style.textAlign = 'right'; } return cur; }
     parts.forEach(function (p) {
-      var t = p.trim(); if (!t) return;
-      if (AR.test(t)) { segs.push(t); return; }
-      if (!/[A-Za-z0-9=+\u2212\u00D7\u00F7]/.test(t) && segs.length) { segs[segs.length - 1] += t; return; }
-      segs.push(t);
+      if (!p || !p.trim()) { if (p && cur) cur.appendChild(document.createTextNode(p)); return; }
+      if (AR.test(p)) { open().appendChild(document.createTextNode(p)); return; }
+      if (/[=+\u2212\u00D7\u00F7\u21D2]/.test(p)) { flush(); n.appendChild(block(p.trim())); return; }
+      var m = p.match(/^(\s*)(.*?)(\s*)$/);
+      var d = open(); if (m[1]) d.appendChild(document.createTextNode(m[1]));
+      var bd = document.createElement('bdi'); bd.setAttribute('dir', 'ltr'); bd.style.unicodeBidi = 'isolate'; bd.textContent = m[2]; d.appendChild(bd);
+      if (m[3]) d.appendChild(document.createTextNode(m[3]));
     });
-    segs.forEach(function (t) { n.appendChild(block(t)); });
+    flush();
     return n;
   }
   function block(text) {
