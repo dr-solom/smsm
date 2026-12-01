@@ -14,7 +14,6 @@
     while (p && p !== document.body) {
       if (SKIP[p.tagName]) return true;
       if (p.tagName === 'BDI' && p.getAttribute('dir') === 'ltr') return true;
-      if (p.getAttribute && p.getAttribute('dir') === 'ltr') return true;
       p = p.parentNode;
     }
     return false;
