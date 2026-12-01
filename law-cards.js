@@ -160,7 +160,7 @@
     busy = false;
   }
   function start() {
-    fetch('/smsm/' + BOOK + '/study-audio/laws.json?v=2')
+    fetch('/smsm/' + BOOK + '/study-audio/laws.json?v=3', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (r) {
         if (!r || !r.ok) throw new Error('no laws.json for this book');
@@ -168,7 +168,7 @@
       })
       .then(function (j) {
         DATA = j || {};
-        fetch('/smsm/' + BOOK + '/study-audio/ready-law.json?v=2').then(function (r) { return r.ok ? r.json() : null; }).then(function (k) { LAWS = (k && k.ids) ? {} : null; if (k && k.ids) k.ids.forEach(function (i) { LAWS[i] = 1; }); apply(); }).catch(function () {});
+        fetch('/smsm/' + BOOK + '/study-audio/ready-law.json?v=3', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (k) { LAWS = (k && k.ids) ? {} : null; if (k && k.ids) k.ids.forEach(function (i) { LAWS[i] = 1; }); apply(); }).catch(function () {});
         apply();
         new MutationObserver(function () { apply(); }).observe(document.body, { subtree: true, childList: true });
       })
