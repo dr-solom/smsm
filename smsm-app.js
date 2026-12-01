@@ -53,7 +53,17 @@
   }
   function toast(t) { var d = el('div', { class: 'smx sm-toast', text: t }); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2600); }
 
-  if (!window.supabase) { console.warn('smsm: lib missing'); return; }
+  if (!window.supabase) {   /* app lib blocked/failed: keep the page hidden, offer a reload instead of exposing content */
+    console.warn('smsm: lib missing');
+    var nf = el('div', { id: 'smsm-gate', class: 'smx' });
+    var nfc = el('div', { class: 'sm-card' });
+    nfc.appendChild(el('div', { class: 'sm-stamp', text: 'كلية التجارة' }));
+    nfc.appendChild(el('h1', { text: 'الصفحة ما اتحمّلتش كاملة' }));
+    nfc.appendChild(el('p', { class: 'sm-muted', text: 'جزء من الموقع ماوصلش، غالبًا بسبب النت أو حاجب إعلانات. حدّث الصفحة وانت على نت كويس.' }));
+    nfc.appendChild(el('button', { class: 'sm-btn block', text: 'حدّث الصفحة', onclick: function () { location.reload(); } }));
+    nf.appendChild(nfc); document.body.appendChild(nf);
+    return;
+  }
   var sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'smsm-auth' } });
   var ME = null; // {id,name,avatar_url,admin}
   window.__smsmApi = { sb: sb, cfg: CFG, base: BASE, subjects: SUBJECTS, me: function () { return ME; } };
@@ -1210,7 +1220,7 @@
   }
 
   /* ---------- boot ---------- */
-  function skReady() { try { window.dispatchEvent(new Event('smsm:ready')); } catch (e) {} }
+  function skReady() { try { document.documentElement.classList.remove('smsm-pre'); window.dispatchEvent(new Event('smsm:ready')); } catch (e) {} }
   function isAuthErr(e) {
     var st = e && (e.status || e.code), m = ((e && (e.message || e.error_description)) || '').toLowerCase();
     return st === 401 || st === 403 || st === 'PGRST301' || /jwt|refresh token|not authenticated|invalid claim|user not found/.test(m);

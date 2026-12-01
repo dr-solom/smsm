@@ -3,6 +3,10 @@
 (function () {
   if (window.__smSkel) return; window.__smSkel = 1;
   var d = document, root = d.documentElement, node = null, gone = false, loaded = false, ready = false;
+  root.classList.add('smsm-pre');
+  var preSt = d.createElement('style'); preSt.id = 'smsm-pre-css';
+  preSt.textContent = 'html.smsm-pre body>*:not(#smsm-skel):not(.smx){display:none!important}';
+  root.appendChild(preSt);   /* content stays hidden until smsm-app removes smsm-pre after an auth decision */
   var css = '#smsm-skel{position:fixed;inset:0;z-index:2147483000;background:#fbf6e6;pointer-events:none;overflow:hidden;opacity:1;transition:opacity .2s ease}' +
     '#smsm-skel.o{opacity:0}#smsm-skel .w{padding:16px;max-width:760px;margin:0 auto;animation:smskp .85s ease-in-out infinite alternate}' +
     '#smsm-skel i{display:block;background:#e6dcbc;border-radius:10px}#smsm-skel .c{border-radius:50%;width:46px;height:46px;flex:none;margin-inline-end:12px}' +
