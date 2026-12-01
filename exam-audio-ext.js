@@ -83,43 +83,6 @@
       }).catch(function () { loading = false; });
   }
 
-  /* ---- exam mode: immediate feedback under the options ---- */
-  function optionIndex(card, opt) {
-    var opts = Array.prototype.slice.call(card.querySelectorAll('.ox-opt'));
-    return opts.indexOf(opt);
-  }
-  function feedback(card, q, chosen) {
-    var old = card.querySelector('.exa-fb'); if (old) old.parentNode.removeChild(old);
-    var a = (typeof q.a === 'number') ? q.a : -1;
-    if (a < 0) return;                       /* essay or unknown key: no judgement */
-    var right = (chosen === a);
-    var box = document.createElement('div');
-    box.className = 'exa-fb ' + (right ? 'ok' : 'no');
-    var h = document.createElement('h5');
-    h.textContent = right ? '✓ إجابة صحيحة' : '✕ إجابة غلط — الصح: ' + String((q.o || [])[a] || '').slice(0, 120);
-    box.appendChild(h);
-    var why = q.why || (q.wrong && q.wrong[chosen]) || '';
-    if (why) { var p = document.createElement('p'); p.textContent = String(why).replace(/\s+/g, ' ').trim(); box.appendChild(p); }
-    box.dataset.qid = q.id;
-    if (READY[q.id]) box.appendChild(playBtn(q.id));
-    var anchor = card.querySelector('.ox-opt:last-of-type');
-    var row = card.querySelector('.ox-row');
-    if (row && row.parentNode === card) card.insertBefore(box, row); else card.appendChild(box);
-    return box;
-  }
-  document.addEventListener('click', function (e) {
-    var opt = e.target && e.target.closest ? e.target.closest('.ox-opt') : null;
-    if (!opt) return;
-    var card = opt.closest('.ox-card'); if (!card) return;
-    if (card.querySelector('.ox-why')) return;      /* review mode: the app already shows it */
-    load(); if (!MAP) return;
-    var qEl = card.querySelector('.ox-q'); if (!qEl) return;
-    var q = MAP[norm(qEl.textContent)]; if (!q) return;
-    var idx = optionIndex(card, opt); if (idx < 0) return;
-    setTimeout(function () { feedback(card, q, idx); }, 30);
-  }, true);
-
-  /* ---- review mode: audio inside the app's own explanation block ---- */
   var QTEXT = '.ox-q, .ex-q-text';           /* org-behavior markup, computer-applications markup */
   var WHY = '.ox-why, .ex-explain';          /* their own explanation blocks */
   function scan() {
