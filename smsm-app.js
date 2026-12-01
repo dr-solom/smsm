@@ -1191,6 +1191,7 @@
     function pushPrompt() {
       var done = ''; try { done = localStorage.getItem('smsm-push') || localStorage.getItem('smsm-push-no') || ''; } catch (e) {}
       if (done || !pushSupported() || Notification.permission === 'denied' || document.querySelector('.sm-pushask')) return;
+      try { localStorage.setItem('smsm-push-no', '1'); } catch (e) {}   /* shown once per device */
       var box = el('div', { class: 'smx sm-overlay sm-pushask' }); var card = el('div', { class: 'sm-card' }); box.appendChild(card);
       card.appendChild(el('h2', { text: '🔔 فعّل إشعارات طلبات التسجيل' }));
       card.appendChild(el('p', { text: 'عشان يوصلك إشعار على الجهاز ده أول ما طالب جديد يسجّل، فعّل الإشعارات. هتدوس "سماح" مرة واحدة بس.' }));
