@@ -86,16 +86,33 @@
   function line(tag, text, cls) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (!AR.test(text)) { n.style.direction = 'ltr'; n.style.textAlign = 'left'; n.textContent = text; return n; }
-    n.style.direction = 'rtl'; n.style.textAlign = 'right';
+    var idx = text.search(/[=A-Za-z0-9(\u2212\u00D7\u00F7+]/);
+    var label = idx > 0 ? text.slice(0, idx).trim() : '';
+    var rest = idx > 0 ? text.slice(idx).trim() : text;
+    if (AR.test(text) && label && rest && AR.test(label)) {
+      /* العنوان العربي في سطر لوحده، والتعبير الرياضي في بلوك منفصل */
+      var l = document.createElement('div'); l.style.direction = 'rtl'; l.style.textAlign = 'right'; l.textContent = label;
+      n.appendChild(l);
+      n.appendChild(block(rest));
+      return n;
+    }
+    n.appendChild(block(text));
+    return n;
+  }
+  function block(text) {
+    var d = document.createElement('div');
+    if (!AR.test(text)) {
+      d.style.direction = 'ltr'; d.style.textAlign = 'left'; d.style.unicodeBidi = 'isolate'; d.textContent = text; return d;
+    }
+    d.style.direction = 'rtl'; d.style.textAlign = 'right';
     var last = 0, m; RUN.lastIndex = 0;
     while ((m = RUN.exec(text)) !== null) {
-      if (m.index > last) n.appendChild(document.createTextNode(text.slice(last, m.index)));
+      if (m.index > last) d.appendChild(document.createTextNode(text.slice(last, m.index)));
       var b = document.createElement('bdi'); b.setAttribute('dir', 'ltr'); b.style.unicodeBidi = 'isolate';
-      b.textContent = m[0]; n.appendChild(b); last = m.index + m[0].length;
+      b.textContent = m[0]; d.appendChild(b); last = m.index + m[0].length;
     }
-    if (last < text.length) n.appendChild(document.createTextNode(text.slice(last)));
-    return n;
+    if (last < text.length) d.appendChild(document.createTextNode(text.slice(last)));
+    return d;
   }
   function build(entry, panel, hit) {
     panel.innerHTML = '';
