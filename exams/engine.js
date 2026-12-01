@@ -188,9 +188,10 @@
 
   function typeCount(c) {
     var n = 0;
-    if (ST.types.tf) n += c.counts.tf || 0;
-    if (ST.types.mcq) n += c.counts.mcq || 0;
-    if (ST.types.essay && !NOESSAY[BOOK]) n += c.counts.essay || 0;
+    var dc = ST.diff && c.dcounts ? c.dcounts[String(ST.diff)] : null;
+    if (ST.types.tf) n += (dc ? dc.tf : c.counts.tf) || 0;
+    if (ST.types.mcq) n += (dc ? dc.mcq : c.counts.mcq) || 0;
+    if (ST.types.essay && !NOESSAY[BOOK]) n += (dc ? dc.essay : c.counts.essay) || 0;
     return n;
   }
   function poolTotal() {
@@ -231,7 +232,7 @@
     countSel.addEventListener('change', function () { ST.count = Number(countSel.value); });
     var diffSel = el('select', { class: 'exm-btn light small', style: 'min-height:38px;padding:2px 10px' });
     [['0', 'كل المستويات'], ['1', 'سهل بس'], ['2', 'متوسط بس'], ['3', 'صعب بس']].forEach(function (p) { var o = el('option', { value: p[0], text: p[1] }); if (Number(p[0]) === ST.diff) o.selected = true; diffSel.appendChild(o); });
-    diffSel.addEventListener('change', function () { ST.diff = Number(diffSel.value); });
+    diffSel.addEventListener('change', function () { ST.diff = Number(diffSel.value); renderBuilder(); });
     box.appendChild(el('div', { class: 'exm-row', style: 'margin-top:12px' }, [countSel, diffSel]));
     var typeBox = el('div', { class: 'exm-row', style: 'margin-top:10px' });
     [['tf', 'صح / غلط'], ['mcq', 'اختيار من متعدد'], ['essay', 'مقالي']].forEach(function (t) {
