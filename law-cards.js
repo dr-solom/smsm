@@ -86,7 +86,7 @@
   function line(tag, text, cls, whole) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (whole || !AR.test(text)) { n.appendChild(block(text)); return n; }
+    if (whole || !AR.test(text) || !/[=+<>\u2212\u00D7\u00F7\u21D2]/.test(text)) { n.appendChild(block(text)); return n; }
     /* سطر فيه عربي ورياضة: جملة عربية طويلة = سطر RTL كامل. المعادلة = بلوك LTR، وأي كلمة أو كلمتين عربي ملزوقين بيها بيتعزلوا جواه */
     var OP = /[=+<>\u2212\u00D7\u00F7\u21D2]/;
     var raw = text.split(/([\u0600-\u06FF][\u0600-\u06FF\s\u060C\u061B\u061F\u066B]*)/).filter(function (p) { return p && p.trim(); });
