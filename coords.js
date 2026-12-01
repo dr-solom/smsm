@@ -44,7 +44,7 @@
   }
 
   /* ---------- 2) المقاطع الرياضية ---------- */
-  function isMathTok(v) { return MATHTOK.test(v); }
+  function isMathTok(v) { return MATHTOK.test(v) && /[A-Za-z0-9]/.test(v); }
   function wrapMath(node) {
     var text = node.nodeValue;
     if (!text || text.length < 3 || !OPS.test(text)) return;
@@ -57,7 +57,7 @@
         var j = i;
         while (j + 1 < toks.length && isMathTok(toks[j + 1][2])) j++;
         var s = toks[i][0], e = toks[j][1], v = text.slice(s, e);
-        if (OPS.test(v) && /\d/.test(v) && /[A-Za-z0-9]/.test(v) && (/=/.test(v) || j > i)) {
+        if (OPS.test(v) && /\d/.test(v) && (/=/.test(v) || j > i)) {
           while (e > s && /[.،:;]/.test(text.charAt(e - 1))) e--;
           if (e - s > 2) spans.push([s, e]);
         }
