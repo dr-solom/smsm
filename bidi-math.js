@@ -1,0 +1,162 @@
+/* رياضيات الأعمال: تصحيح اتجاه المعادلات جوه الجُمل العربية + ترتيب مثال (12) زي الكتاب المطبوع.
+   الـ bundle المترجم مش بنلمسه — كل حاجة بتتظبط بعد الرسم على الـ DOM. */
+(function () {
+  var BOOK = /\/smsm\/([\w-]+)\/study/.exec(location.pathname);
+  BOOK = BOOK ? BOOK[1] : '';
+  if (BOOK !== 'business-math') return;
+
+  var DIGIT = /[0-9\u0660-\u0669\u06F0-\u06F9]/;
+  var OPER = /[=\/\u00F7\u00D7+\u2212]/;               // = / ÷ × + − (الشرطة العادية مش محسوبة)
+  var SUP = '\u00B2\u00B3\u00B9\u2070-\u209F';
+  var RUN = new RegExp('[A-Za-z0-9' + SUP + '\u0394\u03A3\u03C0\u221E\u2212\u00D7\u00F7\u00B7()\\[\\]{}.,+\\/=\u221A\u2264\u2265<>^%\u0660-\u0669\u06F0-\u06F9 ]+', 'g');
+  var START_OK = new RegExp('[A-Za-z0-9' + SUP + '(]');
+  var END_OK = new RegExp('[A-Za-z0-9' + SUP + ')%]');
+  var ELL = /(\.{2,}|\u2026)\s*$/;
+  var SKIP = '[dir="ltr"],bdi,code,pre,input,textarea,select,option,.bm-m,.bm-mb,.bfx-panel,.lc-card';
+
+  var dirCache = new WeakMap();
+  function isRtl(parent) {
+    var v = dirCache.get(parent);
+    if (v === undefined) {
+      v = window.getComputedStyle(parent).direction === 'rtl';
+      dirCache.set(parent, v);
+    }
+    return v;
+  }
+  function countOf(s, ch) {
+    var n = 0;
+    for (var i = 0; i < s.length; i++) if (s.charAt(i) === ch) n++;
+    return n;
+  }
+  // يطلّع المعادلة من نص طويل: يشيل الأطراف الغريبة ويوازن الأقواس
+  function core(raw, start, str) {
+    var a = 0, b = raw.length, ell = false;
+    var e = ELL.exec(raw);
+    if (e) { ell = true; b = e.index + e[1].length; }
+    while (a < b && /\s/.test(raw.charAt(a))) a++;
+    while (a < b && !START_OK.test(raw.charAt(a))) a++;
+    if (!ell) while (b > a && !END_OK.test(raw.charAt(b - 1))) b--;
+    while (b > a && /\s/.test(raw.charAt(b - 1))) b--;
+    var body = raw.slice(a, b);
+    if (!body) return null;
+    var open = countOf(body, '('), close = countOf(body, ')');
+    while (close > open) {
+      if (a > 0 && str.charAt(start + a - 1) === '(') { a--; open++; body = '(' + body; break; }
+      if (body.charAt(body.length - 1) === ')') { body = body.slice(0, -1); b--; close--; }
+      else break;
+    }
+    while (open > close) {
+      if (body.charAt(0) === '(') { body = body.slice(1); a++; open--; }
+      else break;
+    }
+    body = body.replace(/\s+$/, '');
+    if (body.length < 3) return null;
+    if (!DIGIT.test(body) || !OPER.test(body)) return null;
+    return { start: start + a, end: start + b, core: body };
+  }
+
+  // يلفّ كل معادلة جوه جملة عربية في <bdi dir="ltr"> عشان ترتيبها ما يتقلبش
+  function wrapTextNode(node) {
+    var s = node.nodeValue;
+    if (!s || !DIGIT.test(s)) return false;
+    var parent = node.parentNode;
+    if (!parent || parent.nodeType !== 1) return false;
+    if (parent.closest(SKIP)) return false;
+
+    var hits = [], m;
+    RUN.lastIndex = 0;
+    while ((m = RUN.exec(s))) {
+      var h = core(m[0], m.index, s);
+      if (h) hits.push(h);
+    }
+    if (!hits.length) return false;
+    if (!isRtl(parent)) return false;
+
+    var pieces = [], last = 0;
+    for (var i = 0; i < hits.length; i++) {
+      var it = hits[i];
+      pieces.push(document.createTextNode(s.slice(last, it.start)));
+      var bdi = document.createElement('bdi');
+      bdi.dir = 'ltr';
+      bdi.textContent = it.core;
+      pieces.push(bdi);
+      last = it.end;
+    }
+    pieces.push(document.createTextNode(s.slice(last)));
+    var frag = document.createDocumentFragment();
+    for (var k = 0; k < pieces.length; k++) frag.appendChild(pieces[k]);
+    parent.replaceChild(frag, node);
+    return true;
+  }
+
+  function isolate(root) {
+    if (!root || !root.querySelectorAll) return;
+    var nodes = [], walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    while (walker.nextNode()) {
+      var n = walker.currentNode;
+      if (n.nodeValue && DIGIT.test(n.nodeValue)) nodes.push(n);
+    }
+    for (var i = 0; i < nodes.length; i++) {
+      try { wrapTextNode(nodes[i]); } catch (e) {}
+    }
+  }
+
+  // مثال (13): المعادلة كلها — ومعاها "= 2" — في سطر LTR لوحده زي الكتاب
+  function fix13() {
+    var ps = document.querySelectorAll('p:not([data-bmfix])');
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i], t = p.textContent || '';
+      if (t.indexOf('مثال (13)') < 0 || t.indexOf('m = (8') < 0) continue;
+      p.setAttribute('data-bmfix', '13');
+      var par = p.parentNode;
+      if (!par) continue;
+      var head = document.createElement('p');
+      var b = p.querySelector('b');
+      if (b) head.appendChild(b);
+      head.appendChild(document.createTextNode(' النقطتان (1,2) و (4,8):'));
+      var eq = document.createElement('div');
+      eq.className = 'bm-mb';
+      eq.dir = 'ltr';
+      eq.textContent = 'm = (8 \u2212 2) / (4 \u2212 1) = 2';
+      var tail = document.createElement('p');
+      tail.textContent = 'يعني الخط يرتفع وحدتين على المحور الرأسي لكل وحدة على الأفقي.';
+      par.insertBefore(head, p);
+      par.insertBefore(eq, p);
+      par.insertBefore(tail, p);
+      par.removeChild(p);
+    }
+  }
+
+  // مثال (12): البسط والمقام بترتيب الكتاب المطبوع 130,000 − 155,000 على 100 − 150
+  function fix12() {
+    var bs = document.querySelectorAll('div.bm-mb');
+    for (var i = 0; i < bs.length; i++) {
+      var blk = bs[i];
+      if (!/155,000/.test(blk.textContent || '')) continue;
+      var n = blk.querySelector('.bm-fn-n'), d = blk.querySelector('.bm-fn-d');
+      if (!n || !d) continue;
+      if ((n.textContent || '').replace(/\s+/g, ' ').trim().indexOf('130,000') === 0) continue;
+      n.textContent = '130,000 \u2212 155,000';
+      d.textContent = '100 \u2212 150';
+    }
+  }
+
+  var pending = false;
+  function run() {
+    if (pending) return;
+    pending = true;
+    setTimeout(function () {
+      pending = false;
+      try { fix13(); } catch (e) {}
+      try { fix12(); } catch (e) {}
+      try { isolate(document.body); } catch (e) {}
+    }, 60);
+  }
+
+  function start() {
+    run();
+    new MutationObserver(run).observe(document.body, { subtree: true, childList: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
