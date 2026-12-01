@@ -1188,7 +1188,19 @@
         paint(x.data.length, x.data.map(function (u) { return String(u.id); }));
       }, function () {});
     }
-    try { if (pushSupported() && Notification.permission === 'granted' && localStorage.getItem('smsm-push')) enablePush(); } catch (e) {}
+    function pushPrompt() {
+      var done = ''; try { done = localStorage.getItem('smsm-push') || localStorage.getItem('smsm-push-no') || ''; } catch (e) {}
+      if (done || !pushSupported() || Notification.permission === 'denied' || document.querySelector('.sm-pushask')) return;
+      var box = el('div', { class: 'smx sm-overlay sm-pushask' }); var card = el('div', { class: 'sm-card' }); box.appendChild(card);
+      card.appendChild(el('h2', { text: '🔔 فعّل إشعارات طلبات التسجيل' }));
+      card.appendChild(el('p', { text: 'عشان يوصلك إشعار على الجهاز ده أول ما طالب جديد يسجّل، فعّل الإشعارات. هتدوس "سماح" مرة واحدة بس.' }));
+      card.appendChild(el('div', { style: 'display:flex;gap:10px;margin-top:14px;flex-wrap:wrap' }, [
+        el('button', { class: 'sm-btn', type: 'button', text: 'فعّل الإشعارات', onclick: function () { box.remove(); enablePush(); } }),
+        el('button', { class: 'sm-btn light', type: 'button', text: 'مش دلوقتي', onclick: function () { try { localStorage.setItem('smsm-push-no', '1'); } catch (e) {} box.remove(); } })]));
+      document.body.appendChild(box);
+    }
+    window.__smPushPrompt = pushPrompt;
+    try { if (pushSupported() && Notification.permission === 'granted' && localStorage.getItem('smsm-push')) enablePush(); else setTimeout(pushPrompt, 1200); } catch (e) {}
     check(); setInterval(check, 60000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
   }
