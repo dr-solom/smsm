@@ -224,7 +224,7 @@
       if (r[0].error && !ME) throw r[0].error;
       ME = { id: session.user.id, name: p.name, avatar_url: p.avatar_url, phone: p.phone || null, approved: p.approved === true, banned: p.banned === true, admin: r[1].data === 'admin', mod: r[1].data === 'mod', staff: r[1].data === 'admin' || r[1].data === 'mod', perms: (r[2] && r[2].data) || { can_view_phone: false, can_ban: false } };
       try { localStorage.setItem('smsm-me', JSON.stringify(ME)); sessionStorage.setItem('smsm-me', '1'); } catch (e) {}
-      sb.rpc('touch_me');
+      sb.rpc('touch_me').then(function () {}, function () {});
       return ME;
     });
   }
@@ -765,6 +765,14 @@
               el('span', { class: 'sm-chip', text: '×' + u.total + ' مرة' }),
               el('small', { class: 'sm-muted', text: ago(u.last) })
             ]);
+            if (ME.admin) head.appendChild(el('button', { class: 'sm-btn red small', text: 'مسح كل الأخطاء', onclick: function (ev) {
+              ev.stopPropagation();
+              if (!confirm('تمسح كل أخطاء ' + u.name + '؟ مش هتقدر ترجعها.')) return;
+              sb.rpc('admin_delete_mistakes', { p_uid: u.id }).then(function (d) {
+                if (d.error) { toast('ماقدرتش أمسح'); return; }
+                toast('اتمسحت'); loadMistakes(bookFilter || '');
+              });
+            } }));
             var opened = false;
             head.addEventListener('click', function () {
               detail.style.display = opened ? 'none' : 'block';
@@ -783,10 +791,19 @@
                   var parts = k2.split('|');
                   detail.appendChild(el('div', { style: 'margin-top:8px;font-weight:800;font-size:13px', text: (parts[0] ? parts[0] + ' — ' : '') + (parts[2] || parts[1]) }));
                   groups[k2].slice(0, 40).forEach(function (q2) {
-                    detail.appendChild(el('div', { style: 'font-size:13px;padding:4px 0;border-bottom:1px dashed rgba(42,33,24,.2)' }, [
+                    var qkids = [
                       el('div', { text: (q2.q_text || '').slice(0, 160) }),
                       el('small', { class: 'sm-muted', text: '×' + (q2.wrong_times || 0) + ' غلط · ' + (q2.correct ? 'اتصححت' : 'لسه غلط') + ' · ' + ago(q2.last_at) })
-                    ]));
+                    ];
+                    var row = el('div', { style: 'font-size:13px;padding:4px 0;border-bottom:1px dashed rgba(42,33,24,.2)' }, qkids);
+                    if (ME.admin) row.appendChild(el('button', { class: 'sm-btn red small', style: 'margin-top:4px', text: 'مسح السؤال ده', onclick: function () {
+                      if (!confirm('تمسح السؤال ده من أخطاء ' + u.name + '؟')) return;
+                      sb.rpc('admin_delete_mistakes', { p_uid: u.id, p_qhash: q2.qhash }).then(function (d) {
+                        if (d.error) { toast('ماقدرتش أمسح'); return; }
+                        row.remove(); toast('اتمسح');
+                      });
+                    } }));
+                    detail.appendChild(row);
                   });
                 });
               });
@@ -1047,6 +1064,8 @@
     sb.auth.getSession().then(function (r) {
       var s = r.data && r.data.session;
       if (!s) { showGate(); return; }
+      var touch = function () { sb.rpc('touch_me').then(function () {}, function () {}); };
+      touch(); setInterval(touch, 5 * 60 * 1000);
       var pending = loadMe(s);
       pending.then(function () {
         if (ME.banned) { showBanned(); return; }
