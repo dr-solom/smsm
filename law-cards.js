@@ -83,20 +83,20 @@
   var AR = /[\u0600-\u06FF]/;
   var RUN = /[A-Za-z0-9_=+\u2212\u00D7\u00F7<>][^\u0600-\u06FF]*[A-Za-z0-9_%]|[A-Za-z0-9_]/g;
   /* سطر فيه عربي: اتجاه RTL، وكل مقطع لاتيني/رياضي معزول LTR عشان ترتيبه يفضل زي ما هو */
-  function line(tag, text, cls) {
+  function line(tag, text, cls, whole) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
-    var idx = text.search(/[=A-Za-z0-9(\u2212\u00D7\u00F7+]/);
-    var label = idx > 0 ? text.slice(0, idx).trim() : '';
-    var rest = idx > 0 ? text.slice(idx).trim() : text;
-    if (AR.test(text) && label && rest && AR.test(label)) {
-      /* العنوان العربي في سطر لوحده، والتعبير الرياضي في بلوك منفصل */
-      var l = document.createElement('div'); l.style.direction = 'rtl'; l.style.textAlign = 'right'; l.textContent = label;
-      n.appendChild(l);
-      n.appendChild(block(rest));
-      return n;
-    }
-    n.appendChild(block(text));
+    if (whole || !AR.test(text)) { n.appendChild(block(text)); return n; }
+    /* سطر فيه عربي ورياضة: كل مقطع عربي في سطر RTL لوحده وكل مقطع رياضي في بلوك LTR لوحده */
+    var parts = text.split(/([\u0600-\u06FF][\u0600-\u06FF\s\u060C\u061B\u061F\u066B]*)/);
+    var segs = [];
+    parts.forEach(function (p) {
+      var t = p.trim(); if (!t) return;
+      if (AR.test(t)) { segs.push(t); return; }
+      if (!/[A-Za-z0-9=+\u2212\u00D7\u00F7]/.test(t) && segs.length) { segs[segs.length - 1] += t; return; }
+      segs.push(t);
+    });
+    segs.forEach(function (t) { n.appendChild(block(t)); });
     return n;
   }
   function block(text) {
@@ -112,7 +112,7 @@
     panel.appendChild(el('p', 'lc-h', 'القانون بالتفصيل: ' + entry.t));
     var abox = el('div'); panel.appendChild(abox);
     var f = el('div', 'lc-f');
-    (entry.f || []).forEach(function (t) { f.appendChild(line('div', t)); });
+    (entry.f || []).forEach(function (t) { f.appendChild(line('div', t, null, true)); });
     panel.appendChild(f);
     if (entry.sym && entry.sym.length) {
       panel.appendChild(el('div', 'lc-sub', 'كل رمز معناه إيه'));
