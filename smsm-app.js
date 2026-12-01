@@ -251,7 +251,7 @@
       btn.disabled = true; err.style.display = 'none';
       sb.auth.updateUser({ password: a }).then(function (r) {
         if (r.error) { btn.disabled = false; err.textContent = errAr(r.error); err.style.display = 'block'; return; }
-        sb.rpc('clear_my_pw_reset').then(function () { toast('اتغيّرت الباسورد ✅'); setTimeout(function () { location.reload(); }, 400); });
+        sb.rpc('clear_my_pw_reset').then(function () { try { localStorage.removeItem('smsm-me'); sessionStorage.removeItem('smsm-me'); } catch (e) {} toast('اتغيّرت الباسورد ✅'); setTimeout(function () { location.reload(); }, 400); });
       });
     });
     card.appendChild(p1); card.appendChild(p2); card.appendChild(err);
@@ -273,6 +273,7 @@
     var cached = null; try { cached = JSON.parse(localStorage.getItem('smsm-me') || 'null'); } catch (e) {}
     if (cached && cached.id === session.user.id) ME = cached;
     var fresh = false; try { fresh = sessionStorage.getItem('smsm-me') === '1'; } catch (e) {}
+    if (ME && ME.must_reset) fresh = false;   /* a cached reset flag must always be re-checked live */
     if (ME && fresh) return Promise.resolve(ME);
     return Promise.all([
       sb.from('profiles').select('id,name,avatar_url,phone,approved,banned,must_reset_password').eq('id', session.user.id).maybeSingle(),
