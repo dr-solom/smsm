@@ -306,6 +306,22 @@
       el('button', { class: 'exm-btn light small', text: 'إنهاء', onclick: finishExam })
     ]));
     card.appendChild(el('div', { class: 'exm-q', text: q.q }));
+    var hintBox = el('div', { class: 'exm-hint', style: 'display:none' });
+    var hintBtn = el('button', { class: 'exm-btn light small exm-hint-btn', text: '💡 تلميح', onclick: function () {
+      var open = hintBox.style.display !== 'none';
+      if (open) { hintBox.style.display = 'none'; hintBtn.textContent = '💡 تلميح'; return; }
+      if (!hintBox.firstChild) {
+        var isCalc = /\d/.test(q.q || '') && ch.formula;
+        if (isCalc) hintBox.appendChild(el('div', { class: 'exm-hint-law', text: 'القانون: ' + ch.formula }));
+        var ref = 'المعلومة دي من موضوع: ' + (ch.label || ('الفصل ' + ch.n)) + ' (الفصل ' + ch.n + ')';
+        if (q.srcPage) ref += ' — راجع صفحة ' + q.srcPage + ' في الكتاب';
+        hintBox.appendChild(el('div', { class: 'exm-hint-topic', text: ref }));
+      }
+      hintBox.style.display = '';
+      hintBtn.textContent = 'إخفاء التلميح';
+    } });
+    card.appendChild(el('div', { class: 'exm-row', style: 'margin-top:6px' }, [hintBtn]));
+    card.appendChild(hintBox);
     var fb = el('div');
     var answered = false;
 

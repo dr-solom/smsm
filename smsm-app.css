@@ -182,3 +182,9 @@ body.sm-page { margin: 0; min-height: 100vh; background: repeating-linear-gradie
   .sm-wrap, .sm-home-row { max-width: 1280px; }
   html .exm-wrap { max-width: 1240px; }
 }
+
+/* exam question hint */
+.exm-hint{margin-top:8px;background:#fdf3d0;border:2px dashed var(--ink);border-radius:14px;padding:12px 14px;text-align:right}
+.exm-hint-law{font-weight:800;line-height:1.9;margin-bottom:6px}
+.exm-hint-topic{font-size:13px;font-weight:700;opacity:.85;line-height:1.8}
+.exm-hint-btn{margin-inline-start:auto}
