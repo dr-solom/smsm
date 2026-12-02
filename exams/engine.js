@@ -311,8 +311,18 @@
       var open = hintBox.style.display !== 'none';
       if (open) { hintBox.style.display = 'none'; hintBtn.textContent = '💡 تلميح'; return; }
       if (!hintBox.firstChild) {
-        var isCalc = /\d/.test(q.q || '') && ch.formula;
-        if (isCalc) hintBox.appendChild(el('div', { class: 'exm-hint-law', text: 'القانون: ' + ch.formula }));
+        var law = null;
+        if (/\d/.test(q.q || '')) {
+          if (ch.rules) {
+            for (var ri = 0; ri < ch.rules.length && !law; ri++) {
+              var rl = ch.rules[ri];
+              for (var ki = 0; ki < rl.k.length; ki++) {
+                if (rl.k[ki] === '' || (q.q || '').indexOf(rl.k[ki]) > -1) { law = rl.f; break; }
+              }
+            }
+          } else if (ch.formula) law = ch.formula;
+        }
+        if (law) hintBox.appendChild(el('div', { class: 'exm-hint-law', text: 'القانون: ' + law }));
         var ref = 'المعلومة دي من موضوع: ' + (ch.label || ('الفصل ' + ch.n)) + ' (الفصل ' + ch.n + ')';
         if (q.srcPage) ref += ' — راجع صفحة ' + q.srcPage + ' في الكتاب';
         hintBox.appendChild(el('div', { class: 'exm-hint-topic', text: ref }));
