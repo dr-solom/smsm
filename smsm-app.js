@@ -948,8 +948,8 @@
       loadMistakes();
       root.appendChild(mxCard);
 
-      // ---- staff: data analysis - subjects > chapters > students, all collapsible, percentages ----
-      var anLoaded = false;
+      // ---- staff: data analysis v2: rings chart + per-chapter columns + collapsible lists ----
+      var anLoaded = false, anSubs = null, anSel = null, anChFolds = {};
       var anFold = el('div', { style: 'display:none' });
       var anArrow = el('span', { class: 'sm-caret', text: '\u25be' });
       var anHead = el('button', { class: 'sm-fold-head', type: 'button', 'aria-expanded': 'false', onclick: function () {
@@ -960,10 +960,11 @@
         if (!open && !anLoaded) { anLoaded = true; anLoad(); }
       } }, [el('h2', { text: '\u062a\u062d\u0644\u064a\u0644 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a', style: 'margin:0' }), anArrow]);
       var anCard = el('div', { class: 'sm-post' }, [anHead, anFold]);
-      anFold.appendChild(el('p', { class: 'sm-muted', text: '\u062a\u0642\u062f\u0645 \u0627\u0644\u0637\u0644\u0627\u0628 \u0645\u0646 \u0633\u062c\u0644 \u0627\u0644\u0625\u062c\u0627\u0628\u0627\u062a: \u0643\u0644 \u0645\u0627\u062f\u0629 \u0648\u0641\u0635\u0648\u0644\u0647\u0627\u060c \u0648\u0643\u0644 \u0641\u0635\u0644 \u0648\u0646\u0633\u0628\u0629 \u0635\u062d \u0643\u0644 \u0637\u0627\u0644\u0628 \u0641\u064a\u0647. \u0627\u0644\u0646\u0633\u0628 \u0645\u0646 \u0645\u062c\u0645\u0648\u0639 \u0627\u0644\u0625\u062c\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u0633\u062c\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0642\u0639 \u0641\u0642\u0637.' }));
-      var anChart = el('div'), anLists = el('div', { text: '\u062b\u0648\u0627\u0646\u064a...' });
-      anFold.appendChild(anChart); anFold.appendChild(anLists);
+      anFold.appendChild(el('p', { class: 'sm-muted', text: '\u062a\u0642\u062f\u0645 \u0627\u0644\u0637\u0644\u0627\u0628 \u0645\u0646 \u0633\u062c\u0644 \u0627\u0644\u0625\u062c\u0627\u0628\u0627\u062a: \u0627\u0636\u063a\u0637 \u0639\u0644\u0649 \u062d\u0644\u0642\u0629 \u0627\u0644\u0645\u0627\u062f\u0629 \u0644\u0639\u0631\u0636 \u0641\u0635\u0648\u0644\u0647\u0627\u060c \u0648\u0639\u0644\u0649 \u0627\u0644\u0639\u0645\u0648\u062f \u0644\u0639\u0631\u0636 \u0627\u0644\u0637\u0644\u0627\u0628. \u0627\u0644\u0646\u0633\u0628 \u0645\u0646 \u0645\u062c\u0645\u0648\u0639 \u0627\u0644\u0625\u062c\u0627\u0628\u0627\u062a \u0627\u0644\u0645\u0633\u062c\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0642\u0639 \u0641\u0642\u0637.' }));
+      var anChart = el('div'), anCols = el('div'), anLists = el('div', { text: '\u062b\u0648\u0627\u0646\u064a...' });
+      anFold.appendChild(anChart); anFold.appendChild(anCols); anFold.appendChild(anLists);
       function anPct(r, w) { var t = r + w; return t ? Math.round(100 * r / t) : 0; }
+      function anCol(p) { return p >= 75 ? 'var(--green)' : p >= 50 ? '#d9a441' : 'var(--red)'; }
       function anLevel(p) { return p >= 75 ? ['\u0642\u0648\u064a', 'g'] : p >= 50 ? ['\u0645\u062a\u0648\u0633\u0637', ''] : ['\u0636\u0639\u064a\u0641', 'r']; }
       function anBar(pct, label) {
         var fill = el('span', { class: 'sm-anbar-fill' + (pct >= 75 ? ' g' : pct >= 50 ? '' : ' r'), style: 'width:' + pct + '%' });
@@ -978,13 +979,56 @@
           arrow.style.transform = open ? '' : 'rotate(180deg)';
           head.setAttribute('aria-expanded', open ? 'false' : 'true');
         } }, headKids.concat([arrow]));
-        return { head: head, fold: fold };
+        return { head: head, fold: fold, arrow: arrow };
+      }
+      function anRings() {
+        anChart.innerHTML = '';
+        var grid = el('div', { class: 'sm-an-rings' });
+        Object.keys(anSubs).forEach(function (sbj) {
+          var s = anSubs[sbj], pct = anPct(s.rs, s.ws), n = Object.keys(s.students).length;
+          var ring = el('button', { class: 'sm-an-ring' + (anSel === sbj ? ' on' : ''), type: 'button',
+            'aria-label': (MXTITLE[sbj] || sbj) + ' ' + pct + '%',
+            onclick: function () { anSel = sbj; anRings(); anColsRender(); } }, [
+            el('span', { class: 'sm-an-ring-c', style: 'background:conic-gradient(' + anCol(pct) + ' 0 ' + pct + '%, rgba(128,128,128,.18) ' + pct + '% 100%)' }, [el('b', { text: pct + '%' })]),
+            el('span', { class: 'sm-an-ring-t', text: MXTITLE[sbj] || sbj }),
+            el('span', { class: 'sm-muted', text: n + ' \u0637\u0627\u0644\u0628', style: 'font-size:11px' })
+          ]);
+          grid.appendChild(ring);
+        });
+        anChart.appendChild(grid);
+        function leg(c, t) { return el('span', null, [el('i', { style: 'background:' + c }), ' ' + t]); }
+        anChart.appendChild(el('p', { class: 'sm-an-legend' }, [
+          leg('var(--green)', '\u0642\u0648\u064a 75%+'),
+          leg('#d9a441', '\u0645\u062a\u0648\u0633\u0637 50-74%'),
+          leg('var(--red)', '\u0636\u0639\u064a\u0641 \u0623\u0642\u0644 \u0645\u0646 50%')
+        ]));
+      }
+      function anColsRender() {
+        anCols.innerHTML = '';
+        if (!anSel || !anSubs[anSel]) return;
+        var s = anSubs[anSel];
+        anCols.appendChild(el('h3', { text: '\u0641\u0635\u0648\u0644: ' + (MXTITLE[anSel] || anSel), style: 'margin:10px 0 2px' }));
+        var row = el('div', { class: 'sm-an-cols' });
+        s.order.forEach(function (ck) {
+          var c = s.chapters[ck], p = anPct(c.rs, c.ws);
+          var col = el('button', { class: 'sm-an-col', type: 'button', title: c.label + ' ' + p + '%', onclick: function () {
+            var f = anChFolds[anSel + '|' + ck];
+            if (f && f.fold.style.display === 'none') f.head.click();
+            if (f) f.head.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          } }, [
+            el('b', { text: p + '%' }),
+            el('span', { class: 'sm-an-col-track' }, [el('span', { class: 'sm-an-col-fill', style: 'height:' + p + '%;background:' + anCol(p) })]),
+            el('small', { text: c.label })
+          ]);
+          row.appendChild(col);
+        });
+        anCols.appendChild(row);
       }
       function anLoad() {
         sb.rpc('admin_progress_stats').then(function (x) {
           if (x.error) { anLists.innerHTML = ''; anLists.appendChild(el('p', { class: 'sm-empty', text: '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u062d\u0645\u0651\u0644 \u0627\u0644\u062a\u062d\u0644\u064a\u0644.' })); return; }
           var rows = x.data || [];
-          anLists.innerHTML = ''; anChart.innerHTML = '';
+          anLists.innerHTML = ''; anChart.innerHTML = ''; anCols.innerHTML = '';
           if (!rows.length) { anLists.appendChild(el('p', { class: 'sm-empty', text: '\u0644\u0633\u0647 \u0645\u0641\u064a\u0634 \u0625\u062c\u0627\u0628\u0627\u062a \u0645\u0633\u062c\u0644\u0629 \u0645\u0646 \u0627\u0644\u0637\u0644\u0627\u0628.' })); return; }
           var subs = {};
           rows.forEach(function (r) {
@@ -994,22 +1038,14 @@
             if (s.order.indexOf(r.chapter) < 0) s.order.push(r.chapter);
             s.rs += r.right_n; s.ws += r.wrong_n; s.students[r.user_id] = 1;
           });
-          /* chart: one labeled bar per subject - same numbers as the lists below */
-          anChart.appendChild(el('h3', { text: '\u0646\u0633\u0628\u0629 \u0627\u0644\u0635\u062d \u0641\u064a \u0643\u0644 \u0645\u0627\u062f\u0629', style: 'margin:4px 0 8px' }));
-          Object.keys(subs).forEach(function (sbj) {
-            var s = subs[sbj], pct = anPct(s.rs, s.ws), n = Object.keys(s.students).length;
-            anChart.appendChild(el('div', { class: 'sm-anbar-row' }, [
-              el('span', { class: 'sm-anbar-name', text: (MXTITLE[sbj] || sbj) + ' (' + n + ' \u0637\u0627\u0644\u0628)' }),
-              anBar(pct, MXTITLE[sbj] || sbj)
-            ]));
-          });
+          anSubs = subs; anSel = Object.keys(subs)[0];
+          anRings(); anColsRender();
           /* collapsible lists: subject > chapter > student names */
           Object.keys(subs).forEach(function (sbj) {
             var s = subs[sbj], pct = anPct(s.rs, s.ws), n = Object.keys(s.students).length;
             var lv = anLevel(pct);
             var sf = anFold2([
-              el('span', { class: 'sm-anbar-name', text: (MXTITLE[sbj] || sbj) + ' \u2014 ' + n + ' \u0637\u0627\u0644\u0628' }),
-              anBar(pct, MXTITLE[sbj] || sbj),
+              el('span', { class: 'sm-anbar-name', text: (MXTITLE[sbj] || sbj) + ' \u2014 ' + n + ' \u0637\u0627\u0644\u0628 \u00b7 ' + pct + '%' }),
               el('span', { class: 'sm-chip ' + lv[1], text: lv[0] })
             ]);
             s.order.forEach(function (ck) {
@@ -1019,6 +1055,7 @@
                 anBar(cpct, c.label),
                 el('span', { class: 'sm-chip ' + clv[1], text: clv[0] })
               ]);
+              anChFolds[sbj + '|' + ck] = cf;
               c.students.sort(function (a, b) { return anPct(a.right_n, a.wrong_n) - anPct(b.right_n, b.wrong_n); });
               c.students.forEach(function (st) {
                 var sp = anPct(st.right_n, st.wrong_n), slv = anLevel(sp);
