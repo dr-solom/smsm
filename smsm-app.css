@@ -134,3 +134,17 @@ body.sm-page { margin: 0; min-height: 100vh; background: repeating-linear-gradie
 /* collapsible section header (admin students list) */
 .sm-fold-head { display: flex; align-items: center; justify-content: space-between; width: 100%; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; font: inherit; color: inherit; }
 .sm-caret { display: inline-block; transition: transform .15s ease; font-size: 1.05em; line-height: 1; }
+
+/* admin data analysis */
+.sm-anbar-row{display:flex;align-items:center;gap:8px;margin:4px 0}
+.sm-anbar{display:inline-flex;align-items:center;position:relative;height:18px;background:var(--paper2,#eee);border-radius:9px;overflow:hidden;min-width:120px;flex:1;max-width:260px}
+.sm-anbar-fill{display:block;height:100%;background:#d9a441;border-radius:9px}
+.sm-anbar-fill.g{background:#1f6b4f}
+.sm-anbar-fill.r{background:#b0392e}
+.sm-anbar-num{position:absolute;inset-inline-start:8px;font-size:11px;line-height:18px;color:#222;text-shadow:0 0 3px var(--paper,#fff)}
+.sm-anbar-name{font-size:13px;font-weight:700;min-width:120px}
+.sm-an-fold{margin:2px 0;padding:6px 8px}
+.sm-an-sub{border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:6px;margin-top:8px}
+.sm-an-ch{margin-inline-start:10px}
+.sm-an-stu{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-inline-start:26px;padding:4px 0;border-bottom:1px dashed rgba(0,0,0,.06);font-size:13px}
+.sm-an-stu:last-child{border-bottom:none}
