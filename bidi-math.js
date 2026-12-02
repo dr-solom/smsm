@@ -1,11 +1,10 @@
-/* تصحيح اتجاه المعادلات اللي جوه جُمل عربية في صفحات الشرح (اتنين وأربعين: رياضيات الأعمال، المحاسبة،
-   الاقتصاد الجزئي، المدخل للعلوم القانونية، تطبيقات الحاسب، السلوك التنظيمي).
+/* تصحيح اتجاه المعادلات اللي جوه جُمل عربية في صفحات الشرح والامتحانات (الكتب السبعة).
    في رياضيات الأعمال كمان: ترتيب مثال (12) زي الكتاب المطبوع، ومثال (13) في سطر LTR لوحده.
    الـ bundles المترجمة مش بنلمسها — كل حاجة بتتظبط بعد الرسم على الـ DOM. */
 (function () {
-  var BOOK = /\/smsm\/([\w-]+)\/study/.exec(location.pathname);
+  var BOOK = /\/smsm\/([\w-]+)\/(?:study|exams)/.exec(location.pathname);
   BOOK = BOOK ? BOOK[1] : '';
-  var BOOKS = ['business-math', 'accounting', 'microeconomics', 'legal', 'computer-applications', 'org-behavior'];
+  var BOOKS = ['business-math', 'accounting', 'microeconomics', 'legal', 'computer-applications', 'org-behavior', 'management'];
   if (BOOKS.indexOf(BOOK) < 0) return;
 
   var DIGIT = /[0-9\u0660-\u0669\u06F0-\u06F9]/;
