@@ -346,7 +346,7 @@
         el('a', { href: BASE + 'forum/', text: '📢 منتدى محاسبين' }),
         el('a', { href: BASE + 'mistakes/', text: '⚠️ خد بالك يا محاسب هتقع فيها' }),
         ME.staff ? el('a', { href: BASE + 'admin/', text: ME.admin ? '🛠 لوحة الأدمن' : '🛠 لوحة المشرف' }) : null,
-        ME.staff && pushSupported() ? el('button', { type: 'button', class: 'sm-pushbtn', text: '🔔 فعّل إشعارات الطلبات', onclick: function () { menu.remove(); menu = null; enablePush(); } }) : null,
+        pushSupported() ? el('button', { type: 'button', class: 'sm-pushbtn', text: '🔔 فعّل الإشعارات', onclick: function () { menu.remove(); menu = null; enablePush(); } }) : null,
         el('hr'),
         el('button', { type: 'button', text: '✏️ بياناتي وصورتي', onclick: function () { menu.remove(); menu = null; editProfile(); } }),
         el('button', { type: 'button', text: '🚪 تسجيل خروج', onclick: logout })]);
@@ -591,7 +591,7 @@
       return box;
     }
     function card(p) {
-      var kids = [el('div', { class: 'meta' }, [p.pinned ? el('span', { class: 'sm-chip r', text: '📌 مثبّت' }) : null, el('span', { class: 'sm-chip' + (p.kind === 'syllabus' ? ' g' : ''), text: p.kind === 'syllabus' ? 'المنهج' : 'أخبار الكلية' }), el('span', { text: fmtDate(p.created_at) })])];
+      var kids = [el('div', { class: 'meta' }, [p.pinned ? el('span', { class: 'sm-chip r', text: '📌 مثبّت' }) : null, el('span', { class: 'sm-chip' + (p.kind === 'syllabus' ? ' g' : ''), text: ({ college: 'أخبار الكلية', syllabus: 'المنهج', chat: '💬 دردشة' })[p.kind] || 'أخبار الكلية' }), el('span', { text: fmtDate(p.created_at) })])];
       var au = AUTHS[p.author];
       if (au) kids.push(el('div', { class: 'sm-author' }, [avaEl({ name: au.name, avatar_url: au.avatar_url }, 'xs', au.role), el('b', { text: au.name || 'الإدارة' }), au.role === 'admin' ? el('span', { class: 'sm-chip g', text: 'الأدمن' }) : au.role === 'mod' ? el('span', { class: 'sm-chip g', text: 'مشرف' }) : null]));
       kids.push(el('h3', { text: p.title }), el('div', { class: 'body', text: p.body }));
@@ -620,7 +620,7 @@
     function reload() { load(true); }
     if (ME.staff) {
       var title = el('input', { type: 'text', maxlength: '200', placeholder: 'العنوان' }), body = el('textarea', { maxlength: '8000', placeholder: 'اكتب الخبر هنا...' });
-      var kind = el('select', null, [el('option', { value: 'college', text: 'أخبار الكلية' }), el('option', { value: 'syllabus', text: 'المنهج' })]);
+      var kind = el('select', null, [el('option', { value: 'college', text: 'أخبار الكلية' }), el('option', { value: 'syllabus', text: 'المنهج' }), el('option', { value: 'chat', text: 'دردشة' })]);
       var pin = el('input', { type: 'checkbox' }); var err = el('div', { class: 'sm-err', style: 'display:none' });
       var imgBlob = null;
       var imgPrev = el('div', { class: 'sm-img-prev', style: 'display:none' });
@@ -1277,6 +1277,18 @@
       }).then(function (r) { if (r && r.error) throw r.error; try { localStorage.setItem('smsm-push', '1'); } catch (e) {} toast('✅ الإشعارات اتفعلت على الجهاز ده'); var m = document.querySelector('.sm-pushbtn'); if (m) m.remove(); });
     }).catch(function () { toast('معرفتش أفعّل الإشعارات'); });
   }
+  function pushPromptAll() {
+    var done = ''; try { done = localStorage.getItem('smsm-push') || localStorage.getItem('smsm-push-no') || ''; } catch (e) {}
+    if (done || !pushSupported() || Notification.permission === 'denied' || document.querySelector('.sm-pushask')) return;
+    try { localStorage.setItem('smsm-push-no', '1'); } catch (e) {}   /* shown once per device */
+    var box = el('div', { class: 'smx sm-overlay sm-pushask' }); var card = el('div', { class: 'sm-card' }); box.appendChild(card);
+    card.appendChild(el('h2', { text: '🔔 فعّل إشعارات المنتدى' }));
+    card.appendChild(el('p', { text: 'عشان يوصلك إشعار على الجهاز ده أول ما ينزل خبر أو دردشة جديدة على المنتدى، فعّل الإشعارات. هتدوس "سماح" مرة واحدة بس.' }));
+    card.appendChild(el('div', { style: 'display:flex;gap:10px;margin-top:14px;flex-wrap:wrap' }, [
+      el('button', { class: 'sm-btn', type: 'button', text: 'فعّل الإشعارات', onclick: function () { box.remove(); enablePush(); } }),
+      el('button', { class: 'sm-btn light', type: 'button', text: 'مش دلوقتي', onclick: function () { try { localStorage.setItem('smsm-push-no', '1'); } catch (e) {} box.remove(); } })]));
+    document.body.appendChild(box);
+  }
   function MSG() { return ME && ME.admin ? 'هنالك عميل' : 'افتح شوف شغلك منك ليها'; }
   var pendSeen = -1, pendBanner = null;
   function staffWatch() {
@@ -1333,6 +1345,7 @@
     try {
       drawFab();
       staffWatch();
+      if (!ME.staff) setTimeout(pushPromptAll, 1500);
       syncCurriculum();
       if (PAGE === 'study') { new MutationObserver(function () { applyCurriculum(); }).observe(document.body, { subtree: true, childList: true }); }
       if (PAGE === 'home') homeRow();
