@@ -1013,8 +1013,10 @@
           var c = s.chapters[ck], p = anPct(c.rs, c.ws);
           var col = el('button', { class: 'sm-an-col', type: 'button', title: c.label + ' ' + p + '%', onclick: function () {
             var f = anChFolds[anSel + '|' + ck];
-            if (f && f.fold.style.display === 'none') f.head.click();
-            if (f) f.head.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            if (!f) return;
+            if (f.sub.fold.style.display === 'none') f.sub.head.click();
+            if (f.fold.style.display === 'none') f.head.click();
+            f.head.scrollIntoView({ block: 'center', behavior: 'smooth' });
           } }, [
             el('b', { text: p + '%' }),
             el('span', { class: 'sm-an-col-track' }, [el('span', { class: 'sm-an-col-fill', style: 'height:' + p + '%;background:' + anCol(p) })]),
@@ -1055,7 +1057,7 @@
                 anBar(cpct, c.label),
                 el('span', { class: 'sm-chip ' + clv[1], text: clv[0] })
               ]);
-              anChFolds[sbj + '|' + ck] = cf;
+              cf.sub = sf; anChFolds[sbj + '|' + ck] = cf;
               c.students.sort(function (a, b) { return anPct(a.right_n, a.wrong_n) - anPct(b.right_n, b.wrong_n); });
               c.students.forEach(function (st) {
                 var sp = anPct(st.right_n, st.wrong_n), slv = anLevel(sp);
