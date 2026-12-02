@@ -774,7 +774,257 @@
       root.appendChild(pendCard);
     }
     root.appendChild(stats);
-    root.appendChild(el('div', { class: 'sm-post' }, [el('h2', { text: 'الطلاب' }), search, list, more]));
+    if (ME.staff) {
+      var ctrlKids = [el('h2', { text: 'التعليقات' })];
+      if (ME.admin) {
+        var stateLine = el('p', { class: 'sm-muted', text: '...' });
+        var tgl = el('button', { class: 'sm-btn light small' });
+        var drawTgl = function (open) {
+          stateLine.textContent = open ? 'التعليقات مفتوحة دلوقتي لكل الطلاب على كل المنشورات.' : 'التعليقات مقفولة على كل المنتدى. الطلاب يقدروا يقراوا بس.';
+          tgl.textContent = open ? 'قفل التعليقات على الكل' : 'فتح التعليقات للكل';
+          tgl.onclick = function () {
+            tgl.disabled = true;
+            sb.rpc('admin_set_comments_open', { open: !open }).then(function (x) {
+              tgl.disabled = false;
+              if (x.error) { toast('ماقدرتش أغيّر الإعداد'); return; }
+              toast(open ? 'اتقفلت التعليقات على كل المنتدى' : 'اتفتحت التعليقات للكل');
+              drawTgl(!open);
+            });
+          };
+        };
+        sb.from('settings').select('value').eq('key', 'comments_open').maybeSingle().then(function (r) { drawTgl(!r.data || r.data.value === 'true'); });
+        ctrlKids.push(stateLine); ctrlKids.push(tgl);
+      }
+      ctrlKids.push(el('h2', { text: 'البلاغات', style: 'margin-top:16px' }));
+      var repBox = el('div', { style: 'margin-top:6px' });
+      ctrlKids.push(repBox);
+      var loadReports = function () {
+        repBox.innerHTML = ''; repBox.textContent = 'ثواني...';
+        sb.rpc('staff_reports').then(function (x) {
+          repBox.innerHTML = '';
+          if (x.error) { repBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل البلاغات.' })); return; }
+          if (!x.data.length) { repBox.appendChild(el('p', { class: 'sm-empty', text: 'مفيش بلاغات. تمام.' })); return; }
+          var ids = x.data.map(function (r2) { return r2.commenter; });
+          sb.rpc('public_profiles', { ids: ids }).then(function (pr) {
+            var P = {}; (pr.data || []).forEach(function (p2) { P[p2.id] = p2; });
+            x.data.forEach(function (rep) {
+              var who = P[rep.commenter] || { name: 'طالب' };
+              repBox.appendChild(el('div', { class: 'sm-detail', style: 'display:block;margin-bottom:8px' }, [
+                el('div', { class: 'meta', style: 'margin-bottom:4px' }, [el('span', { class: 'sm-chip r', text: 'بلاغ' }), el('b', { text: who.name || 'طالب' }), el('small', { text: ago(rep.created_at) })]),
+                el('div', { text: rep.body }),
+                el('div', { style: 'margin-top:8px;display:flex;gap:8px;flex-wrap:wrap' }, [
+                  el('button', { class: 'sm-btn red small', text: 'حذف التعليق', onclick: function () { sb.from('comments').delete().eq('id', rep.comment_id).then(function () { sb.rpc('staff_resolve_report', { rid: rep.report_id }).then(loadReports); }); } }),
+                  el('button', { class: 'sm-btn light small', text: 'اسكات الطالب', onclick: function () { sb.rpc('staff_set_comment_ban', { uid: rep.commenter, on_: true }).then(function (e2) { if (e2.error) { toast('ماقدرتش'); return; } sb.rpc('staff_resolve_report', { rid: rep.report_id }).then(loadReports); }); } }),
+                  el('button', { class: 'sm-btn light small', text: 'تجاهل', onclick: function () { sb.rpc('staff_resolve_report', { rid: rep.report_id }).then(loadReports); } })])]));
+            });
+          });
+        });
+      };
+      loadReports();
+      // ---- staff: per-student mistakes (admins + moderators) ----
+      var mxFold = el('div', { style: 'display:none' });
+      var mxArrow = el('span', { class: 'sm-caret', text: '▾' });
+      var mxHead = el('button', { class: 'sm-fold-head', type: 'button', 'aria-expanded': 'false', onclick: function () {
+        var open = mxFold.style.display !== 'none';
+        mxFold.style.display = open ? 'none' : 'block';
+        mxArrow.style.transform = open ? '' : 'rotate(180deg)';
+        mxHead.setAttribute('aria-expanded', open ? 'false' : 'true');
+      } }, [el('h2', { text: 'أخطاء الطلاب', style: 'margin:0' }), mxArrow]);
+      var mxCard = el('div', { class: 'sm-post' }, [mxHead, mxFold]);
+      mxFold.appendChild(el('p', { class: 'sm-muted', text: 'كل طالب وأخطاؤه: المادة، الفصل، والسؤال، بعدد مرات الغلط. الشاشة دي للمشرفين بس.' }));
+      var mxBox = el('div', { text: 'ثواني...' }); mxFold.appendChild(mxBox);
+      /* Book list for the filter comes from the curriculum, so all 7 books are always there,
+         and the filter itself is applied here on the full list (the RPC's p_book is not trusted). */
+      var MXBOOKS = null, MXTITLE = {}, MXSLUG = {}, MXSEL = '', MXALL = null, MXDET = {};
+      var mxNorm = function (b) { b = String(b || '').trim(); return MXSLUG[b] || b; };
+      var mxTitle = function (b) { return MXTITLE[mxNorm(b)] || b; };
+      mxBox.textContent = '';
+      var mxSel = el('select', { style: 'max-width:240px;margin-bottom:10px' });
+      var mxBody = el('div');
+      mxBox.appendChild(mxSel); mxBox.appendChild(mxBody);
+      var mxDrawSel = function () {
+        mxSel.innerHTML = '';
+        mxSel.appendChild(el('option', { value: '', text: 'كل المواد' }));
+        (MXBOOKS || []).forEach(function (b) { mxSel.appendChild(el('option', { value: b.book, text: b.title })); });
+        mxSel.value = MXSEL;
+      };
+      mxSel.addEventListener('change', function () { MXSEL = mxSel.value; mxRender(); });
+      fetch(BASE + 'banks/curriculum.json').then(function (r) { return r.json(); }).then(function (d) {
+        MXBOOKS = [];
+        ((d && d.books) || []).forEach(function (b) {
+          if (!b || !b.book) return;
+          MXBOOKS.push({ book: b.book, title: b.title || b.book });
+          MXTITLE[b.book] = b.title || b.book;
+          MXSLUG[b.title || b.book] = b.book;
+        });
+        mxDrawSel();
+      }, function () { MXBOOKS = MXBOOKS || []; mxDrawSel(); });
+      var mxRender = function () {
+        mxBody.innerHTML = '';
+        if (!MXALL) { mxBody.textContent = 'ثواني...'; return; }
+        var rows = MXALL.filter(function (r2) { return !MXSEL || mxNorm(r2.book) === MXSEL; });
+        if (!rows.length) { mxBody.appendChild(el('p', { class: 'sm-empty', text: MXSEL ? 'مفيش أخطاء في المادة دي.' : 'مفيش أخطاء مسجّلة لحد دلوقتي.' })); return; }
+        var byUser = {};
+        rows.forEach(function (r2) {
+          var u = byUser[r2.user_id] = byUser[r2.user_id] || { id: r2.user_id, name: r2.name, total: 0, q: 0, last: r2.last_at, ch: {} };
+          u.total += Number(r2.wrong_total || 0); u.q += Number(r2.wrong_q || 0);
+          if (r2.last_at && (!u.last || r2.last_at > u.last)) u.last = r2.last_at;
+          var ck = mxNorm(r2.book) + '|' + r2.chapter;
+          u.ch[ck] = (u.ch[ck] || 0) + Number(r2.wrong_q || 0);
+        });
+        Object.keys(byUser).sort(function (a, b2) { return byUser[b2].total - byUser[a].total; }).forEach(function (id) {
+          var u = byUser[id];
+          var detail = el('div', { style: 'display:none;margin-top:8px' });
+          var head = el('div', { class: 'sm-detail', style: 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;cursor:pointer' }, [
+            el('b', { style: 'flex:1;min-width:140px', text: u.name }),
+            el('span', { class: 'sm-chip r', text: u.q + ' سؤال غلط' }),
+            el('span', { class: 'sm-chip', text: '×' + u.total + ' مرة' }),
+            el('small', { class: 'sm-muted', text: ago(u.last) })
+          ]);
+          if (ME.admin) head.appendChild(el('button', { class: 'sm-btn red small', text: 'مسح كل الأخطاء', onclick: function (ev) {
+            ev.stopPropagation();
+            askConfirm('تمسح كل أخطاء ' + u.name + '؟ مش هتقدر ترجعها.', true).then(function (okD) {
+            if (!okD) return;
+            sb.rpc('admin_delete_mistakes', { p_uid: u.id }).then(function (d) {
+              if (d.error) { toast('ماقدرتش أمسح'); return; }
+              toast('اتمسحت'); loadMistakes();
+            });
+          });
+          } }));
+          var opened = false;
+          head.addEventListener('click', function () {
+            detail.style.display = opened ? 'none' : 'block';
+            if (opened) { opened = false; return; }
+            opened = true;
+            var paint = function (list) {
+              detail.innerHTML = '';
+              var groups = {};
+              list.filter(function (q2) { return !MXSEL || mxNorm(q2.book) === MXSEL; })
+                .forEach(function (q2) { var k2 = mxNorm(q2.book) + '|' + (q2.chapter || '') + '|' + (q2.chapter_label || ''); (groups[k2] = groups[k2] || []).push(q2); });
+              var keys = Object.keys(groups);
+              if (!keys.length) { detail.textContent = MXSEL ? 'مفيش أخطاء في المادة دي.' : 'مفيش أخطاء مفتوحة.'; return; }
+              keys.forEach(function (k2) {
+                var parts = k2.split('|');
+                detail.appendChild(el('div', { style: 'margin-top:8px;font-weight:800;font-size:13px', text: (parts[0] ? mxTitle(parts[0]) + ' — ' : '') + (parts[2] || parts[1]) }));
+                groups[k2].slice(0, 40).forEach(function (q2) {
+                  var qkids = [
+                    el('div', { text: (q2.q_text || '').slice(0, 160) }),
+                    el('small', { class: 'sm-muted', text: '×' + (q2.wrong_times || 0) + ' غلط · ' + (q2.correct ? 'اتصححت' : 'لسه غلط') + ' · ' + ago(q2.last_at) })
+                  ];
+                  var row = el('div', { style: 'font-size:13px;padding:4px 0;border-bottom:1px dashed rgba(42,33,24,.2)' }, qkids);
+                  if (ME.admin) row.appendChild(el('button', { class: 'sm-btn red small', style: 'margin-top:4px', text: 'مسح السؤال ده', onclick: function () {
+                    askConfirm('تمسح السؤال ده من أخطاء ' + u.name + '؟', true).then(function (okQ) {
+                    if (!okQ) return;
+                    sb.rpc('admin_delete_mistakes', { p_uid: u.id, p_qhash: q2.qhash }).then(function (d) {
+                      if (d.error) { toast('ماقدرتش أمسح'); return; }
+                      row.remove(); toast('اتمسح');
+                    });
+                  });
+                  } }));
+                  detail.appendChild(row);
+                });
+              });
+            };
+            if (MXDET[u.id]) { paint(MXDET[u.id]); return; }
+            detail.textContent = 'ثواني...';
+            sb.rpc('staff_student_mistakes', { p_uid: u.id, p_book: null }).then(function (y) {
+              if (y.error) { detail.textContent = 'مش قادر أحمّل تفاصيل الطالب.'; return; }
+              MXDET[u.id] = y.data || [];
+              paint(MXDET[u.id]);
+            });
+          });
+          mxBody.appendChild(head); mxBody.appendChild(detail);
+        });
+      };
+      var loadMistakes = function () {
+        mxBody.innerHTML = ''; mxBody.textContent = 'ثواني...';
+        MXDET = {};
+        sb.rpc('staff_mistake_summary', { p_book: null }).then(function (x) {
+          if (x.error) { mxBody.innerHTML = ''; mxBody.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل أخطاء الطلاب.' })); return; }
+          MXALL = x.data || [];
+          mxRender();
+        });
+      };
+      loadMistakes();
+      root.appendChild(mxCard);
+      root.appendChild(el('div', { class: 'sm-post' }, ctrlKids));
+    if (ME.staff) {
+      var cxCard = el('div', { class: 'sm-post' }, [el('h2', { text: 'المنهج — إلغاء فصول' })]);
+      cxCard.appendChild(el('p', { class: 'sm-muted', text: 'افتح الترم، بعدين المادة، وكل مادة تحت عنوانها فصولها. أي فصل تلغيه بيختفي من الطلاب من قائمة الفصول ومن صفحة أخطائهم، وبيتشال من الامتحانات لما المادة تبقى على المحرك الجديد. تقدر ترجّعه في أي وقت. الطلاب مش بيشوفوا الأزرار دي.' }));
+      var cxBox = el('div', { text: 'ثواني...' }); cxCard.appendChild(cxBox);
+      Promise.all([fetch(BASE + 'banks/curriculum.json').then(function (r) { return r.json(); }), sb.from('curriculum_state').select('book,item_id,excluded')]).then(function (res) {
+        var data = res[0] || { books: [] };
+        var ex = {}; ((res[1] && res[1].data) || []).forEach(function (row) { if (row.excluded) ex[row.book + '|' + row.item_id] = true; });
+        (data.books || []).forEach(function (b) { (b.chapters || []).forEach(function (c) { c.excluded = !!ex[b.book + '|' + c.id]; }); });
+        cxBox.innerHTML = '';
+        var books = (data.books || []).filter(function (b) { return b.chapters && b.chapters.length; });
+        var totalCh = 0, totalOff = 0;
+        books.forEach(function (b) { totalCh += b.chapters.length; totalOff += b.chapters.filter(function (c) { return c.excluded; }).length; });
+
+        // term accordion -> book accordions -> chapter rows
+        var term = document.createElement('details'); term.open = true;
+        term.style.cssText = 'margin-top:6px;border:1px solid rgba(42,33,24,.18);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.5)';
+        var termSum = document.createElement('summary');
+        termSum.style.cssText = 'cursor:pointer;font-weight:900;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+        termSum.appendChild(el('span', { text: 'الترم الأول' }));
+        termSum.appendChild(el('span', { class: 'sm-chip', text: books.length + ' مادة' }));
+        var termOffChip = el('span', { class: 'sm-chip' + (totalOff ? ' r' : ''), text: totalOff ? totalOff + ' فصل ملغي' : 'مفيش ملغي' });
+        termSum.appendChild(termOffChip);
+        term.appendChild(termSum);
+
+        books.forEach(function (b) {
+          var off = b.chapters.filter(function (c) { return c.excluded; }).length;
+          var det = document.createElement('details');
+          det.style.cssText = 'margin-top:8px;border-top:1px dashed rgba(42,33,24,.18);padding-top:6px';
+          var sum = document.createElement('summary');
+          sum.style.cssText = 'cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:800;padding:4px 0';
+          sum.appendChild(el('span', { style: 'flex:1;min-width:140px', text: b.title || b.book }));
+          sum.appendChild(el('span', { class: 'sm-chip', text: b.chapters.length + ' فصل' }));
+          var offChip = el('span', { class: 'sm-chip' + (off ? ' r' : ''), text: off ? off + ' ملغي' : 'مفيش ملغي' });
+          sum.appendChild(offChip);
+          det.appendChild(sum);
+          var lastPart = null;
+          b.chapters.forEach(function (c) {
+            if (c.part && c.part !== lastPart) { lastPart = c.part; det.appendChild(el('div', { class: 'sm-muted', style: 'margin-top:8px;font-weight:800;font-size:12px', text: c.part })); }
+            var st = el('span', { class: 'sm-chip' + (c.excluded ? ' r' : ''), text: c.excluded ? 'ملغي' : 'مفعّل' });
+            var btn = el('button', { class: 'sm-btn light small', text: c.excluded ? 'رجّعه' : 'ألغيه' });
+            btn.addEventListener('click', function () {
+              btn.disabled = true;
+              sb.rpc('staff_set_curriculum', { p_book: b.book, p_item: c.id, p_kind: 'chapter', p_label: c.label, p_excluded: !c.excluded }).then(function (x) {
+                btn.disabled = false;
+                if (x.error) { toast('ماقدرتش أعدّل'); return; }
+                c.excluded = !c.excluded;
+                st.textContent = c.excluded ? 'ملغي' : 'مفعّل';
+                st.className = 'sm-chip' + (c.excluded ? ' r' : '');
+                btn.textContent = c.excluded ? 'رجّعه' : 'ألغيه';
+                var n2 = b.chapters.filter(function (y) { return y.excluded; }).length;
+                offChip.textContent = n2 ? n2 + ' ملغي' : 'مفيش ملغي';
+                offChip.className = 'sm-chip' + (n2 ? ' r' : '');
+                var t2 = 0; books.forEach(function (bb) { t2 += bb.chapters.filter(function (y) { return y.excluded; }).length; });
+                termOffChip.textContent = t2 ? t2 + ' فصل ملغي' : 'مفيش ملغي';
+                termOffChip.className = 'sm-chip' + (t2 ? ' r' : '');
+                toast(c.excluded ? 'الفصل اتلغى' : 'الفصل رجع');
+              });
+            });
+            det.appendChild(el('div', { class: 'sm-detail', style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px' }, [el('span', { style: 'flex:1;min-width:160px', text: c.n + '. ' + c.label }), st, btn]));
+          });
+          term.appendChild(det);
+        });
+        cxBox.appendChild(term);
+        cxBox.insertBefore(el('p', { class: 'sm-muted', style: 'margin:0 0 4px', text: 'المواد: ' + books.length + ' · الفصول: ' + totalCh + ' · الملغي: ' + totalOff }), cxBox.firstChild);
+      }, function () { cxBox.textContent = 'مش قادر أحمّل قائمة الفصول.'; });
+      root.appendChild(cxCard);
+    }
+    }
+    var stuBody = el('div', { style: 'display:none' }, [search, list, more]);
+    var stuArrow = el('span', { class: 'sm-caret', text: '▾' });
+    var stuHead = el('button', { class: 'sm-fold-head', type: 'button', 'aria-expanded': 'false', onclick: function () {
+      var open = stuBody.style.display !== 'none';
+      stuBody.style.display = open ? 'none' : 'block';
+      stuArrow.style.transform = open ? '' : 'rotate(180deg)';
+      stuHead.setAttribute('aria-expanded', open ? 'false' : 'true');
+    } }, [el('h2', { text: 'الطلاب', style: 'margin:0' }), stuArrow]);
+    root.appendChild(el('div', { class: 'sm-post' }, [stuHead, stuBody]));
     root.appendChild(el('div', { class: 'sm-post' }, [el('h2', { text: 'أكتر الأسئلة اللي الطلاب بيغلطوا فيها' }), top]));
     sb.rpc('admin_stats').then(function (r) {
       if (r.error) return; var d = r.data;
