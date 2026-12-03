@@ -790,6 +790,7 @@
     var root = pageShell(ME.admin ? 'لوحة الأدمن' : 'لوحة المشرف', ME.admin ? 'للأدمن فقط' : 'للمشرفين', []);
     if (!ME.staff) { root.appendChild(el('p', { class: 'sm-empty', text: 'الصفحة دي للأدمن والمشرفين بس.' })); return; }
     var stats = el('div', { class: 'sm-stats' }), search = el('input', { type: 'search', placeholder: ME.admin ? 'ابحث بالاسم أو الإيميل أو الموبايل' : 'ابحث بالاسم أو الإيميل' }), list = el('div'), more = el('div', { style: 'text-align:center;margin-top:12px' }), top = el('div');
+    var autoRefresh = [];
     if (ME.staff) {
       var pendBox = el('div');
       var pendH = el('h2', { text: 'طلبات التسجيل' });
@@ -830,6 +831,7 @@
         });
       };
       loadPending();
+      autoRefresh.push(loadPending);
       root.appendChild(pendCard);
     }
     if (ME.admin) {
@@ -877,7 +879,15 @@
         });
       };
       loadPwResets();
+      autoRefresh.push(loadPwResets);
       root.appendChild(prCard);
+      /* keep the admin queues live: refresh every 5s while the tab is visible, skip while a dialog is open */
+      var autoTimer = setInterval(function () {
+        if (document.hidden) return;
+        if (document.querySelector('div[style*="z-index:99999"]')) return;
+        autoRefresh.forEach(function (fn) { try { fn(); } catch (e) {} });
+      }, 5000);
+      window.addEventListener('beforeunload', function () { clearInterval(autoTimer); });
     }
     root.appendChild(stats);
     if (ME.staff) {
