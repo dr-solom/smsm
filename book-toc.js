@@ -137,7 +137,16 @@
       det.appendChild(sum);
       entry.topics.forEach(function (t) {
         var row = document.createElement('button'); row.type = 'button'; row.className = 'btoc-topic';
-        row.textContent = cleanTopic(t);
+        var disp = cleanTopic(t);
+        var m = disp.match(/^(.*\S)\s*ص\s*([0-9٠-٩]+\s*[-–]\s*[0-9٠-٩]+|[0-9٠-٩]+)\s*$/);
+        var ti = document.createElement('span'); ti.className = 'btoc-t';
+        ti.textContent = m ? m[1] : disp;
+        row.appendChild(ti);
+        if (m) {
+          var pg = document.createElement('span'); pg.className = 'btoc-pg'; pg.dir = 'rtl';
+          pg.textContent = 'ص ' + m[2].replace(/\s+/g, '');
+          row.appendChild(pg);
+        }
         row.onclick = function () { goTo(entry, t); };
         det.appendChild(row);
       });

@@ -233,7 +233,9 @@ body.night .exm-numnote{background:#12281f;border-color:#24493a;color:#e8e2d0}
 .btoc-ch:not([open]) summary::after { content: '▸'; }
 .btoc-count { flex: 0 0 auto; font-size: 11px; font-weight: 700; color: #6b5f4a; }
 .btoc-off { color: #c4321f; font-size: 12px; }
-.btoc-topic { display: block; width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-top: 1px solid #e6dcbc; background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: #2a2118; text-align: start; cursor: pointer; }
+.btoc-topic { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 48px; padding: 10px 14px; border: 0; border-top: 1px solid #e6dcbc; background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: #2a2118; text-align: start; cursor: pointer; }
+.btoc-t { flex: 1 1 auto; text-align: start; }
+.btoc-pg { flex: 0 0 auto; direction: rtl; unicode-bidi: isolate; white-space: nowrap; padding: 2px 9px; border: 1px solid #d9cba4; border-radius: 999px; background: #f3ead0; color: #6b5f4a; font-size: 12px; font-weight: 800; }
 .btoc-topic:active { background: #f3ead0; }
 .btoc-topic::after { content: ' ↩'; color: #1f6b4f; font-weight: 800; }
 .btoc-flash { outline: 3px solid #1f6b4f; outline-offset: 2px; border-radius: 8px; background: #fdf3d0; transition: background 1.6s; }
