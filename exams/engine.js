@@ -455,7 +455,7 @@
           var exb = el('div', { class: 'exm-hint-ex' });
           var exq = el('p', { class: 'exm-hint-exq' }); appendMarked(exq, 'مثال سريع: ' + rl.ex.q); exb.appendChild(exq);
           (rl.ex.w || []).forEach(function (w) { var wd = el('div', { class: 'exm-hint-exw' }); appendMarked(wd, w); exb.appendChild(wd); });
-          var exa = el('p', { class: 'exm-hint-exa' }); appendMarked(exa, rl.ex.a); exb.appendChild(exa);
+          var exa = el('p', { class: 'exm-hint-exa' }); appendMarked(exa, 'إجابة المثال: ' + rl.ex.a); exb.appendChild(exa);
           hintBox.appendChild(exb);
         }
         var ref = 'المعلومة دي من موضوع: ' + (ch.label || ('الفصل ' + ch.n)) + ' (الفصل ' + ch.n + ')';
