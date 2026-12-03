@@ -99,7 +99,7 @@
     while ((m = re.exec(s))) {
       if (m.index > last) node.appendChild(document.createTextNode(s.slice(last, m.index)));
       if (m[1] != null) {
-        var b = document.createElement('bdi'); b.dir = 'ltr'; b.textContent = m[1]; node.appendChild(b);
+        var b = document.createElement('bdo'); b.dir = 'ltr'; b.style.unicodeBidi = 'isolate-override'; b.textContent = m[1]; node.appendChild(b);
       } else {
         var frac = document.createElement('span'); frac.className = 'exm-frac'; frac.dir = 'ltr';
         var parts = m[2].split('/');

@@ -15,7 +15,7 @@
   var START_OK = new RegExp('[A-Za-z0-9\\u0391-\\u03C9' + SUP + '(\-]');
   var END_OK = new RegExp('[A-Za-z0-9\\u0391-\\u03C9' + SUP + ')%]');
   var ELL = /(\.{2,}|\u2026)\s*$/;
-  var SKIP = '[dir="ltr"],bdi,code,pre,style,script,svg,input,textarea,select,option,.bm-m,.bm-mb,.bfx-panel,.lc-card';
+  var SKIP = '[dir="ltr"],bdi,bdo,code,pre,style,script,svg,input,textarea,select,option,.bm-m,.bm-mb,.bfx-panel,.lc-card';
 
   var dirCache = new WeakMap();
   function isRtl(parent) {
