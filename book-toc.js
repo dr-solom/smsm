@@ -22,23 +22,38 @@
   }
   function leadingNum(t) { var m = t.match(/^\s*(\d{1,2})/); return m ? parseInt(m[1], 10) : null; }
 
+  async function waitChange(prevH2, prevH3) {
+    for (var w = 0; w < 15; w++) {
+      await sleep(100);
+      var h2el = root().querySelector('h2');
+      var h2 = h2el ? txt(h2el) : '';
+      var h3el = root().querySelector('h3');
+      var h3 = h3el ? txt(h3el) : '';
+      if (h2 !== prevH2 || h3 !== prevH3) return;
+    }
+  }
+
   async function harvest() {
     var out = []; var seenH2 = {}; var tried = {}; var part = null; var lastBtn = null;
     for (var i = 0; i < 60; i++) {
       var h2el = root().querySelector('h2');
       var h2 = h2el ? txt(h2el) : null;
-      if (h2 && !seenH2[h2]) {
-        seenH2[h2] = 1;
+      var key = (part || '') + '|' + h2;
+      if (h2 && !seenH2[key]) {
+        seenH2[key] = 1;
         var topics = Array.prototype.slice.call(root().querySelectorAll('h3')).map(txt).filter(Boolean);
-        out.push({ ch: h2, num: chapNum(h2), part: part, btn: lastBtn, topics: topics });
+        var pm = part ? (part.match(/الباب\s*\S+|الجزء\s*\S+/) || [null])[0] : null;
+        out.push({ ch: h2, num: chapNum(h2), part: part, partLabel: pm, btn: lastBtn, topics: topics });
       }
       var cand = navButtons().find(function (b) { return !tried[txt(b)]; });
       if (!cand) break;
       var t = txt(cand); tried[t] = 1;
       if (/الباب|الجزء/.test(t)) { part = t; lastBtn = null; }
       else { lastBtn = t; }
+      var pH2 = h2 || ''; var h3el0 = root().querySelector('h3'); var pH3 = h3el0 ? txt(h3el0) : '';
       cand.click();
-      await sleep(300);
+      await waitChange(pH2, pH3);
+      await sleep(150);
     }
     return out;
   }
@@ -60,10 +75,10 @@
     await sleep(150);
     if (entry.part) {
       var pb = navButtons().find(function (b) { return txt(b) === entry.part; });
-      if (pb) { pb.click(); await sleep(350); }
+      if (pb) { var a0=root().querySelector('h2'),a1=root().querySelector('h3'); pb.click(); await waitChange(a0?txt(a0):'', a1?txt(a1):''); await sleep(150); }
     }
     var cb = findChapterButton(entry);
-    if (cb) { cb.click(); await sleep(450); }
+    if (cb) { var b0=root().querySelector('h2'),b1=root().querySelector('h3'); cb.click(); await waitChange(b0?txt(b0):'', b1?txt(b1):''); await sleep(200); }
     var hs = Array.prototype.slice.call(root().querySelectorAll('h3'));
     var tgt = hs.find(function (h) { return txt(h) === topicRaw; }) ||
               hs.find(function (h) { return cleanTopic(txt(h)) === cleanTopic(topicRaw); });
@@ -95,7 +110,8 @@
       if (idx === 0) det.open = true;
       var sum = document.createElement('summary');
       var cancelled = /ملغي/.test(entry.ch) ? ' <span class="btoc-off">(ملغي)</span>' : '';
-      sum.innerHTML = '<span>' + entry.ch.replace(/</g, '&lt;') + cancelled + '</span><span class="btoc-count">' + entry.topics.length + ' موضوع</span>';
+      var partChip = entry.partLabel ? '<span class="btoc-part">' + entry.partLabel + '</span> ' : '';
+      sum.innerHTML = '<span>' + partChip + entry.ch.replace(/</g, '&lt;') + cancelled + '</span><span class="btoc-count">' + entry.topics.length + ' موضوع</span>';
       det.appendChild(sum);
       entry.topics.forEach(function (t) {
         var row = document.createElement('button'); row.type = 'button'; row.className = 'btoc-topic';

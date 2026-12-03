@@ -237,3 +237,4 @@ body.night .exm-numnote{background:#12281f;border-color:#24493a;color:#e8e2d0}
 .btoc-topic:active { background: #f3ead0; }
 .btoc-topic::after { content: ' ↩'; color: #1f6b4f; font-weight: 800; }
 .btoc-flash { outline: 3px solid #1f6b4f; outline-offset: 2px; border-radius: 8px; background: #fdf3d0; transition: background 1.6s; }
+.btoc-part { display: inline-block; padding: 0 8px; margin-inline-end: 6px; border: 1.5px solid #2a2118; border-radius: 999px; background: #1f6b4f; color: #fff; font-size: 11px; font-weight: 800; vertical-align: middle; }
