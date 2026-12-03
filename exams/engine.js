@@ -109,10 +109,15 @@
       if (m[1] != null) {
         var b = document.createElement('bdo'); b.dir = 'ltr'; b.style.unicodeBidi = 'isolate-override'; b.textContent = m[1]; node.appendChild(b);
       } else {
-        var frac = document.createElement('span'); frac.className = 'exm-frac'; frac.dir = 'ltr'; frac.style.unicodeBidi = 'isolate-override';
+        var fracTxt = parts.join('/');
+        var fracAr = /[\u0600-\u06FF]/.test(fracTxt);
+        var frac = document.createElement('span'); frac.className = 'exm-frac'; frac.dir = fracAr ? 'rtl' : 'ltr'; frac.style.unicodeBidi = fracAr ? 'isolate' : 'isolate-override';
         var parts = m[2].split('/');
-        var up = document.createElement('span'); up.className = 'exm-frac-t'; up.style.unicodeBidi = 'isolate-override'; up.textContent = parts[0];
-        var dn = document.createElement('span'); dn.className = 'exm-frac-b'; dn.style.unicodeBidi = 'isolate-override'; dn.textContent = parts.slice(1).join('/');
+        var upDir = /[\u0600-\u06FF]/.test(parts[0]);
+        var dnTxt = parts.slice(1).join('/');
+        var dnDir = /[\u0600-\u06FF]/.test(dnTxt);
+        var up = document.createElement('span'); up.className = 'exm-frac-t'; up.dir = upDir ? 'rtl' : 'ltr'; up.style.unicodeBidi = upDir ? 'isolate' : 'isolate-override'; up.textContent = parts[0];
+        var dn = document.createElement('span'); dn.className = 'exm-frac-b'; dn.dir = dnDir ? 'rtl' : 'ltr'; dn.style.unicodeBidi = dnDir ? 'isolate' : 'isolate-override'; dn.textContent = dnTxt;
         frac.appendChild(up); frac.appendChild(dn); node.appendChild(frac);
       }
       last = re.lastIndex;
