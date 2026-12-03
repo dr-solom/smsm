@@ -1,0 +1,687 @@
+/* SMSM exam engine — hand-written, no build step.
+   Loads banks/<book>/index.json + chapter shards on demand, assembles an exam,
+   logs every answer to qlog through the log_answers RPC, shows the book-grounded
+   explanation (why the right answer is right, why each wrong one is wrong) and
+   plays the explanation audio when the chapter audio is available. */
+(function () {
+  'use strict';
+  var SCRIPT = document.currentScript;
+  var BOOK = (SCRIPT && SCRIPT.getAttribute('data-book')) || '';
+  var BASE = '/smsm/';
+  var root = document.getElementById('smsm-exam');
+  if (!root) { root = document.createElement('div'); root.id = 'smsm-exam'; document.body.appendChild(root); }
+  var sb = null, ME = null, IDX = null;
+  var CX = {};                 // excluded chapter ids
+  var HIST = {};               // qhash -> row
+  var SHARDS = {};             // chapter id -> questions
+  var AUD = { el: null, key: '', manifest: {}, file: '', id: '' };
+  // Books with one mp3 per question (file name = question id), stored in Supabase Storage.
+  var CLIP = { 'business-math': 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/business-math/', 'accounting': 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/accounting/' };
+  ['legal', 'microeconomics', 'management', 'org-behavior', 'computer-applications'].forEach(function (b) { CLIP[b] = 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/' + b + '/'; });
+  var GATED = { accounting: 1, legal: 1, microeconomics: 1, management: 1, 'org-behavior': 1, 'computer-applications': 1, 'business-math': 1 }, RQ = null;   // gated books show the button only for clips listed in ready-q.json
+  var NOESSAY = { legal: 1 };   // books whose real exam has no essay questions: hide the type and never pick essays
+  function clipUrl(q) { var m = /-c(\d+)-\d+$/.exec(q.id || ''); return m && CLIP[BOOK] ? CLIP[BOOK] + 'ch' + m[1] + '/' + q.id + '.mp3' : ''; }
+  function audioBtn(ch, q) {
+    if (CLIP[BOOK] && (!q.why || !clipUrl(q))) return null;
+    if (GATED[BOOK] && !(RQ && RQ[q.id])) return null;
+    return el('button', { class: 'exm-btn light small exm-audio', text: '🔊 اسمع الشرح', onclick: function () { audioFor(ch, q); } });
+  }
+  var Q = [];                  // pending log rows
+  var ST = { view: 'home', sel: {}, count: 20, diff: 0, types: { tf: true, mcq: true, essay: true }, run: null, last: null };
+
+  /* ---------- saved run (resume) ---------- */
+  function RUNKEY() { return 'smsm-run-' + BOOK; }
+  function saveRun() {
+    if (!ST.run) return;
+    try {
+      var R = ST.run;
+      localStorage.setItem(RUNKEY(), JSON.stringify({
+        v: 1, label: R.label, started: R.started,
+        list: R.list.map(function (x) { return { q: x.q.id, c: x.ch.id }; }),
+        answers: R.answers.map(function (a) { return { q: a.q.id, c: a.ch.id, k: a.correct ? 1 : 0 }; }),
+        savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function loadSavedRun() { try { var s = JSON.parse(localStorage.getItem(RUNKEY()) || 'null'); if (!(s && s.v === 1 && s.list && s.list.length)) return null; s.list = s.list.filter(function (it) { return !CX[it.c]; }); return s.list.length ? s : null; } catch (e) { return null; } }
+  function clearSavedRun() { try { localStorage.removeItem(RUNKEY()); } catch (e) {} }
+  function exmConfirm(msg, okText) {
+    return new Promise(function (resolve) {
+      var box = el('div', { class: 'exm-card', style: 'max-width:360px;width:92%;box-shadow:0 10px 40px rgba(0,0,0,.3)' });
+      box.appendChild(el('div', { text: msg, style: 'white-space:pre-line;font-weight:700;line-height:1.9' }));
+      var ok = el('button', { class: 'exm-btn small', text: okText || 'موافق' });
+      var no = el('button', { class: 'exm-btn light small', text: 'إلغاء' });
+      box.appendChild(el('div', { class: 'exm-row', style: 'margin-top:14px' }, [ok, no]));
+      var ov = el('div', { style: 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99999' }, [box]);
+      function done(v) { ov.remove(); resolve(v); }
+      ok.addEventListener('click', function () { done(true); });
+      no.addEventListener('click', function () { done(false); });
+      ov.addEventListener('click', function (e) { if (e.target === ov) done(false); });
+      document.body.appendChild(ov);
+    });
+  }
+  function resumeSaved(s) {
+    var chapById = {}; IDX.chapters.forEach(function (c) { chapById[c.id] = c; });
+    var need = {}; s.list.forEach(function (x) { need[x.c] = 1; });
+    var ids = Object.keys(need).filter(function (cid) { return chapById[cid]; });
+    Promise.all(ids.map(function (cid) { return loadShard(chapById[cid]); })).then(function () {
+      var byId = {}; ids.forEach(function (cid) { SHARDS[cid].forEach(function (q) { byId[q.id] = { q: q, ch: chapById[cid] }; }); });
+      var list = [];
+      s.list.forEach(function (x) { if (byId[x.q]) list.push(byId[x.q]); });
+      if (!list.length) { clearSavedRun(); toast('مش قادر أسترجع الامتحان المحفوظ.'); renderHome(); return; }
+      var answers = [];
+      (s.answers || []).forEach(function (a) { if (byId[a.q]) answers.push({ q: byId[a.q].q, ch: byId[a.q].ch, correct: !!a.k }); });
+      if (answers.length > list.length) answers = answers.slice(0, list.length);
+      ST.run = { list: list, i: answers.length, answers: answers, started: s.started || Date.now(), label: s.label || 'امتحان محفوظ' };
+      if (answers.length >= list.length) { ST.view = 'done'; clearSavedRun(); finishExam(); return; }
+      ST.view = 'run';
+      renderRun();
+    }, function () { toast('مش قادر أحمّل بنك الأسئلة. جرّب تاني.'); });
+  }
+  if (NOESSAY[BOOK]) ST.types.essay = false;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k === 'text') e.textContent = attrs[k];
+      else if (k === 'html') e.innerHTML = attrs[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined) e.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c != null && c !== false) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  /* تلميحات القوانين: وسوم خاصة في نصوص الخطوات — [[...]] تشغيل LTR للأرقام والرموز، {{بسط/مقام}} كسر مكدس. */
+  function appendMarked(node, s) {
+    /* اعزل مقاطع الرياضيات في سطر مش موسوم: كلمات العربي (حرفين+) تفضل نص RTL، والمقاطع الرياضية (فيها رموز/أرقام/لاتيني/حروف عربي مفردة كمتغيرات) تتلف LTR strict. */
+    if (s.indexOf('[[') < 0 && s.indexOf('{{') < 0) {
+      s = s.split(/([\u0600-\u06FF]{2,})/).map(function (p, i) {
+        if (i % 2 === 1) return p; /* كلمة عربي */
+        if (/[=^|\u00D7\u00F7+\u2212\u2190\u221A\u03C0\u2080-\u2089\u00B9\u00B2\u00B3]|[A-Za-z]|[0-9]/.test(p)) return '[[' + p + ']]';
+        return p;
+      }).join('');
+    }
+    var re = /\[\[([\s\S]+?)\]\]|\{\{([\s\S]+?)\}\}/g, last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) node.appendChild(document.createTextNode(s.slice(last, m.index)));
+      if (m[1] != null) {
+        var b = document.createElement('bdo'); b.dir = 'ltr'; b.style.unicodeBidi = 'isolate-override'; b.textContent = m[1]; node.appendChild(b);
+      } else {
+        var fracTxt = parts.join('/');
+        var fracAr = /[\u0600-\u06FF]/.test(fracTxt);
+        var frac = document.createElement('span'); frac.className = 'exm-frac'; frac.dir = fracAr ? 'rtl' : 'ltr'; frac.style.unicodeBidi = fracAr ? 'isolate' : 'isolate-override';
+        var parts = m[2].split('/');
+        var upDir = /[\u0600-\u06FF]/.test(parts[0]);
+        var dnTxt = parts.slice(1).join('/');
+        var dnDir = /[\u0600-\u06FF]/.test(dnTxt);
+        var up = document.createElement('span'); up.className = 'exm-frac-t'; up.dir = upDir ? 'rtl' : 'ltr'; up.style.unicodeBidi = upDir ? 'isolate' : 'isolate-override'; up.textContent = parts[0];
+        var dn = document.createElement('span'); dn.className = 'exm-frac-b'; dn.dir = dnDir ? 'rtl' : 'ltr'; dn.style.unicodeBidi = dnDir ? 'isolate' : 'isolate-override'; dn.textContent = dnTxt;
+        frac.appendChild(up); frac.appendChild(dn); node.appendChild(frac);
+      }
+      last = re.lastIndex;
+    }
+    if (last < s.length) node.appendChild(document.createTextNode(s.slice(last)));
+  }
+  function toast(t) {
+    var d = el('div', { class: 'smx sm-toast', text: t, style: 'position:fixed;z-index:2147483600;bottom:18px;right:18px;padding:10px 16px;background:#2a2118;color:#fff;border-radius:10px;font-weight:700;max-width:80vw' });
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2800);
+  }
+  function norm(s) { return String(s == null ? '' : s).replace(/[\u064B-\u065F\u0640]/g, '').replace(/\s+/g, ' ').trim(); }
+  function hash(s) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); }
+  function qh(q) { return hash(BOOK + '|' + norm(q.q)); }
+  function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
+  function diffLabel(d) { return d === 1 ? 'سهل' : d === 2 ? 'متوسط' : 'صعب'; }
+
+  /* ---------- data ---------- */
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  function loadIndex() {
+    if (IDX) return Promise.resolve(IDX);
+    var rq = GATED[BOOK] ? getJSON(BASE + BOOK + '/study-audio/ready-q.json').then(function (j) { RQ = {}; (j.ids || []).forEach(function (i) { RQ[i] = 1; }); }, function () { RQ = {}; }) : Promise.resolve();
+    return rq.then(function () { return getJSON(BASE + 'banks/' + BOOK + '/index.json?v=20261203k'); }).then(function (j) { IDX = j; return j; });
+  }
+  function loadShard(ch) {
+    if (SHARDS[ch.id]) return Promise.resolve(SHARDS[ch.id]);
+    if (!ch.shard) { SHARDS[ch.id] = []; return Promise.resolve([]); }
+    return getJSON(BASE + 'banks/' + BOOK + '/' + ch.shard).then(function (j) { SHARDS[ch.id] = j.questions || []; return SHARDS[ch.id]; });
+  }
+  function loadCurriculum() {
+    return sb.from('curriculum_state').select('item_id,excluded').eq('book', BOOK).then(function (r) {
+      CX = {};
+      (r.data || []).forEach(function (row) { if (row.excluded) CX[row.item_id] = true; });
+      return CX;
+    }, function () { return CX; });
+  }
+  function loadHistory() {
+    if (!ME) return Promise.resolve({});
+    return sb.from('qlog').select('qhash,chapter,chapter_label,correct,wrong_times,right_times,last_at,q_text').eq('user_id', ME.id).order('last_at', { ascending: false }).limit(1000).then(function (r) {
+      HIST = {};
+      (r.data || []).forEach(function (row) { HIST[row.qhash] = row; });
+      return HIST;
+    }, function () { return {}; });
+  }
+
+  /* ---------- logging ---------- */
+  function queueLog(item) {
+    Q.push(item);
+    try { var old = JSON.parse(localStorage.getItem('smsm-q2') || '[]'); old.push(item); localStorage.setItem('smsm-q2', JSON.stringify(old.slice(-200))); } catch (e) {}
+    flush();
+  }
+  var flushing = false;
+  function flush() {
+    if (flushing || !Q.length || !sb) return;
+    flushing = true;
+    var batch = Q.slice(0, 40);
+    sb.rpc('log_answers', { items: batch }).then(function (r) {
+      flushing = false;
+      if (!r.error) { Q.splice(0, batch.length); try { localStorage.setItem('smsm-q2', JSON.stringify(Q)); } catch (e) {} if (Q.length) setTimeout(flush, 300); }
+      else setTimeout(flush, 15000);
+    }, function () { flushing = false; });
+  }
+  function logAnswer(q, chapter, correct, examLabel) {
+    var h = qh(q);
+    queueLog({ h: h, s: IDX.title || BOOK, e: (examLabel || '').slice(0, 190), q: q.q.slice(0, 1400), x: (q.why || '').slice(0, 2400), c: !!correct, ch: chapter.id, cl: chapter.label, d: q.d || 2, k: q.k, id: q.id });
+    HIST[h] = { qhash: h, chapter: chapter.id, chapter_label: chapter.label, correct: correct, wrong_times: (HIST[h] ? HIST[h].wrong_times : 0) + (correct ? 0 : 1), right_times: (HIST[h] ? HIST[h].right_times : 0) + (correct ? 1 : 0) };
+  }
+
+  /* ---------- audio ---------- */
+  function audioFor(ch, q) {
+    if (CLIP[BOOK]) {
+      var u = clipUrl(q); if (!u) { toast('مفيش صوت للسؤال ده.'); return; }
+      if (AUD.el) { try { AUD.el.pause(); } catch (e) {} AUD.el.ontimeupdate = null; }
+      AUD.el = new Audio(u); AUD.key = ''; AUD.id = q.id;
+      AUD.el.play().catch(function () { toast('مش قادر أشغّل الصوت.'); });
+      return;
+    }
+    if (!ch || !ch.shard) return;
+    var key = BOOK + '/' + ch.shard;
+    var go = function () {
+      var seg = AUD.manifest[q.id];
+      if (!seg) { toast('الصوت لسه بيتجهّز للفصل ده.'); return; }
+      if (!AUD.el) { AUD.el = new Audio(); AUD.el.preload = 'none'; }
+      if (AUD.key !== key) { AUD.el.src = BASE + 'banks/' + BOOK + '/audio/' + AUD.manifest.__file; AUD.key = key; }
+      AUD.el.currentTime = seg[0] / 1000;
+      AUD.id = q.id; AUD.end = seg[1] / 1000;
+      AUD.el.ontimeupdate = function () { if (AUD.el.currentTime >= AUD.end) { AUD.el.pause(); } };
+      AUD.el.play().catch(function () { toast('مش قادر أشغّل الصوت.'); });
+    };
+    if (AUD.key === key) return go();
+    getJSON(BASE + 'banks/' + BOOK + '/audio/' + ch.shard).then(function (m) { AUD.manifest = m.seg || {}; AUD.manifest.__file = m.file; AUD.key = key; go(); }, function () { toast('الصوت لسه بيتجهّز للفصل ده.'); });
+  }
+
+  /* ---------- views ---------- */
+  function clear() { root.innerHTML = ''; }
+  function shell(kids) {
+    var w = el('div', { class: 'exm-wrap' }, kids);
+    clear(); root.appendChild(w); return w;
+  }
+  function header(sub) {
+    function navLink(href, text) {
+      var a = el('a', { class: 'exm-btn light small', href: href, text: text });
+      a.addEventListener('click', function (e) {
+        if (ST.view !== 'run' || !ST.run) return;
+        e.preventDefault();
+        saveRun();
+        exmConfirm('لسه بتعمل امتحان. تقدمك هيتحفظ وتقدر تكمله من نفس السؤال في أي وقت.\nتخرج دلوقتي؟', 'أخرج').then(function (ok2) { if (ok2) location.href = href; });
+      });
+      return a;
+    }
+    return el('div', { class: 'exm-head' }, [
+      el('div', {}, [el('h1', { text: IDX.title }), el('p', { text: sub })]),
+      el('div', { class: 'exm-row' }, [
+        navLink(BASE + 'mistakes/', 'أخطائي'),
+        navLink(BASE + BOOK + '/study/', 'الشرح'),
+        navLink(BASE, 'الرئيسية')
+      ])
+    ]);
+  }
+
+  function renderHome() {
+    var live = IDX.chapters.filter(function (c) { return !CX[c.id]; });
+    var totalQ = live.reduce(function (a, c) { return a + c.counts.all; }, 0);
+    var seen = Object.keys(HIST).length;
+    var kids = [header('امتحان بيتجمّع من بنك أسئلة الكتاب كل مرة، بأسئلة مش متكررة وتغطية لكل فكرة.')];
+    kids.push(numReadNote());
+    var saved = loadSavedRun();
+    if (saved) {
+      var doneN = (saved.answers || []).length;
+      kids.push(el('div', { class: 'exm-card', style: 'border:2px solid #1f6b4f' }, [
+        el('div', { class: 'exm-row', style: 'justify-content:space-between' }, [
+          el('div', {}, [
+            el('h2', { text: 'عندك امتحان لسه مكملتش' }),
+            el('div', { class: 'exm-muted', text: 'جاوبت على ' + doneN + ' من ' + saved.list.length + ' سؤال · تقدمك محفوظ على الجهاز ده' })
+          ]),
+          el('button', { class: 'exm-btn', text: 'كمّل من حيث وقفت', onclick: function () { resumeSaved(saved); } })
+        ]),
+        el('div', { class: 'exm-row', style: 'margin-top:10px' }, [
+          el('button', { class: 'exm-btn light small', text: 'ابدأ امتحان جديد بدله', onclick: function () {
+            exmConfirm('ده هيمسح الامتحان المحفوظ وتقدمه. متأكد؟', 'امسح وابدأ من جديد').then(function (ok2) { if (ok2) { clearSavedRun(); ST.view = 'builder'; renderBuilder(); } });
+          } })
+        ])
+      ]));
+    }
+    kids.push(el('div', { class: 'exm-card' }, [
+      el('div', { class: 'exm-row', style: 'justify-content:space-between' }, [
+        el('div', {}, [
+          el('h2', { text: 'امتحان جديد' }),
+          el('div', { class: 'exm-muted', text: totalQ + ' سؤال متاح في ' + live.length + ' فصل · حلّيت ' + seen + ' سؤال قبل كده' })
+        ]),
+        el('button', { class: 'exm-btn', text: 'ابدأ', onclick: function () { ST.view = 'builder'; renderBuilder(); } })
+      ]),
+      el('div', { class: 'exm-row', style: 'margin-top:10px' }, [
+        el('button', { class: 'exm-btn light small', text: 'تقريري حسب الفصل', onclick: function () { ST.view = 'report'; renderReport(); } })
+      ])
+    ]));
+    var list = el('div', { class: 'exm-card' }, [el('h2', { text: 'الفصول' })]);
+    IDX.chapters.forEach(function (c) {
+      var answered = 0, right = 0;
+      Object.keys(HIST).forEach(function (k) { var r = HIST[k]; if (r.chapter === c.id) { answered++; if (r.correct) right++; } });
+      list.appendChild(el('div', { class: 'exm-ch' + (CX[c.id] ? ' cx' : '') }, [
+        el('div', { style: 'flex:1;min-width:180px' }, [
+          el('div', { style: 'font-weight:800' }, [String(c.n) + '. ' + c.label]),
+          el('div', { class: 'n', text: (c.counts.all ? c.counts.all + ' سؤال · ' : 'مفيش أسئلة لسه · ') + (answered ? 'حلّيت ' + answered + ' · صح ' + pct(right, answered) + '%' : 'لسه ما حلّتش') })
+        ]),
+        CX[c.id] ? el('span', { class: 'exm-chip r', text: 'ملغي من المنهج' }) : null,
+        el('div', { class: 'exm-tags' }, [
+          c.counts.tf ? el('span', { class: 'exm-chip', text: 'صح/غلط ' + c.counts.tf }) : null,
+          c.counts.mcq ? el('span', { class: 'exm-chip b', text: 'اختيار ' + c.counts.mcq }) : null,
+          c.counts.essay ? el('span', { class: 'exm-chip g', text: 'مقالي ' + c.counts.essay }) : null
+        ])
+      ]));
+    });
+    kids.push(list);
+    shell(kids);
+  }
+
+  function typeCount(c) {
+    var n = 0;
+    var dc = ST.diff && c.dcounts ? c.dcounts[String(ST.diff)] : null;
+    if (ST.types.tf) n += (dc ? dc.tf : c.counts.tf) || 0;
+    if (ST.types.mcq) n += (dc ? dc.mcq : c.counts.mcq) || 0;
+    if (ST.types.essay && !NOESSAY[BOOK]) n += (dc ? dc.essay : c.counts.essay) || 0;
+    return n;
+  }
+  function poolTotal() {
+    var t = 0;
+    IDX.chapters.forEach(function (c) { if (ST.sel[c.id] === false || (CX[c.id] && ST.sel[c.id] !== true)) return; t += typeCount(c); });
+    return t;
+  }
+
+  // شريط صغير ظاهر: الأرقام بتتقرا من الشمال لليمين
+  function numReadNote() {
+    return el('div', { class: 'exm-numnote' }, [
+      el('span', { text: '📖 الأرقام والمعادلات وصفوف المصفوفات بتتعرض بنفس ترتيب الكتاب بالظبط: من الشمال لليمين زي ما هي مطبوعة. مثال: ' }),
+      el('bdi', { dir: 'ltr', text: '(1, 5, 4)' }),
+      el('span', { text: ' يعني 1 وبعدين 5 وبعدين 4.' })
+    ]);
+  }
+
+  function renderBuilder() {
+    var kids = [header('اختار الفصول وعدد الأسئلة، والسؤال بيتجمّع لوحده.')];
+    var box = el('div', { class: 'exm-card' }, [el('h2', { text: 'إعداد الامتحان' })]);
+    box.appendChild(numReadNote());
+    var chBox = el('div');
+    IDX.chapters.forEach(function (c) {
+      var cx = !!CX[c.id];
+      var avail = typeCount(c);
+      if (ST.sel[c.id] === undefined) ST.sel[c.id] = !cx;
+      var cb = el('input', { type: 'checkbox' });
+      cb.checked = avail > 0 && ST.sel[c.id] !== false;
+      cb.disabled = !avail;
+      cb.addEventListener('change', function () { ST.sel[c.id] = cb.checked; refreshCountSel(); });
+      chBox.appendChild(el('div', { class: 'exm-ch' + (cb.checked ? ' on' : '') + (cx ? ' cx' : ''), style: avail ? null : 'opacity:.45' }, [
+        el('label', {}, [cb, String(c.n) + '. ' + c.label, cx ? el('span', { class: 'exm-chip r', text: 'ملغي من المنهج', style: 'margin-inline-start:8px' }) : null]),
+        el('span', { class: 'n', text: avail + ' سؤال' })
+      ]));
+    });
+    box.appendChild(chBox);
+    var countSel = el('select', { class: 'exm-btn light small', style: 'min-height:38px;padding:2px 10px' });
+    var opts = [10, 15, 20, 30, 40, 50];
+    function refreshCountSel() {
+      var total = poolTotal();
+      var enabled = opts.filter(function (n) { return n <= total; });
+      if (!enabled.length) enabled = [opts[0]];
+      if (enabled.indexOf(ST.count) < 0) ST.count = enabled[enabled.length - 1];
+      countSel.innerHTML = '';
+      opts.forEach(function (n) { var o = el('option', { value: n, text: n + ' سؤال' }); if (enabled.indexOf(n) < 0) o.disabled = true; if (n === ST.count) o.selected = true; countSel.appendChild(o); });
+    }
+    refreshCountSel();
+    countSel.addEventListener('change', function () { ST.count = Number(countSel.value); });
+    var diffSel = el('select', { class: 'exm-btn light small', style: 'min-height:38px;padding:2px 10px' });
+    [['0', 'كل المستويات'], ['1', 'سهل بس'], ['2', 'متوسط بس'], ['3', 'صعب بس']].forEach(function (p) { var o = el('option', { value: p[0], text: p[1] }); if (Number(p[0]) === ST.diff) o.selected = true; diffSel.appendChild(o); });
+    diffSel.addEventListener('change', function () { ST.diff = Number(diffSel.value); renderBuilder(); });
+    box.appendChild(el('div', { class: 'exm-row', style: 'margin-top:12px' }, [countSel, diffSel]));
+    var typeBox = el('div', { class: 'exm-row', style: 'margin-top:10px' });
+    [['tf', 'صح / غلط'], ['mcq', 'اختيار من متعدد'], ['essay', 'مقالي']].forEach(function (t) {
+      if (t[0] === 'essay' && NOESSAY[BOOK]) return;
+      var cb = el('input', { type: 'checkbox' }); cb.checked = ST.types[t[0]] !== false;
+      cb.addEventListener('change', function () { ST.types[t[0]] = cb.checked; renderBuilder(); });
+      typeBox.appendChild(el('label', { class: 'exm-chip', style: 'padding:6px 10px;cursor:pointer' }, [cb, ' ' + t[1]]));
+    });
+    box.appendChild(el('div', { class: 'exm-muted', style: 'margin-top:10px', text: 'نوع الأسئلة' }));
+    box.appendChild(typeBox);
+    box.appendChild(el('div', { class: 'exm-row', style: 'margin-top:14px' }, [
+      el('button', { class: 'exm-btn', text: 'يلا نبدأ', onclick: startExam }),
+      el('button', { class: 'exm-btn light', text: 'رجوع', onclick: function () { ST.view = 'home'; renderHome(); } })
+    ]));
+    kids.push(box);
+    shell(kids);
+  }
+
+  function pick(pool, n) {
+    var unseen = pool.filter(function (x) { return !HIST[qh(x.q)]; });
+    var wrong = pool.filter(function (x) { var r = HIST[qh(x.q)]; return r && !r.correct; });
+    var rest = pool.filter(function (x) { var r = HIST[qh(x.q)]; return r && r.correct; });
+    var out = [];
+    var src = unseen.length >= n ? unseen : unseen.concat(wrong).concat(rest);
+    for (var i = src.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = src[i]; src[i] = src[j]; src[j] = t; }
+    return src.slice(0, n);
+  }
+
+  function startExam() {
+    var chosen = IDX.chapters.filter(function (c) { return ST.sel[c.id] !== false && (!CX[c.id] || ST.sel[c.id] === true) && typeCount(c) > 0; });
+    if (!chosen.length) { toast('اختار فصل واحد على الأقل.'); return; }
+    Promise.all(chosen.map(loadShard)).then(function (lists) {
+      var pool = [];
+      chosen.forEach(function (c, i) { lists[i].forEach(function (q) { pool.push({ q: q, ch: c }); }); });
+      pool = pool.filter(function (x) { return ST.types[x.q.k] !== false && (!ST.diff || x.q.d === ST.diff); });
+      if (!pool.length) { toast('مفيش أسئلة بالمواصفات دي. غيّر الاختيار.'); renderBuilder(); return; }
+      var want = Math.min(ST.count, pool.length);
+      var tfs = pool.filter(function (x) { return x.q.k === 'tf'; });
+      var mcqs = pool.filter(function (x) { return x.q.k === 'mcq'; });
+      var ess = pool.filter(function (x) { return x.q.k === 'essay'; });
+      var nTf = Math.min(tfs.length, Math.round(want * 0.4));
+      var nMcq = Math.min(mcqs.length, Math.round(want * 0.5));
+      var nEs = Math.min(ess.length, Math.max(0, want - nTf - nMcq));
+      var picked = [].concat(pick(tfs, nTf), pick(mcqs, nMcq), pick(ess, nEs));
+      if (picked.length < want) {
+        var used = new Set(picked.map(function (x) { return x.q.id; }));
+        var extra = pool.filter(function (x) { return !used.has(x.q.id); });
+        picked = picked.concat(pick(extra, want - picked.length));
+      }
+      for (var i = picked.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = picked[i]; picked[i] = picked[j]; picked[j] = t; }
+      ST.run = { list: picked, i: 0, answers: [], started: Date.now(), label: 'امتحان تلقائي · ' + chosen.length + ' فصل' };
+      ST.view = 'run';
+      saveRun();
+      renderRun();
+    }, function () { toast('مش قادر أحمّل بنك الأسئلة. جرّب تاني.'); });
+  }
+
+  function renderRun() {
+    var R = ST.run; if (!R) { renderHome(); return; }
+    var cur = R.list[R.i];
+    var q = cur.q, ch = cur.ch;
+    var kids = [header('سؤال ' + (R.i + 1) + ' من ' + R.list.length)];
+    var bar = el('div', { class: 'exm-prog' }, [el('i', { style: 'width:' + pct(R.i, R.list.length) + '%' })]);
+    kids.push(bar);
+    var card = el('div', { class: 'exm-card' });
+    card.appendChild(el('div', { class: 'exm-row', style: 'justify-content:space-between' }, [
+      el('div', { class: 'exm-tags' }, [
+        el('span', { class: 'exm-chip', text: 'الفصل ' + ch.n }),
+        el('span', { class: 'exm-chip b', text: q.k === 'tf' ? 'صح / غلط' : q.k === 'mcq' ? 'اختيار من متعدد' : 'مقالي' }),
+        el('span', { class: 'exm-chip', text: 'صعوبة: ' + diffLabel(q.d) })
+      ]),
+      el('button', { class: 'exm-btn light small', text: 'إنهاء', onclick: function () {
+        exmConfirm('تخلّص الامتحان بدري؟ الأسئلة اللي لسه ما اتحلّتش مش هتتحسب في النتيجة.', 'خلّص').then(function (ok2) { if (ok2) finishExam(); });
+      } })
+    ]));
+    card.appendChild(el('div', { class: 'exm-q', text: q.q }));
+    var hintBox = el('div', { class: 'exm-hint', style: 'display:none' });
+    var hintBtn = el('button', { class: 'exm-btn light small exm-hint-btn', text: '💡 تلميح', onclick: function () {
+      var open = hintBox.style.display !== 'none';
+      if (open) { hintBox.style.display = 'none'; hintBtn.textContent = '💡 تلميح'; return; }
+      if (!hintBox.firstChild) {
+        var law = null, rl = null;
+        if (/\d/.test(q.q || '')) {
+          if (ch.rules) {
+            for (var ri = 0; ri < ch.rules.length && !law; ri++) {
+              var cand = ch.rules[ri];
+              for (var ki = 0; ki < cand.k.length; ki++) {
+                if (cand.k[ki] === '' || (q.q || '').indexOf(cand.k[ki]) > -1) { law = cand.f; rl = cand; break; }
+              }
+            }
+          } else if (ch.formula) law = ch.formula;
+        }
+        if (law) hintBox.appendChild(el('div', { class: 'exm-hint-law', text: 'القانون: ' + law }));
+        if (rl && rl.steps && rl.steps.length) {
+          var st = el('ol', { class: 'exm-hint-steps' });
+          rl.steps.forEach(function (s) { var li = el('li'); appendMarked(li, s); st.appendChild(li); });
+          hintBox.appendChild(st);
+        }
+        if (rl && rl.ex) {
+          var exb = el('div', { class: 'exm-hint-ex' });
+          var exq = el('p', { class: 'exm-hint-exq' }); appendMarked(exq, 'مثال سريع: ' + rl.ex.q); exb.appendChild(exq);
+          (rl.ex.w || []).forEach(function (w) { var wd = el('div', { class: 'exm-hint-exw' }); appendMarked(wd, w); exb.appendChild(wd); });
+          var exa = el('p', { class: 'exm-hint-exa' }); appendMarked(exa, 'إجابة المثال: ' + rl.ex.a); exb.appendChild(exa);
+          hintBox.appendChild(exb);
+        }
+        var ref = 'المعلومة دي من موضوع: ' + (ch.label || ('الفصل ' + ch.n)) + ' (الفصل ' + ch.n + ')';
+        if (q.srcPage) ref += ' — راجع صفحة ' + q.srcPage + ' في الكتاب';
+        hintBox.appendChild(el('div', { class: 'exm-hint-topic', text: ref }));
+      }
+      hintBox.style.display = '';
+      hintBtn.textContent = 'إخفاء التلميح';
+    } });
+    var hintRowKids = [hintBtn];
+    var seqs = (q.q || '').match(/\[[^\]\n]*\d[^\]\n]*\]|\([^()\n]*\d *,[^()\n]*\)|\|[^|\n]*\d[^|\n]*\|/g);
+    seqs = seqs ? seqs.filter(function (s) { return /[,;]/.test(s) || /\d\s+\d/.test(s); }) : [];
+    var noteBox = null, noteBtn = null;
+    if (seqs.length) {
+      var ORD = ['الأول', 'التاني', 'التالت', 'الرابع', 'الخامس'];
+      noteBox = el('div', { class: 'exm-hint', style: 'display:none' });
+      seqs.slice(0, 4).forEach(function (s) {
+        var inner = s.replace(/^[\[(|]/, '').replace(/[\])|]$/, '');
+        if (inner.indexOf(';') > -1) {
+          inner.split(';').forEach(function (row, ri) {
+            var t = row.trim(); if (!t) return;
+            var line = el('div', { class: 'exm-readnote-line' });
+            line.appendChild(el('span', { text: 'الصف ' + (ORD[ri] || (ri + 1)) + ': ' }));
+            line.appendChild(el('bdi', { dir: 'ltr', text: t }));
+            noteBox.appendChild(line);
+          });
+        } else {
+          var line2 = el('div', { class: 'exm-readnote-line' });
+          line2.appendChild(el('bdi', { dir: 'ltr', text: s }));
+          noteBox.appendChild(line2);
+        }
+      });
+      noteBox.appendChild(el('div', { class: 'exm-readnote-foot', text: 'الأرقام والصفوف بتتقرا من الشمال لليمين، زي ما هي مكتوبة بالظبط.' }));
+      noteBtn = el('button', { class: 'exm-btn light small', text: '📖 ترتيب القراءة', onclick: function () {
+        var o = noteBox.style.display !== 'none';
+        noteBox.style.display = o ? 'none' : '';
+        noteBtn.textContent = o ? '📖 ترتيب القراءة' : 'إخفاء ترتيب القراءة';
+      } });
+      hintRowKids.push(noteBtn);
+    }
+    card.appendChild(el('div', { class: 'exm-row', style: 'margin-top:6px' }, hintRowKids));
+    card.appendChild(hintBox);
+    if (noteBox) card.appendChild(noteBox);
+    var fb = el('div');
+    var answered = false;
+
+    function showFeedback(correct, picked) {
+      if (answered) return; answered = true;
+      var f = el('div', { class: 'exm-fb ' + (correct ? 'ok' : 'bad') }, [
+        el('h3', { text: correct ? 'إجابة صح' : 'إجابة غلط' })
+      ]);
+      if (q.why) f.appendChild(el('div', { class: 'why', text: q.why }));
+      if (q.wrong && q.wrong.length) {
+        var ul = el('ul', { class: 'wlist' });
+        var opts = q.o || [];
+        q.wrong.forEach(function (w, idx) {
+          if (!w) return;
+          if (q.k !== 'essay' && idx === q.a) return;
+          var label = opts[idx] !== undefined ? '«' + opts[idx] + '»: ' : '';
+          ul.appendChild(el('li', { text: label + w }));
+        });
+        if (ul.children.length) {
+          f.appendChild(el('div', { class: 'exm-muted', style: 'font-weight:800;margin-top:8px', text: 'ليه الإجابات التانية غلط' }));
+          f.appendChild(ul);
+        }
+      }
+      if (q.src) f.appendChild(el('div', { class: 'srcq', text: 'من الكتاب' + (q.srcPage ? ' (ص ' + q.srcPage + ')' : '') + ': «' + q.src + '»' }));
+      f.appendChild(el('div', { class: 'exm-row', style: 'margin-top:10px' }, [
+        audioBtn(ch, q),
+        el('button', { class: 'exm-btn small', text: R.i + 1 < R.list.length ? 'السؤال اللي بعده' : 'خلّص الامتحان', onclick: next })
+      ]));
+      fb.innerHTML = ''; fb.appendChild(f);
+      R.answers.push({ q: q, ch: ch, correct: correct });
+      saveRun();
+      logAnswer(q, ch, correct, R.label);
+    }
+
+    function next() {
+      if (R.i + 1 < R.list.length) { R.i++; renderRun(); } else finishExam();
+    }
+
+    if (q.k === 'essay') {
+      var ta = el('textarea', { class: 'exm-essay', placeholder: 'اكتب إجابتك هنا…' });
+      card.appendChild(ta);
+      card.appendChild(el('div', { class: 'exm-row', style: 'margin-top:10px' }, [
+        el('button', { class: 'exm-btn', text: 'شوف الإجابة النموذجية', onclick: function () {
+          var box = el('div', { class: 'exm-fb ok', style: 'margin-top:12px' }, [el('h3', { text: 'الإجابة النموذجية' })]);
+          if (q.model) box.appendChild(el('div', { class: 'why', text: q.model }));
+          if (q.points && q.points.length) {
+            var ul = el('ul', { class: 'wlist' });
+            q.points.forEach(function (p) { ul.appendChild(el('li', { style: 'border-color:#1f6b4f;background:rgba(31,107,79,.06)', text: p })); });
+            box.appendChild(el('div', { class: 'exm-muted', style: 'font-weight:800', text: 'نقاط لازم تكون كتبتها' }));
+            box.appendChild(ul);
+          }
+          box.appendChild(el('div', { class: 'exm-row', style: 'margin-top:10px' }, [
+            audioBtn(ch, q),
+            el('button', { class: 'exm-btn small', text: 'جبتها صح', onclick: function () { showFeedback(true); } }),
+            el('button', { class: 'exm-btn red small', text: 'جبتها غلط', onclick: function () { showFeedback(false); } })
+          ]));
+          fb.innerHTML = ''; fb.appendChild(box);
+        } })
+      ]));
+    } else {
+      var opts = q.o || [];
+      opts.forEach(function (o, idx) {
+        var b = el('button', { class: 'exm-opt', text: o });
+        b.addEventListener('click', function () {
+          if (answered) return;
+          var correct = idx === q.a;
+          Array.prototype.forEach.call(card.querySelectorAll('.exm-opt'), function (x, i2) {
+            x.classList.remove('sel');
+            if (i2 === q.a) { x.classList.add('ok'); x.appendChild(el('span', { class: 'mark', text: '✓' })); }
+            if (i2 === idx && !correct) { x.classList.add('bad'); x.appendChild(el('span', { class: 'mark', text: '✕' })); }
+          });
+          showFeedback(correct, idx);
+        });
+        card.appendChild(b);
+      });
+    }
+    card.appendChild(fb);
+    kids.push(card);
+    shell(kids);
+  }
+
+  function finishExam() {
+    var R = ST.run;
+    if (!R) { renderHome(); return; }
+    clearSavedRun();
+    var total = R.answers.length, right = R.answers.filter(function (a) { return a.correct; }).length;
+    ST.last = { total: total, right: right, answers: R.answers.slice() };
+    ST.view = 'done';
+    var kids = [header('نتيجة الامتحان')];
+    var card = el('div', { class: 'exm-card' }, [
+      el('h2', { text: right + ' صح من ' + total }),
+      el('div', { class: 'exm-muted', text: 'النسبة ' + pct(right, total) + '% · الوقت ' + Math.max(1, Math.round((Date.now() - R.started) / 60000)) + ' دقيقة' })
+    ]);
+    var byCh = {};
+    R.answers.forEach(function (a) { var k = a.ch.id; byCh[k] = byCh[k] || { label: a.ch.label, n: 0, r: 0 }; byCh[k].n++; if (a.correct) byCh[k].r++; });
+    var tb = el('table', { class: 'exm-table' }, [el('tr', {}, [el('th', { text: 'الفصل' }), el('th', { text: 'أسئلة' }), el('th', { text: 'صح' }), el('th', { text: 'النسبة' })])]);
+    Object.keys(byCh).forEach(function (k) { var v = byCh[k]; tb.appendChild(el('tr', {}, [el('td', { text: v.label }), el('td', { text: String(v.n) }), el('td', { text: String(v.r) }), el('td', { text: pct(v.r, v.n) + '%' })])); });
+    card.appendChild(tb);
+    card.appendChild(el('div', { class: 'exm-row', style: 'margin-top:14px' }, [
+      el('button', { class: 'exm-btn', text: 'امتحان تاني', onclick: function () { ST.run = null; ST.view = 'builder'; renderBuilder(); } }),
+      el('button', { class: 'exm-btn light', text: 'راجع أخطاءك', onclick: function () { ST.view = 'review'; renderReview(); } }),
+      el('button', { class: 'exm-btn light', text: 'تقريري', onclick: function () { ST.view = 'report'; renderReport(); } })
+    ]));
+    kids.push(card);
+    shell(kids);
+  }
+
+  function renderReview() {
+    var L = ST.last;
+    var kids = [header('مراجعة إجابات الامتحان')];
+    var wrong = (L ? L.answers : []).filter(function (a) { return !a.correct; });
+    var card = el('div', { class: 'exm-card' }, [el('h2', { text: 'اللي غلطت فيه (' + wrong.length + ')' })]);
+    if (!wrong.length) card.appendChild(el('div', { class: 'exm-empty', text: 'مفيش أخطاء في الامتحان ده. تمام.' }));
+    wrong.forEach(function (a) {
+      var q = a.q;
+      card.appendChild(el('div', { style: 'margin-top:12px;padding-top:12px;border-top:1px dashed rgba(42,33,24,.3)' }, [
+        el('div', { class: 'exm-tags' }, [el('span', { class: 'exm-chip', text: a.ch.label }), el('span', { class: 'exm-chip b', text: q.k === 'tf' ? 'صح/غلط' : q.k === 'mcq' ? 'اختيار' : 'مقالي' })]),
+        el('div', { class: 'exm-q', text: q.q }),
+        q.why ? el('div', { class: 'why', text: q.why, style: 'padding:8px 12px;border-inline-start:4px solid #1f6b4f;background:rgba(31,107,79,.08)' }) : null,
+        q.src ? el('div', { class: 'srcq', text: 'من الكتاب' + (q.srcPage ? ' (ص ' + q.srcPage + ')' : '') + ': «' + q.src + '»' }) : null,
+        el('div', { class: 'exm-row', style: 'margin-top:8px' }, [audioBtn(a.ch, q)])
+      ]));
+    });
+    card.appendChild(el('div', { class: 'exm-row', style: 'margin-top:14px' }, [el('button', { class: 'exm-btn light', text: 'رجوع', onclick: function () { ST.view = 'done'; finishExam(); } })]));
+    kids.push(card);
+    shell(kids);
+  }
+
+  function renderReport() {
+    var kids = [header('تقريري حسب الفصل')];
+    var card = el('div', { class: 'exm-card' }, [el('h2', { text: 'أدائي في كل فصل' })]);
+    var rows = {};
+    Object.keys(HIST).forEach(function (k) {
+      var r = HIST[k];
+      if (!r.chapter) return;
+      var key = r.chapter;
+      rows[key] = rows[key] || { label: r.chapter_label || key, n: 0, right: 0, wrong: 0 };
+      rows[key].n++; if (r.correct) rows[key].right++; else rows[key].wrong++;
+    });
+    var tb = el('table', { class: 'exm-table' }, [el('tr', {}, [el('th', { text: 'الفصل' }), el('th', { text: 'حلّيت' }), el('th', { text: 'صح' }), el('th', { text: 'النسبة' }), el('th', { text: 'أخطاء مفتوحة' })])]);
+    var any = false;
+    IDX.chapters.forEach(function (c) {
+      var r = rows[c.id]; if (!r) return; any = true;
+      tb.appendChild(el('tr', {}, [
+        el('td', { text: c.label + (CX[c.id] ? ' (ملغي)' : '') }),
+        el('td', { text: String(r.n) }),
+        el('td', { text: String(r.right) }),
+        el('td', { text: pct(r.right, r.n) + '%' }),
+        el('td', { text: String(r.wrong) })
+      ]));
+    });
+    if (!any) card.appendChild(el('div', { class: 'exm-empty', text: 'لسه ما حلّتش أسئلة. ابدأ امتحان وبعدها التقرير هيبان هنا.' }));
+    else card.appendChild(tb);
+    card.appendChild(el('div', { class: 'exm-row', style: 'margin-top:14px' }, [
+      el('button', { class: 'exm-btn light', text: 'رجوع', onclick: function () { ST.view = 'home'; renderHome(); } }),
+      el('a', { class: 'exm-btn light', href: BASE + 'mistakes/', text: 'كل أخطائي' })
+    ]));
+    kids.push(card);
+    shell(kids);
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    var tries = 0;
+    (function wait() {
+      var api = window.__smsmApi;
+      if (!api || !api.me()) {
+        if (++tries > 100) { root.innerHTML = '<div class="exm-wrap"><div class="exm-empty">مش قادر أحمّل الحساب. اعمل تحديث للصفحة.</div></div>'; return; }
+        return setTimeout(wait, 150);
+      }
+      sb = api.sb; ME = api.me();
+      Promise.all([loadIndex(), loadCurriculum(), loadHistory()]).then(function () {
+        // الفصول الملغية من المنهج: علم cancelled في بنك الأسئلة + حالة المنهج من الحساب
+        (IDX.chapters || []).forEach(function (c) { if (c.cancelled) CX[c.id] = true; });
+        ST.view = 'home';
+        renderHome();
+      }, function () {
+        root.innerHTML = '<div class="exm-wrap"><div class="exm-empty">مش قادر أحمّل بنك الأسئلة. جرّب تحديث الصفحة.</div></div>';
+      });
+      document.addEventListener('visibilitychange', function () { if (document.hidden) flush(); });
+      window.addEventListener('pagehide', flush);
+      try { var pend = JSON.parse(localStorage.getItem('smsm-q2') || '[]'); if (pend.length) { Q = pend; flush(); } } catch (e) {}
+    })();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

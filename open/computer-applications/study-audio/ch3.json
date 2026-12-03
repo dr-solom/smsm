@@ -1,0 +1,154 @@
+{
+ "book": "computer-applications",
+ "chapter": 3,
+ "part": 1,
+ "chapter_in_part": 3,
+ "head": "3الفصل 3: أساسيات استخدام E-viewsالقياس الاقتصادي، أنواع البيانات، إدخال البيانات، الرسم، الإحصاء الوصفي، وتقدير معادلة انحدار بسيط (ص 33 إلى 46). تطبيقات اقتصادية وإدارية باستخدام الحاسب الآلي",
+ "sections": 9,
+ "segments": [
+  {
+   "id": "ch3-s01-simple",
+   "section": 1,
+   "title": "برنامج E-views والقياس الاقتصادي",
+   "page": "",
+   "kind": "simple",
+   "text": "E-views من أهم البرامج الاقتصادية في الأبحاث التطبيقية. بتدخل فيه النموذج الاقتصادي وبيطلع نتائج تفسرها لمتخذ القرار."
+  },
+  {
+   "id": "ch3-s01-detailed",
+   "section": 1,
+   "title": "برنامج E-views والقياس الاقتصادي",
+   "page": "",
+   "kind": "detailed",
+   "text": "البرنامج بيتيح إدخال النماذج الاقتصادية اللي اتوصفت حسب المشكلة محل الدراسة، والوصول لنتائج تمكّن الباحث من تفسيرها عشان يمد متخذ القرار بالسياسات الاقتصادية المثلى لحل المشكلة.\nالقياس الاقتصادي: هو التقدير الكمي (العددي) للعلاقات بين المتغيرات الاقتصادية.\nمثال الكتاب: قياس العلاقة بين سعر سلعة (اللحوم) والطلب عليها. معادلة رقم 1 دالة الطلب على اللحوم:\nQ_d = f(p,\\ p_s,\\ p_c,\\ y)\n- Q_d الكمية المطلوبة من اللحوم\n- p سعر السلعة نفسها\n- p_s سعر السلع البديلة\n- p_c سعر السلعة المكملة\n- y الدخل"
+  },
+  {
+   "id": "ch3-s02-simple",
+   "section": 2,
+   "title": "أنواع البيانات الاقتصادية الثلاثة",
+   "page": "",
+   "kind": "simple",
+   "text": "مقطعية (عينة في لحظة واحدة)، سلاسل زمنية (متغير عبر الزمن)، وسلاسل مقطعية Panel (الاتنين مع بعض)."
+  },
+  {
+   "id": "ch3-s02-detailed",
+   "section": 2,
+   "title": "أنواع البيانات الاقتصادية الثلاثة",
+   "page": "",
+   "kind": "detailed",
+   "text": "لتقدير العلاقة بين المتغيرات لازم تتوفر بيانات عنها، وهي تلات أنواع:\n- بيانات مقطعية (Cross-Sectional Data): بيانات عينة من الأفراد أو الدول أو الشركات أو المناطق أو المدن في نقطة محددة من الزمن، زي بيانات 500 شخص عام 2020 من حيث الأجور وسنوات التعليم والنوع والحالة الاجتماعية.\n- بيانات السلاسل الزمنية (Time Series Data): مشاهدات متغير واحد أو أكتر خلال فترة من الزمن، زي بيانات الناتج المحلي الإجمالي خلال الفترة 2010 إلى 2020.\n- بيانات السلاسل المقطعية (Panel Data): سلاسل زمنية لكل طرف مقطعي في مجموعة البيانات، زي المبيعات وعدد العاملين لخمسين شركة خلال خمس سنوات."
+  },
+  {
+   "id": "ch3-s03-simple",
+   "section": 3,
+   "title": "إنشاء ملف العمل (Workfile) وتحديد دورية البيانات",
+   "page": "",
+   "kind": "simple",
+   "text": "تجهز البيانات في Excel، وبعدين File ثم New ثم Workfile، وتحدد دورية البيانات وتاريخ البداية والنهاية."
+  },
+  {
+   "id": "ch3-s03-detailed",
+   "section": 3,
+   "title": "إنشاء ملف العمل (Workfile) وتحديد دورية البيانات",
+   "page": "",
+   "kind": "detailed",
+   "text": "أولا: خطوات إدخال بيانات المتغيرات الاقتصادية (E-views 9):\n- إدخال بيانات المتغيرات محل الدراسة على برنامج Excel.\n- إنشاء ملف عمل (workfile) من الخيار: File / New / Workfile.\n- تحديد دورية البيانات (سنوية، ربع سنوية، شهرية...) وتاريخ البداية والنهاية. مثال: لو البيانات مقطعية وعددها 31 مشاهدة بدون تاريخ، نختار Unstructured / Undated من خانة Workfile structure type، وندخل الرقم 31 في خانة Observations من Data range اللي بتحدد مدى المشاهدات.\n- بعد إدخال نوع الملف ننقر OK فتظهر نافذة ملف العمل. اسم الملف Untitled لأنه لسه ما اتخزنش (ما عملناش Save). وفي النافذة أيقونتان: c (مصفوفة أو متجه المعاملات) و resid (سلسلة البواقي)."
+  },
+  {
+   "id": "ch3-s04-simple",
+   "section": 4,
+   "title": "استيراد البيانات من Excel والتأكد منها",
+   "page": "",
+   "kind": "simple",
+   "text": "اختار Regular frequency وحدد البداية والنهاية، وبعدين Quick ثم Empty Group، وعمل Copy من Excel وPaste. وتتأكد بفتح الملف as a Group."
+  },
+  {
+   "id": "ch3-s04-detailed",
+   "section": 4,
+   "title": "استيراد البيانات من Excel والتأكد منها",
+   "page": "",
+   "kind": "detailed",
+   "text": "خطوات الاستيراد (الخطوات 5 إلى 7 في الكتاب):\n- لو عندنا سلسلة زمنية من 2006 إلى 2009: File / New / Workfile، ونختار Data regular frequency، ونضع start date: 2006 و end date: 2009.\n- من قائمة Quick نختار Empty Group ونعمل Copy لبيانات المتغيرات من Excel ثم Paste في شاشة E-views.\n- للتأكد من البيانات المدخلة (لو في ملف اسمه money demand): File / Open / EViews Workfile ونختار money demand.\nالملف في مثال الكتاب فيه المتغيرات:\n- GDP: الناتج المحلي الإجمالي\n- M1: عرض النقود\n- R: سعر الفائدة\n- CPI: الرقم القياسي لأسعار المستهلك\n- E: سعر الصرف\nبعد الضغط على Open في نهاية الشاشة نختار السلسلة اللي عايزين نفحصها (بسحب الفأرة على السلسلة أو السلاسل) ثم Open ثم as a Group. هيتفتح جدول البيانات، ونقارنه بالملف الأصلي للتأكد من صحة الاستيراد."
+  },
+  {
+   "id": "ch3-s05-simple",
+   "section": 5,
+   "title": "رسم بيانات المتغيرات",
+   "page": "",
+   "kind": "simple",
+   "text": "بطريقتين: من قائمة View ثم Graph، أو من قائمة Quick ثم Graph وتكتب اسم المتغير."
+  },
+  {
+   "id": "ch3-s05-detailed",
+   "section": 5,
+   "title": "رسم بيانات المتغيرات",
+   "page": "",
+   "kind": "detailed",
+   "text": "الطريقة الأولى (قائمة View): لرسم العلاقة بين M1 و GDP نضغط View ثم Graph ثم Line & Symbol ونختار Multiple graphs، فيترسم المتغيران بشكل منفصل. أما لو اخترنا Single graph فيترسموا في شكل واحد.\nممكن نطبع الأشكال بالنقر على Print، ولإغلاق الرسومات نضغط على Close.\nالطريقة التانية (قائمة Quick): Quick ثم Graph، فيظهر مربع نكتب فيه اسم المتغير المراد رسمه (مثلا gdp)، ثم OK. بعدها تظهر شاشة نختار منها نوع الشكل ونضغط OK، فيظهر gdp في شكل خطي."
+  },
+  {
+   "id": "ch3-s06-simple",
+   "section": 6,
+   "title": "الإحصاء الوصفي للمتغيرات",
+   "page": "",
+   "kind": "simple",
+   "text": "نحدد المتغيرات، كليك يمين Open، ثم Descriptive Statistics ثم Common Sample، فيطلع جدول بالوسط والوسيط والانحراف المعياري."
+  },
+  {
+   "id": "ch3-s06-detailed",
+   "section": 6,
+   "title": "الإحصاء الوصفي للمتغيرات",
+   "page": "",
+   "kind": "detailed",
+   "text": "لحساب الوسط الحسابي والوسيط والانحراف المعياري وغيرها من الإحصاءات الوصفية: نحدد المتغيرات (مثلا M1 و GDP)، نضغط بزر الفأرة الأيمن على Open ونختار Descriptive Statistics ثم Common Sample.\nده بينتج جدولا يحتوي على الإحصاءات الوصفية للمتغيرين."
+  },
+  {
+   "id": "ch3-s07-simple",
+   "section": 7,
+   "title": "تقدير معادلة انحدار خطي بسيط: دالة الاستهلاك",
+   "page": "",
+   "kind": "simple",
+   "text": "نموذج الاستهلاك: الاستهلاك دالة في الناتج المحلي. ندخل البيانات 1976 إلى 2006، ونقدر بـ Quick ثم Estimate Equation بطريقة OLS."
+  },
+  {
+   "id": "ch3-s07-detailed",
+   "section": 7,
+   "title": "تقدير معادلة انحدار خطي بسيط: دالة الاستهلاك",
+   "page": "",
+   "kind": "detailed",
+   "text": "المثال: تقدير دالة الاستهلاك الكلي في مصر خلال الفترة 1976 إلى 2006. معادلة رقم 2:\npc = \\beta_1 + \\beta_2\\, gdp + \\mu\nحيث pc الاستهلاك، gdp الناتج المحلي الإجمالي، \\beta_1, \\beta_2 معلمات النموذج، و \\mu الخطأ العشوائي.\nالخطوات:\n- إدخال البيانات بنفس الخطوات السابقة: تفريغها على Excel، فتح ملف جديد على E-views، نسخ البيانات ولصقها، وتحديد مدى السلسلة الزمنية 1976 إلى 2006.\n- تحديد المتغيرين (pc) و (gdp) واختيار Open ثم as a Group لعرض محتويات السلاسل.\n- لتقدير \\beta_1, \\beta_2 نختار من قائمة نافذة E-views: Quick / Estimate Equation.\n- نكتب في مربع توصيف المعادلة معادلة الاستهلاك بادئين بالمتغير التابع (pc) يليه المتغيرات المستقلة (هنا gdp فقط)، ونختار طريقة التقدير OLS (المربعات الصغرى)، ثم OK."
+  },
+  {
+   "id": "ch3-s08-simple",
+   "section": 8,
+   "title": "قراءة نتائج التقدير ومعامل التحديد",
+   "page": "",
+   "kind": "simple",
+   "text": "الجزء الثابت = -95.24452 (سالب) والميل الحدي للاستهلاك = 0.794517، ومعامل التحديد R² = 0.984288 يعني 98.4% من التغير في الاستهلاك سببه الناتج المحلي."
+  },
+  {
+   "id": "ch3-s08-detailed",
+   "section": 8,
+   "title": "قراءة نتائج التقدير ومعامل التحديد",
+   "page": "",
+   "kind": "detailed",
+   "text": "من شاشة النتائج: c هنا هو \\beta_1، لذلك:\n\\beta_1 = -95.24452,\\quad \\beta_2 = 0.794517\n- \\beta_1 هو الجزء الثابت (الجزء المقطوع من محور المتغير التابع).\n- \\beta_2 هو ميل الدالة (الميل الحدي للاستهلاك). معناه: لو زاد gdp بمقدار 1 دولار يزيد pc بمقدار 0.794517 دولار، مع ثبات كل العوامل الأخرى.\nملحوظة (معامل التحديد):\nR^2 = 0.984288\nيعني أن 98.4% من التغير في الاستهلاك (pc) يرجع للتغير في gdp، وحوالي 1.6% من التغير في pc يرجع لعوامل أخرى بخلاف gdp لم تؤخذ في الاعتبار، أي يرجع إلى الخطأ العشوائي \\mu."
+  },
+  {
+   "id": "ch3-s09-simple",
+   "section": 9,
+   "title": "شاشات E-views كما في الكتاب (أعيد رسمها)",
+   "page": "",
+   "kind": "simple",
+   "text": "أعدت رسم شاشات البرنامج اللي في الكتاب: قائمة File/New/Workfile، جدول البيانات، الإحصاء الوصفي، نافذة التقدير، ونتائج الانحدار."
+  },
+  {
+   "id": "ch3-s09-detailed",
+   "section": 9,
+   "title": "شاشات E-views كما في الكتاب (أعيد رسمها)",
+   "page": "",
+   "kind": "detailed",
+   "text": "1) ص 35: القائمة File ثم New ثم Workfile\nEViews Student VersionFileEditObjectViewProcQuickOptionsWindowHelpNew ▸Open ▸SaveSave As...CloseImport ▸Export ▸PrintPrint Setup...Run...ExitWorkfile...Database...ProgramText File\n2) ص 39: جدول البيانات المفتوح as a Group (ملف MONEY DEMAND، ربع سنوي من 1992Q1، أول 8 صفوف)\nGroup: UNTITLED Workfile: MONEY DEMAND::UntitledobsGDPM11992Q1832.20005013.1001992Q2894.10005191.1001992Q3959.70005429.8001992Q4924.60005357.1001993Q1904.80005136.7001993Q2977.10005315.5001993Q31038.3005540.5001993Q4964.10005465.600(أول 8 صفوف فقط من الشاشة، والملف 54 مشاهدة من 1992Q1)\n3) ص 42: نتيجة الإحصاء الوصفي لـ GDP و M1 (54 مشاهدة)\nGroup: UNTITLED Workfile: MONEY DEMAND::UntitledGDPM1Mean1422.2546059.839Median1384.6505329.000Maximum2272.70010888.70Minimum832.20004660.400Std. Dev.359.74481510.401Skewness0.4552431.530971Kurtosis2.5199414.370840Jarque-Bera2.38374325.32304Probability0.3036520.000003Sum76801.70327177.3Sum Sq. Dev.6859066.1.21E+08Observations5454\n4) ص 45: نافذة تقدير المعادلة، بكتابة pc c gdp بطريقة LS\nEquation Estimationpc c gdpMethod: LS - Least Squares (NLS and ARMA)Sample: 1976 2006\n5) ص 45: نتائج التقدير: التقاطع C = -95.24452 (سالب)، ميل GDP = 0.794517 وهو الميل الحدي للاستهلاك، و R² = 0.984288.\nEquation: EQ3_1 Workfile: TABEL33_1Dependent Variable: PCMethod: Least SquaresSample: 1976 2006Included observations: 31VariableCoefficientStd. Errort-StatisticProb.C-95.2445286.87086-1.0963920.2819GDP0.7945170.01864142.622680.0000R-squared0.984288Mean dependent var2978.848Adjusted R-squared0.983746S.D. dependent var2114.701S.E. of regression269.6063Akaike info criterion14.09414Sum squared resid2107939Schwarz criterion14.18666Log likelihood-216.4592Hannan-Quinn criter.14.12430F-statistic1816.633Durbin-Watson stat0.704266Prob(F-statistic)0.000000\nكل لقطات الشاشة اللي في الصفحات 36 إلى 44 أعيد رسمها هنا بالترتيب:\nص 36 (4): بعد الضغط OK بتظهر نافذة ملف العمل باسم UNTITLED (لأنه لم يُخزن بعد)، والأيقونتان c (متجه المعاملات) و resid (سلسلة البواقي):\nWorkfile CreateWorkfile structure typeUnstructured / Undated ▾Irregular Dated and Panel workfiles may be made from Unstructured workfiles by later specifying date and/or other identifier series.Data rangeObservations: 31Names (optional)WF: Page: OK Cancel\nWorkfile: UNTITLEDViewProcObjectPrintSaveDetails+/-ShowFetchStoreDeleteGenrSampleRange: 1 31 – 31 obsSample: 1 31 – 31 obsβ c☑ residUntitled / New Page\nص 36 (5) و ص 37: لو البيانات سلسلة زمنية من 2006 إلى 2009: file/New/workfile، نختار Data regular frequency، start date: 2006، end date: 2009:\nWorkfile CreateWorkfile structure typeDated - regular frequency ▾Irregular Dated and Panel workfiles may be made from Unstructured workfiles by later specifying date and/or other identifier series.Date specificationFrequency: Annual ▾Start date: 2006End date: 2009Names (optional)WF: Page: OK Cancel\nص 37 (6): من قائمة Quick نختار Empty Group ثم copy و paste للبيانات:\nEViews Student VersionFileEditObjectViewProcQuickOptionsWindowHelpSample...Generate Series...Show ...Graph ...Empty Group (Edit Series)Series Statistics ▸Group Statistics ▸Estimate Equation...Estimate VAR...القائمة Quick في نافذة EViews (فوق ملف العمل Workfile: UNTITLED)\nص 38 (7): file/open/eviews workfile ونختار money demand:\nOpenLook in: 📁 MetricsRecent PlacesDesktopKhaledComputerNetworkName Date modif... Type SizeMoney Demandmoneymodeltabel01File name: Money Demand OpenFiles of type: EViews Workfile (*.wf1) Cancel☐ Update default directory\nالملف بيحتوي على: GDP الناتج المحلي الإجمالي، M1 عرض النقود، R سعر الفائدة، CPI الرقم القياسي لأسعار المستهلك، E سعر الصرف.\nص 38: بعد Open نختار السلسلة بسحب الفأرة، ثم Open ثم as a Group:\nWorkfile: MONEY DEMAND - (c:\\users\\khaled\\desktop\\metrics\\money demand.wf1)ViewProcObjectPrintSaveDetails+/-ShowFetchStoreDeleteGenrSampleRange: 1992Q1 2005Q2 – 54 obsSample: 1992Q1 2005Q2 – 54 obsβ c☑ cpi☑ e☑ gdp☑ m1☑ m2☑ r☑ residUntitled / New PageOpen ▸CopyPastePaste Special...Manage Links & Formulae...Fetch from DB...Store to DB...Object copy ...Rename...Delete as Groupas Equation...as Factor...as VAR...as System...as Multiple series\nص 40: الرسم البياني للسلسلتين GDP و M1 (ويمكن الطباعة بـ print، والإغلاق بزر X):\nGroup: UNTITLED Workfile: MONEY DEMAND::UntitledViewProcObjectPrintNameFreezeSampleSheetStatsSpecGDP8001,2001,6002,0002,4001992199419961998200020022004M14,0005,0006,0007,0008,0009,00010,00011,0001992199419961998200020022004رسم تقريبي لشكل المنحنيين (GDP يرتفع مع تذبذب موسمي، M1 يرتفع بقوة بعد 2000). الأرقام على المحاور من الكتاب، لكن النقاط الدقيقة لكل ربع سنة غير متاحة.\nص 40: أو من قائمة Quick نختار Graph ثم المتغير المراد رسمه:\nEViews Student VersionFileEditObjectViewProcQuickOptionsWindowHelpSample...Generate Series...Show ...Graph ...Empty Group (Edit Series)Series Statistics ▸Group Statistics ▸Estimate Equation...Estimate VAR...القائمة Quick في نافذة EViews (فوق ملف العمل Workfile: UNTITLED)\nص 41: يظهر مربع Series List بكتابة gdp، ثم بعد OK نافذة Graph Options لاختيار نوع الشكل (Line & Symbol):\nSeries ListList of series, groups, and/or series expressionsgdpOK Cancel\nGraph OptionsTypeFrameAxis/ScaleLegendLine/SymbolFill AreaBoxPlotObjectTemplateGraph typeGeneral: Basic graph ▾Specific:Line & SymbolBarSpikeAreaDot PlotDistributionQuantile - QuantileBoxplotSeasonal GraphDetails:Graph data: Raw data ▾Orientation: Normal - obs/time across bottom ▾Axis borders: None ▾Multiple series: Single graphUndo Edits OK Cancel\nص 43: ملف العمل TABEL03_1 (1976 إلى 2006، 31 مشاهدة) مع تحديد gdp و pc، ثم open ثم as a Group:\nWorkfile: TABEL03_1 - (c:\\users\\khaled\\desktop\\metrics\\ta...)ViewProcObjectPrintSaveDetails+/-ShowFetchStoreDeleteGenrSampleRange: 1976 2006 – 31 obsSample: 1976 2006 – 31 obsβ c☑ gdp☑ pc☑ residUntitled / New Page\nWorkfile: TABEL03_1 - (c:\\users\\khaled\\desktop\\metrics\\tabel03_1.wf1)ViewProcObjectPrintSaveDetails+/-ShowFetchStoreDeleteGenrSampleRange: 1976 2006 – 31 obsSample: 1976 2006 – 31 obsβ c☑ gdp☑ pc☑ residUntitled / New PageOpen ▸CopyPastePaste Special...Manage Links & Formulae...Fetch from DB...Store to DB...Object copy ...Rename...Delete as Groupas Equation...as Factor...as VAR...as System...as Multiple series\nص 44: الجدول اللي بيظهر (PC و GDP):\nGroup: UNTITLED Workfile: TABEL03_1::UntitledViewProcObjectPrintNameFreezeDefault ▾SortTransposeEdit+/-Smpl+/-TitleSampleobsPCGDP1976452.6000567.30001977569.0000690.40001978666.7000795.40001979846.5000982.50001980914.80001164.80019811120.8001448.70019821406.7001649.90019831537.0001786.60019841576.7001909.70019851745.2001970.60019861795.0002240.50019871747.7002286.700الشاشة في الكتاب بتعرض الصفوف من 1976 لحد 1987 (والباقي بالتمرير)\nص 44: لتقدير المعلمات: Quick/Estimate Equation:\nEViews Student VersionFileEditObjectViewProcQuickOptionsWindowHelpSample...Generate Series...Show ...Graph ...Empty Group (Edit Series)Series Statistics ▸Group Statistics ▸Estimate Equation...Estimate VAR...Workfile: TABEL03_1 – (c:\\users...)Range: 1976 2006 – 31 obsβ c ▮ figure03_1 ☑ gdp"
+  }
+ ]
+}

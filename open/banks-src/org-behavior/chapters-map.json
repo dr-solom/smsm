@@ -1,0 +1,79 @@
+{
+ "source_pdf": "file-9f1feb0b.pdf",
+ "printed_offset": 2,
+ "chapters": [
+  {
+   "n": 1,
+   "title": "الفصل الأول: مدخل لدراسة السلوك التنظيمي",
+   "pdf_start": 15,
+   "printed_start": 13
+  },
+  {
+   "n": 2,
+   "title": "الفصل الثاني: الدافعية والتحفيز",
+   "pdf_start": 35,
+   "printed_start": 35
+  },
+  {
+   "n": 3,
+   "title": "الفصل الثالث: الرضا الوظيفي",
+   "pdf_start": 61,
+   "printed_start": 59
+  },
+  {
+   "n": 4,
+   "title": "الفصل الرابع: الثقافة التنظيمية",
+   "pdf_start": 89,
+   "printed_start": 87
+  },
+  {
+   "n": 5,
+   "title": "الفصل الخامس: صناعة القرار",
+   "pdf_start": 119,
+   "printed_start": 117,
+   "cancelled": true
+  },
+  {
+   "n": 6,
+   "title": "الفصل السادس: تمكين العاملين",
+   "pdf_start": 147,
+   "printed_start": 145,
+   "cancelled": true
+  },
+  {
+   "n": 7,
+   "title": "الفصل السابع: إبداعية العاملين",
+   "pdf_start": 175,
+   "printed_start": 173,
+   "cancelled": true
+  },
+  {
+   "n": 8,
+   "title": "الفصل الثامن: الأداء الوظيفي",
+   "pdf_start": 201,
+   "printed_start": 199,
+   "cancelled": true
+  },
+  {
+   "n": 9,
+   "title": "الفصل التاسع: نظرية القيادة",
+   "pdf_start": 229,
+   "printed_start": 227,
+   "cancelled": true
+  },
+  {
+   "n": 10,
+   "title": "الفصل العاشر: الاتصال الإداري",
+   "pdf_start": 269,
+   "printed_start": 267,
+   "cancelled": true
+  },
+  {
+   "n": 11,
+   "title": "الفصل الحادي عشر: موضوعات متقدمة",
+   "pdf_start": 295,
+   "printed_start": 293,
+   "cancelled": true
+  }
+ ]
+}
