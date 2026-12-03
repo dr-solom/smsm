@@ -825,9 +825,19 @@
         });
       };
       var decide = function (u, ok) {
-        sb.rpc('admin_set_approved', { uid: u.id, on_: ok }).then(function (r2) {
+        if (!ok) {
+          askConfirm('ترفض حساب ' + (u.name || '') + '؟ الحساب مش هيتمسح خالص — هيتحول لقائمة المرفوضين وتقدر تستعيده في أي وقت.', true).then(function (okR) {
+            if (!okR) return;
+            sb.rpc('admin_set_approved', { uid: u.id, on_: false }).then(function (r2) {
+              if (r2.error) { toast('ماقدرتش أنفّذ'); return; }
+              toast('اترفض — لسه محفوظ في المرفوضين'); loadPending(); if (typeof loadRejected === 'function') loadRejected();
+            });
+          });
+          return;
+        }
+        sb.rpc('admin_set_approved', { uid: u.id, on_: true }).then(function (r2) {
           if (r2.error) { toast('ماقدرتش أنفّذ'); return; }
-          toast(ok ? 'اتقبل الحساب' : 'اترفض واتحذف'); loadPending();
+          toast('اتقبل الحساب'); loadPending();
         });
       };
       loadPending();
@@ -881,6 +891,35 @@
       loadPwResets();
       autoRefresh.push(loadPwResets);
       root.appendChild(prCard);
+      var rejBox = el('div'), rejH = el('h2', { text: 'المرفوضين' });
+      var rejCard = el('div', { class: 'sm-post' }, [rejH, el('p', { class: 'sm-muted', text: 'الحسابات المرفوضة محفوظة ومش متمسوحة. تقدر تستعيدها في أي وقت وترجع لطلبات التسجيل.' }), rejBox]);
+      var loadRejected = function () {
+        rejBox.innerHTML = ''; rejBox.textContent = 'ثواني...';
+        sb.rpc('admin_rejected_users').then(function (x) {
+          rejBox.innerHTML = '';
+          if (x.error) { rejBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل المرفوضين.' })); return; }
+          var rows = x.data || [];
+          rejH.textContent = 'المرفوضين (' + rows.length + ')';
+          if (!rows.length) { rejBox.appendChild(el('p', { class: 'sm-empty', text: 'مفيش حسابات مرفوضة.' })); return; }
+          rows.forEach(function (u) {
+            rejBox.appendChild(el('div', { class: 'sm-urow', style: 'cursor:default' }, [
+              avaEl({ name: u.name, avatar_url: u.avatar_url }, 'md', 'user'),
+              el('div', { class: 'info' }, [el('b', { text: u.name || '(بدون اسم)' }), el('small', { text: u.email }), el('small', { text: 'اترفض ' + ago(u.rejected_at) })]),
+              el('button', { class: 'sm-btn light small', text: 'استعادة', onclick: function () {
+                askConfirm('ترجّع الحساب ده لطلبات التسجيل؟').then(function (okR) {
+                  if (!okR) return;
+                  sb.rpc('admin_restore_user', { uid: u.id }).then(function (r3) {
+                    if (r3.error) { toast('ماقدرتش أستعيد'); return; }
+                    toast('اترجّع لطلبات التسجيل'); loadRejected(); loadPending();
+                  });
+                });
+              } })]));
+          });
+        });
+      };
+      loadRejected();
+      autoRefresh.push(loadRejected);
+      root.appendChild(rejCard);
       /* keep the admin queues live: refresh every 5s while the tab is visible, skip while a dialog is open */
       var autoTimer = setInterval(function () {
         if (document.hidden) return;
