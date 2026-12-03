@@ -172,7 +172,7 @@
     d.className = 'exm-numnote';
     d.dir = 'rtl';
     var s1 = document.createElement('span');
-    s1.textContent = '\u{1F4D6} الأرقام والمعادلات بتتقرا من الشمال لليمين زي أي رياضيات، حتى جوه الكلام العربي. مثال: ';
+    s1.textContent = '\u{1F4D6} الأرقام والمعادلات وصفوف المصفوفات بتتعرض بنفس ترتيب الكتاب بالظبط: من الشمال لليمين زي ما هي مطبوعة. مثال: ';
     var ex = document.createElement('bdi');
     ex.dir = 'ltr';
     ex.textContent = '(1, 5, 4)';
