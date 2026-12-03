@@ -13,12 +13,23 @@
   function chapNum(h2) { var m = h2.match(/الفصل\s*([0-9٠-٩]+)/); if (!m) return null; return parseInt(m[1].replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }), 10); }
 
   function navButtons() {
-    return Array.prototype.slice.call(root().querySelectorAll('button')).filter(function (b) {
+    var all = Array.prototype.slice.call(root().querySelectorAll('button')).filter(function (b) {
       if (!b.offsetParent) return false;
       if (b.closest('.btoc') || b.closest('.btoc-fab')) return false;
-      var t = txt(b);
-      return /^\d{1,2}\s*\D/.test(t) || /الباب|الجزء/.test(t);
+      return true;
     });
+    var parts = all.filter(function (b) { return b.classList.contains('cs-book'); });
+    var chaps = all.filter(function (b) { return b.classList.contains('bm-chap'); });
+    if (!parts.length && !chaps.length) {
+      parts = all.filter(function (b) { return /الباب|الجزء/.test(txt(b)); });
+      chaps = all.filter(function (b) { return /^\d{1,2}\s*\D/.test(txt(b)) && !/الباب|الجزء/.test(txt(b)); });
+    }
+    return { parts: parts, chapters: chaps };
+  }
+  function currentPart() {
+    var nb = navButtons();
+    var on = nb.parts.find(function (b) { return b.classList.contains('on'); });
+    return on ? txt(on) : null;
   }
   function leadingNum(t) { var m = t.match(/^\s*(\d{1,2})/); return m ? parseInt(m[1], 10) : null; }
 
@@ -34,7 +45,7 @@
   }
 
   async function harvest() {
-    var out = []; var seenH2 = {}; var tried = {}; var part = null; var lastBtn = null;
+    var out = []; var seenH2 = {}; var tried = {}; var part = currentPart(); var lastBtn = null;
     for (var i = 0; i < 60; i++) {
       var h2el = root().querySelector('h2');
       var h2 = h2el ? txt(h2el) : null;
@@ -45,7 +56,9 @@
         var pm = part ? (part.match(/الباب\s*\S+|الجزء\s*\S+/) || [null])[0] : null;
         out.push({ ch: h2, num: chapNum(h2), part: part, partLabel: pm, btn: lastBtn, topics: topics });
       }
-      var cand = navButtons().find(function (b) { return !tried[txt(b)]; });
+      var nb2 = navButtons();
+      var cand = nb2.chapters.find(function (b) { return !tried[txt(b)]; }) ||
+                 nb2.parts.find(function (b) { return !tried[txt(b)]; });
       if (!cand) break;
       var t = txt(cand); tried[t] = 1;
       if (/الباب|الجزء/.test(t)) { part = t; lastBtn = null; }
@@ -59,7 +72,7 @@
   }
 
   function findChapterButton(entry) {
-    var btns = navButtons().filter(function (b) { return !/الباب|الجزء/.test(txt(b)); });
+    var btns = navButtons().chapters;
     if (entry.btn) {
       var exact = btns.find(function (b) { return txt(b) === entry.btn; });
       if (exact) return exact;
@@ -73,8 +86,8 @@
   async function goTo(entry, topicRaw) {
     closePanel();
     await sleep(150);
-    if (entry.part) {
-      var pb = navButtons().find(function (b) { return txt(b) === entry.part; });
+    if (entry.part && txt((navButtons().parts.find(function(b){return b.classList.contains('on');}))||{textContent:''}) !== entry.part) {
+      var pb = navButtons().parts.find(function (b) { return txt(b) === entry.part; });
       if (pb) { var a0=root().querySelector('h2'),a1=root().querySelector('h3'); pb.click(); await waitChange(a0?txt(a0):'', a1?txt(a1):''); await sleep(150); }
     }
     var cb = findChapterButton(entry);
