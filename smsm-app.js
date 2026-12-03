@@ -796,11 +796,15 @@
       var pendH = el('h2', { text: 'طلبات التسجيل' });
       var pendCard = el('div', { class: 'sm-post' }, [pendH, pendBox]);
       if (!ME.admin) pendCard.insertBefore(el('p', { class: 'sm-muted', text: 'بتقدر تقبل أو ترفض الحسابات الجديدة اللي مستنية. الحسابات القديمة والأدمن مش من صلاحيتك.' }), pendBox);
+      var pendSig = '';
       var loadPending = function () {
-        pendBox.innerHTML = ''; pendBox.textContent = 'ثواني...';
+        if (!pendSig) { pendBox.innerHTML = ''; pendBox.textContent = 'ثواني...'; }
         sb.rpc('admin_pending_users').then(function (x) {
+          if (x.error) { if (!pendSig) { pendBox.innerHTML = ''; pendBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل الطلبات.' })); } return; }
+          var sig = JSON.stringify((x.data || []).map(function (u) { return [u.id, u.name, u.avatar_url, u.created_at, u.phone || '']; }));
+          if (sig === pendSig) return;
+          pendSig = sig;
           pendBox.innerHTML = '';
-          if (x.error) { pendBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل الطلبات.' })); return; }
           pendH.textContent = 'طلبات التسجيل (' + x.data.length + ')';
           if (!x.data.length) { pendBox.appendChild(el('p', { class: 'sm-empty', text: 'مفيش طلبات جديدة.' })); return; }
           if (x.data.length > 1) {
@@ -848,12 +852,17 @@
       var prH = el('h2', { text: 'طلبات استعادة الباسورد' });
       var prBox = el('div');
       var prCard = el('div', { class: 'sm-post' }, [prH, el('p', { class: 'sm-muted', text: 'دي طلبات طلاب نسيوا الباسورد. لو وافقت، هتحط باسورد مؤقتة تديها للطالب: يدخل بيها على صفحة الاستعادة نفسها والموقع هيطلب منه يعيّن باسورد جديدة.' }), prBox]);
+      var prSig = '';
       var loadPwResets = function () {
-        prBox.innerHTML = ''; prBox.textContent = 'ثواني...';
+        if (!prSig) { prBox.innerHTML = ''; prBox.textContent = 'ثواني...'; }
         sb.rpc('admin_pw_reset_requests').then(function (x) {
+          if (x.error) { if (!prSig) { prBox.innerHTML = ''; prBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل الطلبات.' })); } return; }
+          var rows0 = x.data || [];
+          var sig2 = JSON.stringify(rows0.map(function (u) { return [u.id, u.name, u.email, u.at]; }));
+          if (sig2 === prSig) return;
+          prSig = sig2;
           prBox.innerHTML = '';
-          if (x.error) { prBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل الطلبات.' })); return; }
-          var rows = x.data || [];
+          var rows = rows0;
           prH.textContent = 'طلبات استعادة الباسورد (' + rows.length + ')';
           if (!rows.length) { prBox.appendChild(el('p', { class: 'sm-empty', text: 'مفيش طلبات مستنية.' })); return; }
           rows.forEach(function (u) {
@@ -893,12 +902,17 @@
       root.appendChild(prCard);
       var rejBox = el('div'), rejH = el('h2', { text: 'المرفوضين' });
       var rejCard = el('div', { class: 'sm-post' }, [rejH, el('p', { class: 'sm-muted', text: 'الحسابات المرفوضة محفوظة ومش متمسوحة. تقدر تستعيدها في أي وقت وترجع لطلبات التسجيل.' }), rejBox]);
+      var rejSig = '';
       var loadRejected = function () {
-        rejBox.innerHTML = ''; rejBox.textContent = 'ثواني...';
+        if (!rejSig) { rejBox.innerHTML = ''; rejBox.textContent = 'ثواني...'; }
         sb.rpc('admin_rejected_users').then(function (x) {
+          if (x.error) { if (!rejSig) { rejBox.innerHTML = ''; rejBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل المرفوضين.' })); } return; }
+          var rows0 = x.data || [];
+          var sig3 = JSON.stringify(rows0.map(function (u) { return [u.id, u.name, u.email, u.rejected_at]; }));
+          if (sig3 === rejSig) return;
+          rejSig = sig3;
           rejBox.innerHTML = '';
-          if (x.error) { rejBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل المرفوضين.' })); return; }
-          var rows = x.data || [];
+          var rows = rows0;
           rejH.textContent = 'المرفوضين (' + rows.length + ')';
           if (!rows.length) { rejBox.appendChild(el('p', { class: 'sm-empty', text: 'مفيش حسابات مرفوضة.' })); return; }
           rows.forEach(function (u) {
@@ -924,6 +938,8 @@
       var autoTimer = setInterval(function () {
         if (document.hidden) return;
         if (document.querySelector('div[style*="z-index:99999"]')) return;
+        var ae = document.activeElement;
+        if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.isContentEditable)) return;
         autoRefresh.forEach(function (fn) { try { fn(); } catch (e) {} });
       }, 5000);
       window.addEventListener('beforeunload', function () { clearInterval(autoTimer); });
