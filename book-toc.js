@@ -140,7 +140,7 @@
         var disp = cleanTopic(t);
         var m = disp.match(/^(.*\S)\s*\(?\s*ص\s*([0-9٠-٩]+\s*[-–]\s*[0-9٠-٩]+|[0-9٠-٩]+)\s*\)?\s*$/);
         var ti = document.createElement('span'); ti.className = 'btoc-t';
-        ti.textContent = m ? m[1] : disp;
+        ti.textContent = m ? m[1].replace(/\(\s*$/, '') : disp;
         row.appendChild(ti);
         if (m) {
           var pg = document.createElement('span'); pg.className = 'btoc-pg'; pg.dir = 'rtl';
