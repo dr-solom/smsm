@@ -45,7 +45,15 @@
   }
 
   async function harvest() {
-    var out = []; var seenH2 = {}; var tried = {}; var part = currentPart(); var lastBtn = null;
+    var out = [];
+    var nb0 = navButtons();
+    if (!nb0.chapters.length && !nb0.parts.length) {
+      var h2f = root().querySelector('h2');
+      var tps = Array.prototype.slice.call(root().querySelectorAll('h3')).map(txt).filter(Boolean);
+      if (h2f && tps.length) out.push({ ch: txt(h2f), num: chapNum(txt(h2f)), part: null, partLabel: null, btn: null, topics: tps });
+      return out;
+    }
+    var seenH2 = {}; var tried = {}; var part = currentPart(); var lastBtn = null;
     for (var i = 0; i < 60; i++) {
       var h2el = root().querySelector('h2');
       var h2 = h2el ? txt(h2el) : null;
