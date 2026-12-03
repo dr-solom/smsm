@@ -138,7 +138,7 @@
       entry.topics.forEach(function (t) {
         var row = document.createElement('button'); row.type = 'button'; row.className = 'btoc-topic';
         var disp = cleanTopic(t);
-        var m = disp.match(/^(.*\S)\s*ص\s*([0-9٠-٩]+\s*[-–]\s*[0-9٠-٩]+|[0-9٠-٩]+)\s*$/);
+        var m = disp.match(/^(.*\S)\s*\(?\s*ص\s*([0-9٠-٩]+\s*[-–]\s*[0-9٠-٩]+|[0-9٠-٩]+)\s*\)?\s*$/);
         var ti = document.createElement('span'); ti.className = 'btoc-t';
         ti.textContent = m ? m[1] : disp;
         row.appendChild(ti);
