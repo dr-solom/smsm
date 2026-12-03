@@ -141,18 +141,45 @@
   function showGate() {
     document.documentElement.classList.add('smsm-lock');
     var gate = el('div', { id: 'smsm-gate', class: 'smx' });
-    var mode = (location.hash === '#join' || location.hash === '#signup') ? 'signup' : 'login', photoBlob = null;
+    var mode = (location.hash === '#join' || location.hash === '#signup') ? 'signup' : (location.hash === '#reset' ? 'reset' : 'login'), photoBlob = null;
     var card = el('div', { class: 'sm-card' });
     gate.appendChild(card); document.body.appendChild(gate);
     function render() {
       card.innerHTML = '';
       card.appendChild(el('div', { class: 'sm-stamp', text: 'كلية التجارة' }));
       var h = el('h1'); h.appendChild(document.createTextNode('أهلاً بيك في ')); h.appendChild(el('span', { text: 'أستاذ SMSM' })); card.appendChild(h);
-      card.appendChild(el('p', { class: 'sm-muted', text: mode === 'login' ? 'ادخل بحسابك وكمّل من حيث وقفت.' : 'اعمل حساب مرة واحدة بس، وبعدها الموبايل بيفتكرك ويدخّلك لوحده.' }));
+      card.appendChild(el('p', { class: 'sm-muted', text: mode === 'login' ? 'ادخل بحسابك وكمّل من حيث وقفت.' : (mode === 'signup' ? 'اعمل حساب مرة واحدة بس، وبعدها الموبايل بيفتكرك ويدخّلك لوحده.' : 'استرجاع الباسورد: اكتب إيميلك وابعت الطلب للأدمن.') }));
       var tabs = el('div', { class: 'sm-tabs' }, [
         el('button', { type: 'button', class: 'sm-tab' + (mode === 'login' ? ' on' : ''), text: 'دخول', onclick: function () { mode = 'login'; render(); } }),
         el('button', { type: 'button', class: 'sm-tab' + (mode === 'signup' ? ' on' : ''), text: 'حساب جديد', onclick: function () { mode = 'signup'; render(); } })]);
       card.appendChild(tabs);
+      if (mode === 'reset') {
+        card.appendChild(el('p', { class: 'sm-muted', text: 'اكتب الجيميل اللي سجّلت بيه. لو مسجل عندنا، هيوصل طلبك للأدمن، وأول ما يوافق الموقع هيطلب منك تعيّن باسورد جديدة أول ما تدخل.' }));
+        var rform = el('form', { novalidate: 'novalidate' });
+        rform.appendChild(el('label', { text: 'الإيميل' }));
+        var remail = el('input', { type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: 'name@example.com' }); rform.appendChild(remail);
+        var rerr = el('div', { class: 'sm-err', style: 'display:none' }); rform.appendChild(rerr);
+        var rok = el('div', { style: 'display:none;background:#e8f1ec;border:2px solid #1f6b4f;border-radius:8px;padding:10px 12px;font-weight:800;margin-top:10px' }); rform.appendChild(rok);
+        var rbtn = el('button', { type: 'submit', class: 'sm-btn block', text: 'ابعت الطلب للأدمن' }); rform.appendChild(rbtn);
+        rform.addEventListener('submit', function (ev) {
+          ev.preventDefault(); rerr.style.display = 'none'; rok.style.display = 'none';
+          var em = remail.value.trim().toLowerCase();
+          if (!em || em.indexOf('@') < 1) { rerr.textContent = 'اكتب إيميل صحيح.'; rerr.style.display = 'block'; return; }
+          rbtn.disabled = true; rbtn.textContent = 'ثواني...';
+          sb.rpc('request_password_reset', { p_email: em }).then(function (x) {
+            rbtn.disabled = false; rbtn.textContent = 'ابعت الطلب للأدمن';
+            if (x.error || !x.data) { rerr.textContent = 'حصلت مشكلة. جرب تاني.'; rerr.style.display = 'block'; return; }
+            if (x.data.registered !== true) { rerr.textContent = 'الإيميل ده مش مسجل عندنا. لو ماعملتش حساب لسه، اختار "حساب جديد" من فوق.'; rerr.style.display = 'block'; return; }
+            if (x.data.status === 'banned') { rerr.textContent = 'مش ممكن استعادة الباسورد للحساب ده.'; rerr.style.display = 'block'; return; }
+            rok.textContent = x.data.status === 'pending'
+              ? 'طلبك واصل للأدمن بالفعل ⏳ أول ما يوافق، أول ما تدخل الموقع هيطلب منك تعيّن باسورد جديدة.'
+              : 'الإيميل مسجل ✅ وطلبك وصل للأدمن. أول ما يوافق، أول ما تدخل الموقع هيطلب منك تعيّن باسورد جديدة.';
+            rok.style.display = 'block';
+          });
+        });
+        card.appendChild(rform);
+        return;
+      }
       var form = el('form', { novalidate: 'novalidate' });
       var name, file, prev;
       if (mode === 'signup') {
@@ -208,6 +235,7 @@
           .catch(function (e) { btn.disabled = false; btn.textContent = mode === 'login' ? 'دخول' : 'إنشاء الحساب'; showErr(errAr(e)); });
       });
       card.appendChild(form);
+      if (mode === 'login') card.appendChild(el('button', { type: 'button', class: 'sm-btn light block', style: 'margin-top:10px', text: 'نسيت الباسورد؟', onclick: function () { mode = 'reset'; render(); } }));
     }
     render();
   }
@@ -772,6 +800,49 @@
       };
       loadPending();
       root.appendChild(pendCard);
+    }
+    if (ME.admin) {
+      var prH = el('h2', { text: 'طلبات استعادة الباسورد' });
+      var prBox = el('div');
+      var prCard = el('div', { class: 'sm-post' }, [prH, el('p', { class: 'sm-muted', text: 'دي طلبات طلاب نسيوا الباسورد وبعتوها من لينك الاستعادة. لو وافقت، الطالب هيطلع من كل أجهزته، وأول ما يدخل تاني هيطلب منه يعيّن باسورد جديدة.' }), prBox]);
+      var loadPwResets = function () {
+        prBox.innerHTML = ''; prBox.textContent = 'ثواني...';
+        sb.rpc('admin_pw_reset_requests').then(function (x) {
+          prBox.innerHTML = '';
+          if (x.error) { prBox.appendChild(el('p', { class: 'sm-empty', text: 'مش قادر أحمّل الطلبات.' })); return; }
+          var rows = x.data || [];
+          prH.textContent = 'طلبات استعادة الباسورد (' + rows.length + ')';
+          if (!rows.length) { prBox.appendChild(el('p', { class: 'sm-empty', text: 'مفيش طلبات مستنية.' })); return; }
+          rows.forEach(function (u) {
+            var row = el('div', { class: 'sm-urow', style: 'cursor:default' }, [
+              avaEl({ name: u.name, avatar_url: null }, 'md', 'user'),
+              el('div', { class: 'info' }, [el('b', { text: u.name || '(بدون اسم)' }), el('small', { text: u.email }), el('small', { text: 'بعت الطلب ' + ago(u.at) })])
+            ]);
+            var okB = el('button', { class: 'sm-btn small', text: 'موافقة' });
+            okB.addEventListener('click', function () {
+              askPassword('كلمة سر الأدمن: الموافقة على استعادة الباسورد').then(function (pw) {
+                if (!pw) return;
+                okB.disabled = true;
+                sb.rpc('admin_force_password_reset', { p_uid: u.uid, p_password: pw }).then(function (fx) {
+                  if (fx.error || !fx.data || !fx.data.ok) { okB.disabled = false; toast(fx.data && fx.data.reason === 'locked' ? 'محاولات كتير، استنى ١٠ دقايق' : (fx.data && fx.data.reason === 'wrong' ? 'كلمة السر غلط' : 'ماقدرتش أنفّذ')); return; }
+                  sb.rpc('admin_resolve_pw_reset', { p_id: u.id, p_status: 'approved' }).then(function () { toast('اتفعّل: هيتطلب منه باسورد جديدة عند الدخول 🔑'); loadPwResets(); });
+                });
+              });
+            });
+            var noB = el('button', { class: 'sm-btn light small', text: 'رفض' });
+            noB.addEventListener('click', function () {
+              askConfirm('ترفض طلب استعادة الباسورد بتاع ' + (u.name || 'الحساب ده') + '؟').then(function (okR) {
+                if (!okR) return;
+                sb.rpc('admin_resolve_pw_reset', { p_id: u.id, p_status: 'rejected' }).then(function () { toast('اترفض الطلب'); loadPwResets(); });
+              });
+            });
+            row.appendChild(el('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, [okB, noB]));
+            prBox.appendChild(row);
+          });
+        });
+      };
+      loadPwResets();
+      root.appendChild(prCard);
     }
     root.appendChild(stats);
     if (ME.staff) {
