@@ -141,7 +141,7 @@
   function showGate() {
     document.documentElement.classList.add('smsm-lock');
     var gate = el('div', { id: 'smsm-gate', class: 'smx' });
-    var mode = 'login', photoBlob = null;
+    var mode = (location.hash === '#join' || location.hash === '#signup') ? 'signup' : 'login', photoBlob = null;
     var card = el('div', { class: 'sm-card' });
     gate.appendChild(card); document.body.appendChild(gate);
     function render() {
