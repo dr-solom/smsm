@@ -54,10 +54,11 @@
       return out;
     }
     var seenH2 = {}; var tried = {}; var part = currentPart(); var lastBtn = null;
+    if (!part) { var fp = navButtons().parts[0]; if (fp) part = txt(fp); }
     for (var i = 0; i < 60; i++) {
       var h2el = root().querySelector('h2');
       var h2 = h2el ? txt(h2el) : null;
-      var key = (part || '') + '|' + h2;
+      var key = h2;
       if (h2 && !seenH2[key]) {
         seenH2[key] = 1;
         var topics = Array.prototype.slice.call(root().querySelectorAll('h3')).map(txt).filter(Boolean);
