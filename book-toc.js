@@ -144,7 +144,10 @@
         row.appendChild(ti);
         if (m) {
           var pg = document.createElement('span'); pg.className = 'btoc-pg'; pg.dir = 'rtl';
-          pg.textContent = 'ص ' + m[2].replace(/\s+/g, '');
+          pg.appendChild(document.createTextNode('ص '));
+          var bd = document.createElement('bdo'); bd.dir = 'ltr';
+          bd.textContent = m[2].replace(/\s+/g, '');
+          pg.appendChild(bd);
           row.appendChild(pg);
         }
         row.onclick = function () { goTo(entry, t); };
