@@ -28,6 +28,56 @@
   }
   var Q = [];                  // pending log rows
   var ST = { view: 'home', sel: {}, count: 20, diff: 0, types: { tf: true, mcq: true, essay: true }, run: null, last: null };
+
+  /* ---------- saved run (resume) ---------- */
+  function RUNKEY() { return 'smsm-run-' + BOOK; }
+  function saveRun() {
+    if (!ST.run) return;
+    try {
+      var R = ST.run;
+      localStorage.setItem(RUNKEY(), JSON.stringify({
+        v: 1, label: R.label, started: R.started,
+        list: R.list.map(function (x) { return { q: x.q.id, c: x.ch.id }; }),
+        answers: R.answers.map(function (a) { return { q: a.q.id, c: a.ch.id, k: a.correct ? 1 : 0 }; }),
+        savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function loadSavedRun() { try { var s = JSON.parse(localStorage.getItem(RUNKEY()) || 'null'); return (s && s.v === 1 && s.list && s.list.length) ? s : null; } catch (e) { return null; } }
+  function clearSavedRun() { try { localStorage.removeItem(RUNKEY()); } catch (e) {} }
+  function exmConfirm(msg, okText) {
+    return new Promise(function (resolve) {
+      var box = el('div', { class: 'exm-card', style: 'max-width:360px;width:92%;box-shadow:0 10px 40px rgba(0,0,0,.3)' });
+      box.appendChild(el('div', { text: msg, style: 'white-space:pre-line;font-weight:700;line-height:1.9' }));
+      var ok = el('button', { class: 'exm-btn small', text: okText || 'موافق' });
+      var no = el('button', { class: 'exm-btn light small', text: 'إلغاء' });
+      box.appendChild(el('div', { class: 'exm-row', style: 'margin-top:14px' }, [ok, no]));
+      var ov = el('div', { style: 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99999' }, [box]);
+      function done(v) { ov.remove(); resolve(v); }
+      ok.addEventListener('click', function () { done(true); });
+      no.addEventListener('click', function () { done(false); });
+      ov.addEventListener('click', function (e) { if (e.target === ov) done(false); });
+      document.body.appendChild(ov);
+    });
+  }
+  function resumeSaved(s) {
+    var chapById = {}; IDX.chapters.forEach(function (c) { chapById[c.id] = c; });
+    var need = {}; s.list.forEach(function (x) { need[x.c] = 1; });
+    var ids = Object.keys(need).filter(function (cid) { return chapById[cid]; });
+    Promise.all(ids.map(function (cid) { return loadShard(chapById[cid]); })).then(function () {
+      var byId = {}; ids.forEach(function (cid) { SHARDS[cid].forEach(function (q) { byId[q.id] = { q: q, ch: chapById[cid] }; }); });
+      var list = [];
+      s.list.forEach(function (x) { if (byId[x.q]) list.push(byId[x.q]); });
+      if (!list.length) { clearSavedRun(); toast('مش قادر أسترجع الامتحان المحفوظ.'); renderHome(); return; }
+      var answers = [];
+      (s.answers || []).forEach(function (a) { if (byId[a.q]) answers.push({ q: byId[a.q].q, ch: byId[a.q].ch, correct: !!a.k }); });
+      if (answers.length > list.length) answers = answers.slice(0, list.length);
+      ST.run = { list: list, i: answers.length, answers: answers, started: s.started || Date.now(), label: s.label || 'امتحان محفوظ' };
+      if (answers.length >= list.length) { ST.view = 'done'; clearSavedRun(); finishExam(); return; }
+      ST.view = 'run';
+      renderRun();
+    }, function () { toast('مش قادر أحمّل بنك الأسئلة. جرّب تاني.'); });
+  }
   if (NOESSAY[BOOK]) ST.types.essay = false;
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -138,12 +188,22 @@
     clear(); root.appendChild(w); return w;
   }
   function header(sub) {
+    function navLink(href, text) {
+      var a = el('a', { class: 'exm-btn light small', href: href, text: text });
+      a.addEventListener('click', function (e) {
+        if (ST.view !== 'run' || !ST.run) return;
+        e.preventDefault();
+        saveRun();
+        exmConfirm('لسه بتعمل امتحان. تقدمك هيتحفظ وتقدر تكمله من نفس السؤال في أي وقت.\nتخرج دلوقتي؟', 'أخرج').then(function (ok2) { if (ok2) location.href = href; });
+      });
+      return a;
+    }
     return el('div', { class: 'exm-head' }, [
       el('div', {}, [el('h1', { text: IDX.title }), el('p', { text: sub })]),
       el('div', { class: 'exm-row' }, [
-        el('a', { class: 'exm-btn light small', href: BASE + 'mistakes/', text: 'أخطائي' }),
-        el('a', { class: 'exm-btn light small', href: BASE + BOOK + '/study/', text: 'الشرح' }),
-        el('a', { class: 'exm-btn light small', href: BASE, text: 'الرئيسية' })
+        navLink(BASE + 'mistakes/', 'أخطائي'),
+        navLink(BASE + BOOK + '/study/', 'الشرح'),
+        navLink(BASE, 'الرئيسية')
       ])
     ]);
   }
@@ -153,6 +213,24 @@
     var totalQ = live.reduce(function (a, c) { return a + c.counts.all; }, 0);
     var seen = Object.keys(HIST).length;
     var kids = [header('امتحان بيتجمّع من بنك أسئلة الكتاب كل مرة، بأسئلة مش متكررة وتغطية لكل فكرة.')];
+    var saved = loadSavedRun();
+    if (saved) {
+      var doneN = (saved.answers || []).length;
+      kids.push(el('div', { class: 'exm-card', style: 'border:2px solid #1f6b4f' }, [
+        el('div', { class: 'exm-row', style: 'justify-content:space-between' }, [
+          el('div', {}, [
+            el('h2', { text: 'عندك امتحان لسه مكملتش' }),
+            el('div', { class: 'exm-muted', text: 'جاوبت على ' + doneN + ' من ' + saved.list.length + ' سؤال · تقدمك محفوظ على الجهاز ده' })
+          ]),
+          el('button', { class: 'exm-btn', text: 'كمّل من حيث وقفت', onclick: function () { resumeSaved(saved); } })
+        ]),
+        el('div', { class: 'exm-row', style: 'margin-top:10px' }, [
+          el('button', { class: 'exm-btn light small', text: 'ابدأ امتحان جديد بدله', onclick: function () {
+            exmConfirm('ده هيمسح الامتحان المحفوظ وتقدمه. متأكد؟', 'امسح وابدأ من جديد').then(function (ok2) { if (ok2) { clearSavedRun(); ST.view = 'builder'; renderBuilder(); } });
+          } })
+        ])
+      ]));
+    }
     kids.push(el('div', { class: 'exm-card' }, [
       el('div', { class: 'exm-row', style: 'justify-content:space-between' }, [
         el('div', {}, [
@@ -285,6 +363,7 @@
       for (var i = picked.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = picked[i]; picked[i] = picked[j]; picked[j] = t; }
       ST.run = { list: picked, i: 0, answers: [], started: Date.now(), label: 'امتحان تلقائي · ' + chosen.length + ' فصل' };
       ST.view = 'run';
+      saveRun();
       renderRun();
     }, function () { toast('مش قادر أحمّل بنك الأسئلة. جرّب تاني.'); });
   }
@@ -303,7 +382,9 @@
         el('span', { class: 'exm-chip b', text: q.k === 'tf' ? 'صح / غلط' : q.k === 'mcq' ? 'اختيار من متعدد' : 'مقالي' }),
         el('span', { class: 'exm-chip', text: 'صعوبة: ' + diffLabel(q.d) })
       ]),
-      el('button', { class: 'exm-btn light small', text: 'إنهاء', onclick: finishExam })
+      el('button', { class: 'exm-btn light small', text: 'إنهاء', onclick: function () {
+        exmConfirm('تخلّص الامتحان بدري؟ الأسئلة اللي لسه ما اتحلّتش مش هتتحسب في النتيجة.', 'خلّص').then(function (ok2) { if (ok2) finishExam(); });
+      } })
     ]));
     card.appendChild(el('div', { class: 'exm-q', text: q.q }));
     var hintBox = el('div', { class: 'exm-hint', style: 'display:none' });
@@ -362,6 +443,7 @@
       ]));
       fb.innerHTML = ''; fb.appendChild(f);
       R.answers.push({ q: q, ch: ch, correct: correct });
+      saveRun();
       logAnswer(q, ch, correct, R.label);
     }
 
@@ -415,6 +497,7 @@
   function finishExam() {
     var R = ST.run;
     if (!R) { renderHome(); return; }
+    clearSavedRun();
     var total = R.answers.length, right = R.answers.filter(function (a) { return a.correct; }).length;
     ST.last = { total: total, right: right, answers: R.answers.slice() };
     ST.view = 'done';
