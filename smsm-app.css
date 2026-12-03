@@ -195,3 +195,13 @@ body { padding-bottom: env(safe-area-inset-bottom, 0px); }
 @media (display-mode: standalone) {
   .smx, .exm-wrap { min-height: 100vh; }
 }
+
+/* ترتيب قراءة الأرقام في أسئلة المصفوفات والصفوف */
+.exm-readnote-line{margin:3px 0;font-size:14px;line-height:1.9}
+.exm-readnote-line bdi{direction:ltr;unicode-bidi:isolate;background:#fff;border:1px solid #e3d9bd;border-radius:6px;padding:1px 8px;font-weight:700}
+.exm-readnote-foot{margin-top:6px;font-size:12px;color:#6b6b6b}
+
+/* شريط معلومة قراءة الأرقام (ظاهر، خفيف) */
+.exm-numnote{background:#e9f4ee;border:1px solid #cfe5d8;border-right:4px solid #1f6b4f;border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.9;color:#2b2b2b;margin:8px auto;max-width:860px}
+.exm-numnote bdi{direction:ltr;unicode-bidi:isolate;font-weight:700}
+body.night .exm-numnote{background:#12281f;border-color:#24493a;color:#e8e2d0}

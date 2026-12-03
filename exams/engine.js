@@ -213,6 +213,7 @@
     var totalQ = live.reduce(function (a, c) { return a + c.counts.all; }, 0);
     var seen = Object.keys(HIST).length;
     var kids = [header('امتحان بيتجمّع من بنك أسئلة الكتاب كل مرة، بأسئلة مش متكررة وتغطية لكل فكرة.')];
+    kids.push(numReadNote());
     var saved = loadSavedRun();
     if (saved) {
       var doneN = (saved.answers || []).length;
@@ -278,9 +279,19 @@
     return t;
   }
 
+  // شريط صغير ظاهر: الأرقام بتتقرا من الشمال لليمين
+  function numReadNote() {
+    return el('div', { class: 'exm-numnote' }, [
+      el('span', { text: '📖 الأرقام والمعادلات بتتقرا من الشمال لليمين زي أي رياضيات، حتى جوه الكلام العربي. مثال: ' }),
+      el('bdi', { dir: 'ltr', text: '(1, 5, 4)' }),
+      el('span', { text: ' يعني 1 وبعدين 5 وبعدين 4.' })
+    ]);
+  }
+
   function renderBuilder() {
     var kids = [header('اختار الفصول وعدد الأسئلة، والسؤال بيتجمّع لوحده.')];
     var box = el('div', { class: 'exm-card' }, [el('h2', { text: 'إعداد الامتحان' })]);
+    box.appendChild(numReadNote());
     var chBox = el('div');
     IDX.chapters.forEach(function (c) {
       if (CX[c.id]) return;
@@ -411,8 +422,40 @@
       hintBox.style.display = '';
       hintBtn.textContent = 'إخفاء التلميح';
     } });
-    card.appendChild(el('div', { class: 'exm-row', style: 'margin-top:6px' }, [hintBtn]));
+    var hintRowKids = [hintBtn];
+    var seqs = (q.q || '').match(/\[[^\]\n]*\d[^\]\n]*\]|\([^()\n]*\d *,[^()\n]*\)|\|[^|\n]*\d[^|\n]*\|/g);
+    seqs = seqs ? seqs.filter(function (s) { return /[,;]/.test(s) || /\d\s+\d/.test(s); }) : [];
+    var noteBox = null, noteBtn = null;
+    if (seqs.length) {
+      var ORD = ['الأول', 'التاني', 'التالت', 'الرابع', 'الخامس'];
+      noteBox = el('div', { class: 'exm-hint', style: 'display:none' });
+      seqs.slice(0, 4).forEach(function (s) {
+        var inner = s.replace(/^[\[(|]/, '').replace(/[\])|]$/, '');
+        if (inner.indexOf(';') > -1) {
+          inner.split(';').forEach(function (row, ri) {
+            var t = row.trim(); if (!t) return;
+            var line = el('div', { class: 'exm-readnote-line' });
+            line.appendChild(el('span', { text: 'الصف ' + (ORD[ri] || (ri + 1)) + ': ' }));
+            line.appendChild(el('bdi', { dir: 'ltr', text: t }));
+            noteBox.appendChild(line);
+          });
+        } else {
+          var line2 = el('div', { class: 'exm-readnote-line' });
+          line2.appendChild(el('bdi', { dir: 'ltr', text: s }));
+          noteBox.appendChild(line2);
+        }
+      });
+      noteBox.appendChild(el('div', { class: 'exm-readnote-foot', text: 'الأرقام والصفوف بتتقرا من الشمال لليمين، زي ما هي مكتوبة بالظبط.' }));
+      noteBtn = el('button', { class: 'exm-btn light small', text: '📖 ترتيب القراءة', onclick: function () {
+        var o = noteBox.style.display !== 'none';
+        noteBox.style.display = o ? 'none' : '';
+        noteBtn.textContent = o ? '📖 ترتيب القراءة' : 'إخفاء ترتيب القراءة';
+      } });
+      hintRowKids.push(noteBtn);
+    }
+    card.appendChild(el('div', { class: 'exm-row', style: 'margin-top:6px' }, hintRowKids));
     card.appendChild(hintBox);
+    if (noteBox) card.appendChild(noteBox);
     var fb = el('div');
     var answered = false;
 
