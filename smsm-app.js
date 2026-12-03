@@ -19,9 +19,9 @@
     return e;
   }
 
-  function askPassword(title) {
+  function askPassword(title, opts) {
     return new Promise(function (resolve) {
-      var inp = el('input', { type: 'password', autocomplete: 'current-password', placeholder: 'كلمة السر', style: 'direction:ltr;text-align:left;width:100%;box-sizing:border-box' });
+      var inp = el('input', { type: (opts && opts.text) ? 'text' : 'password', autocomplete: 'current-password', placeholder: 'كلمة السر', style: 'direction:ltr;text-align:left;width:100%;box-sizing:border-box' });
       var ok = el('button', { class: 'sm-btn small', text: 'تأكيد' }), no = el('button', { class: 'sm-btn light small', text: 'إلغاء' });
       var box = el('div', { class: 'smx', style: 'background:var(--card,#fff);color:inherit;border-radius:14px;padding:18px;max-width:340px;width:90%;box-shadow:0 10px 40px rgba(0,0,0,.3)' }, [el('b', { text: title || 'ادخل كلمة سر الحساب' }), el('div', { style: 'margin:10px 0' }, [inp]), el('div', { style: 'display:flex;gap:8px' }, [ok, no])]);
       var ov = el('div', { class: 'smx', style: 'position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99999' }, [box]);
@@ -141,7 +141,7 @@
   function showGate() {
     document.documentElement.classList.add('smsm-lock');
     var gate = el('div', { id: 'smsm-gate', class: 'smx' });
-    var mode = (location.hash === '#join' || location.hash === '#signup') ? 'signup' : (location.hash === '#reset' ? 'reset' : 'login'), photoBlob = null;
+    var mode = (location.hash === '#join' || location.hash === '#signup') ? 'signup' : (location.hash === '#reset' ? 'reset' : 'login'), photoBlob = null, watchTimer = null;
     var card = el('div', { class: 'sm-card' });
     gate.appendChild(card); document.body.appendChild(gate);
     function render() {
@@ -154,16 +154,37 @@
         el('button', { type: 'button', class: 'sm-tab' + (mode === 'signup' ? ' on' : ''), text: 'حساب جديد', onclick: function () { mode = 'signup'; render(); } })]);
       card.appendChild(tabs);
       if (mode === 'reset') {
-        card.appendChild(el('p', { class: 'sm-muted', text: 'اكتب الجيميل اللي سجّلت بيه. لو مسجل عندنا، هيوصل طلبك للأدمن، وأول ما يوافق الموقع هيطلب منك تعيّن باسورد جديدة أول ما تدخل.' }));
+        if (watchTimer) { clearInterval(watchTimer); watchTimer = null; }
+        card.appendChild(el('p', { class: 'sm-muted', text: 'اكتب الجيميل اللي سجّلت بيه وابعت الطلب. متقفلش الصفحة: أول ما الأدمن يوافق هنكمّلك من هنا على طول.' }));
         var rform = el('form', { novalidate: 'novalidate' });
         rform.appendChild(el('label', { text: 'الإيميل' }));
         var remail = el('input', { type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: 'name@example.com' }); rform.appendChild(remail);
         var rerr = el('div', { class: 'sm-err', style: 'display:none' }); rform.appendChild(rerr);
         var rok = el('div', { style: 'display:none;background:#e8f1ec;border:2px solid #1f6b4f;border-radius:8px;padding:10px 12px;font-weight:800;margin-top:10px' }); rform.appendChild(rok);
         var rbtn = el('button', { type: 'submit', class: 'sm-btn block', text: 'ابعت الطلب للأدمن' }); rform.appendChild(rbtn);
+        var tpInput = null, tpErr = null, tpBtn = null;
+        var showApproved = function (em) {
+          rform.innerHTML = ''; tpErr = null;
+          rform.appendChild(el('div', { style: 'background:#e8f1ec;border:2px solid #1f6b4f;border-radius:8px;padding:10px 12px;font-weight:800', text: 'الأدمن وافق على طلبك ✅' }));
+          rform.appendChild(el('p', { class: 'sm-muted', text: 'اكتب الباسورد المؤقتة اللي الأدمن هيديهالك، وهتدخل تعيّن باسورد جديدة على طول.' }));
+          tpInput = el('input', { type: 'password', autocomplete: 'current-password', placeholder: 'الباسورد المؤقتة', style: 'direction:ltr;text-align:left' }); rform.appendChild(tpInput);
+          tpErr = el('div', { class: 'sm-err', style: 'display:none' }); rform.appendChild(tpErr);
+          tpBtn = el('button', { type: 'submit', class: 'sm-btn block', text: 'دخول واستكمال' }); rform.appendChild(tpBtn);
+          tpInput.focus();
+        };
         rform.addEventListener('submit', function (ev) {
-          ev.preventDefault(); rerr.style.display = 'none'; rok.style.display = 'none';
+          ev.preventDefault();
           var em = remail.value.trim().toLowerCase();
+          if (tpInput) {
+            tpErr.style.display = 'none'; tpBtn.disabled = true;
+            sb.auth.signInWithPassword({ email: em, password: tpInput.value || '' }).then(function (r2) {
+              tpBtn.disabled = false;
+              if (r2.error) { tpErr.textContent = 'الباسورد المؤقتة غلط. اتأكد منها مع الأدمن.'; tpErr.style.display = 'block'; return; }
+              toast('تمام ✅ كمّل تعيين الباسورد'); setTimeout(function () { location.reload(); }, 400);
+            });
+            return;
+          }
+          rerr.style.display = 'none'; rok.style.display = 'none';
           if (!em || em.indexOf('@') < 1) { rerr.textContent = 'اكتب إيميل صحيح.'; rerr.style.display = 'block'; return; }
           rbtn.disabled = true; rbtn.textContent = 'ثواني...';
           sb.rpc('request_password_reset', { p_email: em }).then(function (x) {
@@ -172,9 +193,17 @@
             if (x.data.registered !== true) { rerr.textContent = 'الإيميل ده مش مسجل عندنا. لو ماعملتش حساب لسه، اختار "حساب جديد" من فوق.'; rerr.style.display = 'block'; return; }
             if (x.data.status === 'banned') { rerr.textContent = 'مش ممكن استعادة الباسورد للحساب ده.'; rerr.style.display = 'block'; return; }
             rok.textContent = x.data.status === 'pending'
-              ? 'طلبك واصل للأدمن بالفعل ⏳ أول ما يوافق، أول ما تدخل الموقع هيطلب منك تعيّن باسورد جديدة.'
-              : 'الإيميل مسجل ✅ وطلبك وصل للأدمن. أول ما يوافق، أول ما تدخل الموقع هيطلب منك تعيّن باسورد جديدة.';
+              ? 'طلبك واصل للأدمن بالفعل ⏳ متقفلش الصفحة، أول ما يوافق هنكمّلك هنا على طول.'
+              : 'الإيميل مسجل ✅ وطلبك وصل للأدمن. متقفلش الصفحة، أول ما يوافق هنكمّلك هنا على طول.';
             rok.style.display = 'block';
+            if (watchTimer) clearInterval(watchTimer);
+            watchTimer = setInterval(function () {
+              sb.rpc('pw_reset_status', { p_email: em }).then(function (st) {
+                var s2 = st && st.data && st.data.status;
+                if (s2 === 'approved') { clearInterval(watchTimer); watchTimer = null; showApproved(em); }
+                else if (s2 === 'rejected') { clearInterval(watchTimer); watchTimer = null; rok.style.display = 'none'; rerr.textContent = 'الأدمن رفض الطلب ده. لو محتاج الاستعادة كلم الأدمن وابعت طلب تاني.'; rerr.style.display = 'block'; }
+              });
+            }, 5000);
           });
         });
         card.appendChild(rform);
@@ -804,7 +833,7 @@
     if (ME.admin) {
       var prH = el('h2', { text: 'طلبات استعادة الباسورد' });
       var prBox = el('div');
-      var prCard = el('div', { class: 'sm-post' }, [prH, el('p', { class: 'sm-muted', text: 'دي طلبات طلاب نسيوا الباسورد وبعتوها من لينك الاستعادة. لو وافقت، الطالب هيطلع من كل أجهزته، وأول ما يدخل تاني هيطلب منه يعيّن باسورد جديدة.' }), prBox]);
+      var prCard = el('div', { class: 'sm-post' }, [prH, el('p', { class: 'sm-muted', text: 'دي طلبات طلاب نسيوا الباسورد. لو وافقت، هتحط باسورد مؤقتة تديها للطالب: يدخل بيها على صفحة الاستعادة نفسها والموقع هيطلب منه يعيّن باسورد جديدة.' }), prBox]);
       var loadPwResets = function () {
         prBox.innerHTML = ''; prBox.textContent = 'ثواني...';
         sb.rpc('admin_pw_reset_requests').then(function (x) {
@@ -820,12 +849,16 @@
             ]);
             var okB = el('button', { class: 'sm-btn small', text: 'موافقة' });
             okB.addEventListener('click', function () {
-              askPassword('كلمة سر الأدمن: الموافقة على استعادة الباسورد').then(function (pw) {
-                if (!pw) return;
-                okB.disabled = true;
-                sb.rpc('admin_force_password_reset', { p_uid: u.uid, p_password: pw }).then(function (fx) {
-                  if (fx.error || !fx.data || !fx.data.ok) { okB.disabled = false; toast(fx.data && fx.data.reason === 'locked' ? 'محاولات كتير، استنى ١٠ دقايق' : (fx.data && fx.data.reason === 'wrong' ? 'كلمة السر غلط' : 'ماقدرتش أنفّذ')); return; }
-                  sb.rpc('admin_resolve_pw_reset', { p_id: u.id, p_status: 'approved' }).then(function () { toast('اتفعّل: هيتطلب منه باسورد جديدة عند الدخول 🔑'); loadPwResets(); });
+              askPassword('باسورد مؤقتة للطالب (٦ حروف أو أكتر) — هتقولهاله يدخل بيها', { text: true }).then(function (tp) {
+                if (!tp) return;
+                if (tp.length < 6) { toast('الباسورد المؤقتة لازم تكون ٦ حروف على الأقل'); return; }
+                askPassword('كلمة سر الأدمن: تأكيد الموافقة').then(function (pw) {
+                  if (!pw) return;
+                  okB.disabled = true;
+                  sb.rpc('admin_approve_pw_reset', { p_id: u.id, p_password: pw, p_new_password: tp }).then(function (fx) {
+                    if (fx.error || !fx.data || !fx.data.ok) { okB.disabled = false; var rs = fx.data && fx.data.reason; toast(rs === 'locked' ? 'محاولات كتير، استنى ١٠ دقايق' : rs === 'wrong' ? 'كلمة السر غلط' : rs === 'weak' ? 'الباسورد المؤقتة قصيرة' : 'ماقدرتش أنفّذ'); return; }
+                    toast('اتعملت ✅ ادي الباسورد المؤقتة للطالب يدخل بيها'); loadPwResets();
+                  });
                 });
               });
             });
