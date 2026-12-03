@@ -95,16 +95,18 @@
   }
   /* تلميحات القوانين: وسوم خاصة في نصوص الخطوات — [[...]] تشغيل LTR للأرقام والرموز، {{بسط/مقام}} كسر مكدس. */
   function appendMarked(node, s) {
+    /* سطر عربي مخلوط برياضيات قوية من غير وسوم: لفّه كله LTR عشان يتقري شمال-ليمين زي المطبوع */
+    if (s.indexOf('[[') < 0 && s.indexOf('{{') < 0 && /[\u0600-\u06FF]/.test(s) && /[=^|\u2190\u221A\u03C0\u00B9\u00B2\u00B3\u2080-\u2089A-Za-z]|[\u0600-\u06FF][0-9(]|[0-9)][\u0600-\u06FF]/.test(s)) s = '[[' + s + ']]';
     var re = /\[\[([\s\S]+?)\]\]|\{\{([\s\S]+?)\}\}/g, last = 0, m;
     while ((m = re.exec(s))) {
       if (m.index > last) node.appendChild(document.createTextNode(s.slice(last, m.index)));
       if (m[1] != null) {
         var b = document.createElement('bdo'); b.dir = 'ltr'; b.style.unicodeBidi = 'isolate-override'; b.textContent = m[1]; node.appendChild(b);
       } else {
-        var frac = document.createElement('span'); frac.className = 'exm-frac'; frac.dir = 'ltr';
+        var frac = document.createElement('span'); frac.className = 'exm-frac'; frac.dir = 'ltr'; frac.style.unicodeBidi = 'isolate-override';
         var parts = m[2].split('/');
-        var up = document.createElement('span'); up.className = 'exm-frac-t'; up.textContent = parts[0];
-        var dn = document.createElement('span'); dn.className = 'exm-frac-b'; dn.textContent = parts.slice(1).join('/');
+        var up = document.createElement('span'); up.className = 'exm-frac-t'; up.style.unicodeBidi = 'isolate-override'; up.textContent = parts[0];
+        var dn = document.createElement('span'); dn.className = 'exm-frac-b'; dn.style.unicodeBidi = 'isolate-override'; dn.textContent = parts.slice(1).join('/');
         frac.appendChild(up); frac.appendChild(dn); node.appendChild(frac);
       }
       last = re.lastIndex;
