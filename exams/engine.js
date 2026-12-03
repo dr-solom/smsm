@@ -43,7 +43,7 @@
       }));
     } catch (e) {}
   }
-  function loadSavedRun() { try { var s = JSON.parse(localStorage.getItem(RUNKEY()) || 'null'); return (s && s.v === 1 && s.list && s.list.length) ? s : null; } catch (e) { return null; } }
+  function loadSavedRun() { try { var s = JSON.parse(localStorage.getItem(RUNKEY()) || 'null'); if (!(s && s.v === 1 && s.list && s.list.length)) return null; s.list = s.list.filter(function (it) { return !CX[it.c]; }); return s.list.length ? s : null; } catch (e) { return null; } }
   function clearSavedRun() { try { localStorage.removeItem(RUNKEY()); } catch (e) {} }
   function exmConfirm(msg, okText) {
     return new Promise(function (resolve) {
@@ -141,7 +141,7 @@
   function loadIndex() {
     if (IDX) return Promise.resolve(IDX);
     var rq = GATED[BOOK] ? getJSON(BASE + BOOK + '/study-audio/ready-q.json').then(function (j) { RQ = {}; (j.ids || []).forEach(function (i) { RQ[i] = 1; }); }, function () { RQ = {}; }) : Promise.resolve();
-    return rq.then(function () { return getJSON(BASE + 'banks/' + BOOK + '/index.json'); }).then(function (j) { IDX = j; return j; });
+    return rq.then(function () { return getJSON(BASE + 'banks/' + BOOK + '/index.json?v=20261203k'); }).then(function (j) { IDX = j; return j; });
   }
   function loadShard(ch) {
     if (SHARDS[ch.id]) return Promise.resolve(SHARDS[ch.id]);
@@ -284,7 +284,7 @@
           el('div', { style: 'font-weight:800' }, [String(c.n) + '. ' + c.label]),
           el('div', { class: 'n', text: (c.counts.all ? c.counts.all + ' سؤال · ' : 'مفيش أسئلة لسه · ') + (answered ? 'حلّيت ' + answered + ' · صح ' + pct(right, answered) + '%' : 'لسه ما حلّتش') })
         ]),
-        CX[c.id] ? el('span', { class: 'exm-chip r', text: 'ملغي' }) : null,
+        CX[c.id] ? el('span', { class: 'exm-chip r', text: 'ملغي من المنهج' }) : null,
         el('div', { class: 'exm-tags' }, [
           c.counts.tf ? el('span', { class: 'exm-chip', text: 'صح/غلط ' + c.counts.tf }) : null,
           c.counts.mcq ? el('span', { class: 'exm-chip b', text: 'اختيار ' + c.counts.mcq }) : null,
@@ -306,7 +306,7 @@
   }
   function poolTotal() {
     var t = 0;
-    IDX.chapters.forEach(function (c) { if (CX[c.id] || ST.sel[c.id] === false) return; t += typeCount(c); });
+    IDX.chapters.forEach(function (c) { if (ST.sel[c.id] === false || (CX[c.id] && ST.sel[c.id] !== true)) return; t += typeCount(c); });
     return t;
   }
 
@@ -325,15 +325,15 @@
     box.appendChild(numReadNote());
     var chBox = el('div');
     IDX.chapters.forEach(function (c) {
-      if (CX[c.id]) return;
+      var cx = !!CX[c.id];
       var avail = typeCount(c);
-      if (ST.sel[c.id] === undefined) ST.sel[c.id] = true;
+      if (ST.sel[c.id] === undefined) ST.sel[c.id] = !cx;
       var cb = el('input', { type: 'checkbox' });
       cb.checked = avail > 0 && ST.sel[c.id] !== false;
       cb.disabled = !avail;
       cb.addEventListener('change', function () { ST.sel[c.id] = cb.checked; refreshCountSel(); });
-      chBox.appendChild(el('div', { class: 'exm-ch' + (cb.checked ? ' on' : ''), style: avail ? null : 'opacity:.45' }, [
-        el('label', {}, [cb, String(c.n) + '. ' + c.label]),
+      chBox.appendChild(el('div', { class: 'exm-ch' + (cb.checked ? ' on' : '') + (cx ? ' cx' : ''), style: avail ? null : 'opacity:.45' }, [
+        el('label', {}, [cb, String(c.n) + '. ' + c.label, cx ? el('span', { class: 'exm-chip r', text: 'ملغي من المنهج', style: 'margin-inline-start:8px' }) : null]),
         el('span', { class: 'n', text: avail + ' سؤال' })
       ]));
     });
@@ -382,7 +382,7 @@
   }
 
   function startExam() {
-    var chosen = IDX.chapters.filter(function (c) { return ST.sel[c.id] !== false && !CX[c.id] && typeCount(c) > 0; });
+    var chosen = IDX.chapters.filter(function (c) { return ST.sel[c.id] !== false && (!CX[c.id] || ST.sel[c.id] === true) && typeCount(c) > 0; });
     if (!chosen.length) { toast('اختار فصل واحد على الأقل.'); return; }
     Promise.all(chosen.map(loadShard)).then(function (lists) {
       var pool = [];
@@ -671,6 +671,8 @@
       }
       sb = api.sb; ME = api.me();
       Promise.all([loadIndex(), loadCurriculum(), loadHistory()]).then(function () {
+        // الفصول الملغية من المنهج: علم cancelled في بنك الأسئلة + حالة المنهج من الحساب
+        (IDX.chapters || []).forEach(function (c) { if (c.cancelled) CX[c.id] = true; });
         ST.view = 'home';
         renderHome();
       }, function () {
