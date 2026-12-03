@@ -93,6 +93,24 @@
     (kids || []).forEach(function (c) { if (c != null && c !== false) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   }
+  /* تلميحات القوانين: وسوم خاصة في نصوص الخطوات — [[...]] تشغيل LTR للأرقام والرموز، {{بسط/مقام}} كسر مكدس. */
+  function appendMarked(node, s) {
+    var re = /\[\[([\s\S]+?)\]\]|\{\{([\s\S]+?)\}\}/g, last = 0, m;
+    while ((m = re.exec(s))) {
+      if (m.index > last) node.appendChild(document.createTextNode(s.slice(last, m.index)));
+      if (m[1] != null) {
+        var b = document.createElement('bdi'); b.dir = 'ltr'; b.textContent = m[1]; node.appendChild(b);
+      } else {
+        var frac = document.createElement('span'); frac.className = 'exm-frac'; frac.dir = 'ltr';
+        var parts = m[2].split('/');
+        var up = document.createElement('span'); up.className = 'exm-frac-t'; up.textContent = parts[0];
+        var dn = document.createElement('span'); dn.className = 'exm-frac-b'; dn.textContent = parts.slice(1).join('/');
+        frac.appendChild(up); frac.appendChild(dn); node.appendChild(frac);
+      }
+      last = re.lastIndex;
+    }
+    if (last < s.length) node.appendChild(document.createTextNode(s.slice(last)));
+  }
   function toast(t) {
     var d = el('div', { class: 'smx sm-toast', text: t, style: 'position:fixed;z-index:2147483600;bottom:18px;right:18px;padding:10px 16px;background:#2a2118;color:#fff;border-radius:10px;font-weight:700;max-width:80vw' });
     document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2800);
@@ -403,18 +421,30 @@
       var open = hintBox.style.display !== 'none';
       if (open) { hintBox.style.display = 'none'; hintBtn.textContent = '💡 تلميح'; return; }
       if (!hintBox.firstChild) {
-        var law = null;
+        var law = null, rl = null;
         if (/\d/.test(q.q || '')) {
           if (ch.rules) {
             for (var ri = 0; ri < ch.rules.length && !law; ri++) {
-              var rl = ch.rules[ri];
-              for (var ki = 0; ki < rl.k.length; ki++) {
-                if (rl.k[ki] === '' || (q.q || '').indexOf(rl.k[ki]) > -1) { law = rl.f; break; }
+              var cand = ch.rules[ri];
+              for (var ki = 0; ki < cand.k.length; ki++) {
+                if (cand.k[ki] === '' || (q.q || '').indexOf(cand.k[ki]) > -1) { law = cand.f; rl = cand; break; }
               }
             }
           } else if (ch.formula) law = ch.formula;
         }
         if (law) hintBox.appendChild(el('div', { class: 'exm-hint-law', text: 'القانون: ' + law }));
+        if (rl && rl.steps && rl.steps.length) {
+          var st = el('ol', { class: 'exm-hint-steps' });
+          rl.steps.forEach(function (s) { var li = el('li'); appendMarked(li, s); st.appendChild(li); });
+          hintBox.appendChild(st);
+        }
+        if (rl && rl.ex) {
+          var exb = el('div', { class: 'exm-hint-ex' });
+          var exq = el('p', { class: 'exm-hint-exq' }); appendMarked(exq, 'مثال سريع: ' + rl.ex.q); exb.appendChild(exq);
+          (rl.ex.w || []).forEach(function (w) { var wd = el('div', { class: 'exm-hint-exw' }); appendMarked(wd, w); exb.appendChild(wd); });
+          var exa = el('p', { class: 'exm-hint-exa' }); appendMarked(exa, rl.ex.a); exb.appendChild(exa);
+          hintBox.appendChild(exb);
+        }
         var ref = 'المعلومة دي من موضوع: ' + (ch.label || ('الفصل ' + ch.n)) + ' (الفصل ' + ch.n + ')';
         if (q.srcPage) ref += ' — راجع صفحة ' + q.srcPage + ' في الكتاب';
         hintBox.appendChild(el('div', { class: 'exm-hint-topic', text: ref }));
