@@ -235,7 +235,7 @@
           .catch(function (e) { btn.disabled = false; btn.textContent = mode === 'login' ? 'دخول' : 'إنشاء الحساب'; showErr(errAr(e)); });
       });
       card.appendChild(form);
-      if (mode === 'login') card.appendChild(el('button', { type: 'button', class: 'sm-btn light block', style: 'margin-top:10px', text: 'نسيت الباسورد؟', onclick: function () { mode = 'reset'; render(); } }));
+      if (mode === 'login') card.appendChild(el('button', { type: 'button', class: 'sm-btn light small', style: 'display:block;margin:12px auto 0;background:none;border:none;box-shadow:none;color:var(--green);text-decoration:underline;font-weight:800', text: 'نسيت الباسورد؟', onclick: function () { mode = 'reset'; render(); } }));
     }
     render();
   }
