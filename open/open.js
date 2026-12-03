@@ -20,7 +20,7 @@
   function build() {
     var old = document.getElementById('smsm-open-home');
     if (old) old.remove();
-    var wrap = el('div', { id: 'smsm-open-home', style: 'max-width:900px;margin:0 auto;padding:24px 16px 60px;font-family:inherit;color:#2a2118;background:#fbf6e6;min-height:100vh;box-sizing:border-box' });
+    var wrap = el('div', { id: 'smsm-open-home', class: 'smx', style: 'max-width:900px;margin:0 auto;padding:24px 16px 60px;font-family:inherit;color:#2a2118;background:#fbf6e6;min-height:100vh;box-sizing:border-box' });
 
     wrap.appendChild(el('div', { style: 'text-align:center;margin:8px 0 6px' }, [
       el('span', { text: 'كلية التجارة', style: 'display:inline-block;border:2px solid #c4321f;color:#c4321f;border-radius:6px;padding:4px 10px;font-weight:800;font-size:13px;transform:rotate(-3deg)' })
