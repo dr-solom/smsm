@@ -142,6 +142,7 @@
     document.documentElement.classList.add('smsm-lock');
     var gate = el('div', { id: 'smsm-gate', class: 'smx' });
     var mode = (location.hash === '#join' || location.hash === '#signup') ? 'signup' : (location.hash === '#reset' ? 'reset' : 'login'), photoBlob = null, watchTimer = null;
+    function cleanEmail(v) { return (v || '').trim().toLowerCase().replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[۰-۹]/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d); }); }
     var card = el('div', { class: 'sm-card' });
     gate.appendChild(card); document.body.appendChild(gate);
     function render() {
@@ -174,7 +175,7 @@
         };
         rform.addEventListener('submit', function (ev) {
           ev.preventDefault();
-          var em = remail.value.trim().toLowerCase();
+          var em = cleanEmail(remail.value);
           if (tpInput) {
             tpErr.style.display = 'none'; tpBtn.disabled = true;
             sb.auth.signInWithPassword({ email: em, password: tpInput.value || '' }).then(function (r2) {
@@ -192,6 +193,7 @@
             if (x.error || !x.data) { rerr.textContent = 'حصلت مشكلة. جرب تاني.'; rerr.style.display = 'block'; return; }
             if (x.data.registered !== true) { rerr.textContent = 'الإيميل ده مش مسجل عندنا. لو ماعملتش حساب لسه، اختار "حساب جديد" من فوق.'; rerr.style.display = 'block'; return; }
             if (x.data.status === 'banned') { rerr.textContent = 'مش ممكن استعادة الباسورد للحساب ده.'; rerr.style.display = 'block'; return; }
+            if (x.data.status === 'approved') { showApproved(em); return; }
             rok.textContent = x.data.status === 'pending'
               ? 'طلبك واصل للأدمن بالفعل ⏳ متقفلش الصفحة، أول ما يوافق هنكمّلك هنا على طول.'
               : 'الإيميل مسجل ✅ وطلبك وصل للأدمن. متقفلش الصفحة، أول ما يوافق هنكمّلك هنا على طول.';
@@ -238,9 +240,9 @@
       function showErr(t) { err.textContent = t; err.style.display = 'block'; }
       form.addEventListener('submit', function (ev) {
         ev.preventDefault(); err.style.display = 'none';
-        var em = email.value.trim().toLowerCase(), pw = pass.value;
+        var em = cleanEmail(email.value), pw = pass.value;
         if (!em || em.indexOf('@') < 1) return showErr('اكتب إيميل صحيح.');
-        if (mode === 'signup' && !/@gmail\.com$/.test(em)) return showErr('التسجيل بإيميل جيميل بس: لازم ينتهي بـ @gmail.com');
+        if (mode === 'signup' && !/@gmail\.com$/.test(em)) return showErr('التسجيل بإيميل جيميل بس: لازم ينتهي بـ @gmail.com بالحروف الإنجليزية. لو كاتبه صح، امسحه واكتبه تاني بإيدك من غير مسافات.');
         if (pw.length < 6) return showErr('الباسورد لازم يكون ٦ حروف أو أرقام على الأقل.');
         var ph = phone ? phone.value.replace(/[\s-]/g, '') : '';
         if (mode === 'signup') { var nm = name.value.trim(); if (nm.length < 5 || nm.split(/\s+/).filter(Boolean).length < 2) return showErr('اكتب اسمك بالكامل: الاسم الأول واسم العائلة.'); if (!/^01[0125][0-9]{8}$/.test(ph)) return showErr('اكتب رقم موبايل مصري صحيح: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.'); }
