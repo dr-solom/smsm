@@ -20,6 +20,7 @@
     '.lc-sym b{direction:ltr;min-width:44px;color:#1f6b4f;font-family:ui-monospace,Menlo,Consolas,monospace}',
     '.lc-fa{font-family:inherit;font-size:15px;line-height:1.9;white-space:normal;direction:rtl;text-align:right}',
     '.lc-an{direction:rtl;min-width:0;flex:0 0 32%;font-family:inherit;font-weight:900;color:#1f6b4f}',
+    '.lc-sym b.lc-an{direction:rtl;font-family:inherit;font-size:15px;line-height:1.7;color:#1f6b4f;font-weight:900;flex:0 0 32%;min-width:0;white-space:normal;text-align:right}',
     '.lc-cond{margin:0;padding:0 18px 0 0;font-size:14px;line-height:1.7;list-style:disc}',
     '.lc-use{font-size:14px;line-height:1.7;margin:0}',
     '.lc-ex{background:rgba(251,246,230,.75);border-radius:10px;padding:8px 10px;margin-top:8px}',
