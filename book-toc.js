@@ -44,63 +44,56 @@
     }
   }
 
+  function partInfo(btn) {
+    var sm = btn.querySelector('small'); var sub = sm ? txt(sm) : '';
+    var c = btn.cloneNode(true); var s2 = c.querySelector('small'); if (s2) s2.remove();
+    return { title: txt(c), sub: sub };
+  }
+  function readChapter() {
+    var h2el = root().querySelector('h2');
+    var topics = Array.prototype.slice.call(root().querySelectorAll('h3')).map(txt).filter(Boolean);
+    return { ch: h2el ? txt(h2el) : '', topics: topics };
+  }
+  async function pick(btn) {
+    if (btn.classList.contains('on')) return;
+    var a0 = root().querySelector('h2'), a1 = root().querySelector('h3');
+    btn.click(); await waitChange(a0 ? txt(a0) : '', a1 ? txt(a1) : ''); await sleep(200);
+  }
+  /* harvest: walks the book's own navigation. Parts (cs-book buttons, when the book has them) -> chapters (bm-chap buttons) -> topics (h3). Nothing is invented: a book without part buttons yields chapters only. */
   async function harvest() {
     var out = [];
     var nb0 = navButtons();
     if (!nb0.chapters.length && !nb0.parts.length) {
-      var h2f = root().querySelector('h2');
-      var tps = Array.prototype.slice.call(root().querySelectorAll('h3')).map(txt).filter(Boolean);
-      if (h2f && tps.length) out.push({ ch: txt(h2f), num: chapNum(txt(h2f)), part: null, partLabel: null, btn: null, topics: tps });
+      var one = readChapter();
+      if (one.ch && one.topics.length) out.push({ ch: one.ch, partIdx: -1, chIdx: -1, part: null, topics: one.topics });
       return out;
     }
-    var seenH2 = {}; var tried = {}; var part = currentPart(); var lastBtn = null;
-    if (!part) { var fp = navButtons().parts[0]; if (fp) part = txt(fp); }
-    for (var i = 0; i < 60; i++) {
-      var h2el = root().querySelector('h2');
-      var h2 = h2el ? txt(h2el) : null;
-      var key = h2;
-      if (h2 && !seenH2[key]) {
-        seenH2[key] = 1;
-        var topics = Array.prototype.slice.call(root().querySelectorAll('h3')).map(txt).filter(Boolean);
-        var pm = part ? (part.match(/الباب\s*\S+|الجزء\s*\S+/) || [null])[0] : null;
-        out.push({ ch: h2, num: chapNum(h2), part: part, partLabel: pm, btn: lastBtn, topics: topics });
+    var nParts = nb0.parts.length;
+    var infos = nb0.parts.map(partInfo);
+    for (var p = 0; p < Math.max(nParts, 1); p++) {
+      if (nParts) { var pb = navButtons().parts[p]; if (!pb) break; await pick(pb); }
+      var nCh = navButtons().chapters.length;
+      if (!nCh) { var r0 = readChapter(); if (r0.ch) out.push({ ch: r0.ch, partIdx: p, chIdx: -1, part: nParts ? infos[p] : null, topics: r0.topics }); continue; }
+      var rows = [], seen = {};
+      var cur = readChapter();   // the chapter the part opens on (it can be a cancelled one whose button is hidden)
+      for (var c = 0; c < nCh; c++) {
+        var cb = navButtons().chapters[c]; if (!cb) break;
+        await pick(cb);
+        var r = readChapter(); seen[r.ch] = 1;
+        rows.push({ ch: r.ch, partIdx: nParts ? p : -1, chIdx: c, part: nParts ? infos[p] : null, topics: r.topics, btn: txt(cb) });
       }
-      var nb2 = navButtons();
-      var cand = nb2.chapters.find(function (b) { return !tried[txt(b)]; }) ||
-                 nb2.parts.find(function (b) { return !tried[txt(b)]; });
-      if (!cand) break;
-      var t = txt(cand); tried[t] = 1;
-      if (/الباب|الجزء/.test(t)) { part = t; lastBtn = null; }
-      else { lastBtn = t; }
-      var pH2 = h2 || ''; var h3el0 = root().querySelector('h3'); var pH3 = h3el0 ? txt(h3el0) : '';
-      cand.click();
-      await waitChange(pH2, pH3);
-      await sleep(150);
+      if (cur.ch && !seen[cur.ch] && cur.topics.length) { rows.push({ ch: cur.ch, partIdx: nParts ? p : -1, chIdx: -1, part: nParts ? infos[p] : null, topics: cur.topics }); }
+      if (rows.every(function (x) { return chapNum(x.ch) != null; })) rows.sort(function (a, b) { return chapNum(a.ch) - chapNum(b.ch); });
+      rows.forEach(function (x) { out.push(x); });
     }
     return out;
-  }
-
-  function findChapterButton(entry) {
-    var btns = navButtons().chapters;
-    if (entry.btn) {
-      var exact = btns.find(function (b) { return txt(b) === entry.btn; });
-      if (exact) return exact;
-    }
-    if (entry.num != null) {
-      return btns.find(function (b) { return leadingNum(txt(b)) === entry.num; }) || null;
-    }
-    return null;
   }
 
   async function goTo(entry, topicRaw) {
     closePanel();
     await sleep(150);
-    if (entry.part && txt((navButtons().parts.find(function(b){return b.classList.contains('on');}))||{textContent:''}) !== entry.part) {
-      var pb = navButtons().parts.find(function (b) { return txt(b) === entry.part; });
-      if (pb) { var a0=root().querySelector('h2'),a1=root().querySelector('h3'); pb.click(); await waitChange(a0?txt(a0):'', a1?txt(a1):''); await sleep(150); }
-    }
-    var cb = findChapterButton(entry);
-    if (cb) { var b0=root().querySelector('h2'),b1=root().querySelector('h3'); cb.click(); await waitChange(b0?txt(b0):'', b1?txt(b1):''); await sleep(200); }
+    if (entry.partIdx >= 0) { var pb = navButtons().parts[entry.partIdx]; if (pb) await pick(pb); }
+    if (entry.chIdx >= 0) { var cb = navButtons().chapters[entry.chIdx]; if (cb) await pick(cb); }
     var hs = Array.prototype.slice.call(root().querySelectorAll('h3'));
     var tgt = hs.find(function (h) { return txt(h) === topicRaw; }) ||
               hs.find(function (h) { return cleanTopic(txt(h)) === cleanTopic(topicRaw); });
@@ -127,14 +120,7 @@
       body.innerHTML = '<p class="btoc-empty">معلش، ملقتش فهرس واضح في الصفحة دي. جرب من صفحة شرح الكتاب.</p>';
       return;
     }
-    data.forEach(function (entry, idx) {
-      var det = document.createElement('details'); det.className = 'btoc-ch';
-      if (idx === 0) det.open = true;
-      var sum = document.createElement('summary');
-      var cancelled = /ملغي/.test(entry.ch) ? ' <span class="btoc-off">(ملغي)</span>' : '';
-      var partChip = entry.partLabel ? '<span class="btoc-part">' + entry.partLabel + '</span> ' : '';
-      sum.innerHTML = '<span>' + partChip + entry.ch.replace(/</g, '&lt;') + cancelled + '</span><span class="btoc-count">' + entry.topics.length + ' موضوع</span>';
-      det.appendChild(sum);
+    function topicRows(entry, host) {
       entry.topics.forEach(function (t) {
         var row = document.createElement('button'); row.type = 'button'; row.className = 'btoc-topic';
         var disp = cleanTopic(t);
@@ -151,9 +137,35 @@
           row.appendChild(pg);
         }
         row.onclick = function () { goTo(entry, t); };
-        det.appendChild(row);
+        host.appendChild(row);
       });
-      body.appendChild(det);
+    }
+    function chapterNode(entry, open) {
+      var det = document.createElement('details'); det.className = 'btoc-ch'; if (open) det.open = true;
+      var name = entry.ch;
+      if (entry.part) {   // drop a prefix that only repeats the part's own label (display only; the name itself is untouched)
+        var pm = entry.part.title.match(/^(الباب|الجزء|القسم)\s+\S+/), nm = name.match(/^(الباب|الجزء|القسم)\s+\S+/);
+        if (pm && nm && pm[0] === nm[0]) { var rest = name.slice(nm[0].length).replace(/^\s*:?\s*/, ''); if (rest) name = rest; }
+      }
+      var cancelled = /ملغي/.test(entry.ch) ? ' <span class="btoc-off">(ملغي)</span>' : '';
+      var sum = document.createElement('summary');
+      sum.innerHTML = '<span>' + name.replace(/</g, '&lt;') + cancelled + '</span><span class="btoc-count">' + entry.topics.length + ' موضوع</span>';
+      det.appendChild(sum); topicRows(entry, det); return det;
+    }
+    var hasParts = data.some(function (e) { return e.part; });
+    if (!hasParts) { data.forEach(function (entry, idx) { body.appendChild(chapterNode(entry, idx === 0)); }); return; }
+    var groups = [];
+    data.forEach(function (e) { var g = groups[groups.length - 1]; if (!g || g.idx !== e.partIdx) { g = { idx: e.partIdx, part: e.part, list: [] }; groups.push(g); } g.list.push(e); });
+    groups.forEach(function (g, gi) {
+      var pd = document.createElement('details'); pd.className = 'btoc-pd'; if (gi === 0) pd.open = true;
+      var ps = document.createElement('summary');
+      var tot = g.list.reduce(function (a, e) { return a + e.topics.length; }, 0);
+      var title = g.part ? g.part.title : '';
+      ps.innerHTML = '<span class="btoc-pt"><b>' + title.replace(/</g, '&lt;') + '</b>' + (g.part && g.part.sub ? '<small>' + g.part.sub.replace(/</g, '&lt;') + '</small>' : '') + '</span><span class="btoc-count">' + g.list.length + ' فصل · ' + tot + ' موضوع</span>';
+      pd.appendChild(ps);
+      var inner = document.createElement('div'); inner.className = 'btoc-pin';
+      g.list.forEach(function (e, i) { inner.appendChild(chapterNode(e, gi === 0 && i === 0)); });
+      pd.appendChild(inner); body.appendChild(pd);
     });
   }
 

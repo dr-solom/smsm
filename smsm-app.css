@@ -240,3 +240,16 @@ body.night .exm-numnote{background:#12281f;border-color:#24493a;color:#e8e2d0}
 .btoc-topic::after { content: ' ↩'; color: #1f6b4f; font-weight: 800; }
 .btoc-flash { outline: 3px solid #1f6b4f; outline-offset: 2px; border-radius: 8px; background: #fdf3d0; transition: background 1.6s; }
 .btoc-part { display: inline-block; padding: 0 8px; margin-inline-end: 6px; border: 1.5px solid #2a2118; border-radius: 999px; background: #1f6b4f; color: #fff; font-size: 11px; font-weight: 800; vertical-align: middle; }
+/* nested book menu: part > chapter > topic (book-toc.js) */
+.btoc-pd { margin: 0 0 14px; border: 2px solid #2a2118; border-radius: 6px 16px 6px 16px; background: #fbf6e6; box-shadow: 4px 4px 0 #2a2118; overflow: hidden; }
+.btoc-pd > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 56px; padding: 10px 14px; font-weight: 800; font-size: 16px; cursor: pointer; background: #1f6b4f; color: #fff; list-style: none; }
+.btoc-pd > summary::-webkit-details-marker { display: none; }
+.btoc-pd > summary::after { content: '▾'; font-size: 13px; margin-inline-start: 4px; }
+.btoc-pd:not([open]) > summary::after { content: '▸'; }
+.btoc-pd > summary .btoc-count { color: #e9f4ee; }
+.btoc-pt { flex: 1 1 auto; min-width: 0; }
+.btoc-pt b { display: block; font-weight: 800; }
+.btoc-pt small { display: block; font-size: 12px; font-weight: 600; opacity: .92; }
+.btoc-pin { padding: 10px 10px 2px; }
+.btoc-pin .btoc-ch { box-shadow: 3px 3px 0 #2a2118; }
+.btoc-ch summary > span:first-child { min-width: 0; }
