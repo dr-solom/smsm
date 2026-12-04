@@ -109,6 +109,19 @@
     P = P.filter(function (p) { return p.s.trim(); });
     function words(x) { return x.trim().split(/\s+/).length; }
     function mathy(p) { return !p.ar && OP.test(p.s); }
+    /* سطر عربي طويل فيه أرقام ومعادلة قصيرة: يفضل سطر واحد RTL، والمعادلة معزولة جواه (مش سطر لوحدها) */
+    var arWords = 0, runs = [];
+    P.forEach(function (q) { if (q.ar) arWords += words(q.s); else runs.push(q.s); });
+    var hasDigit = runs.some(function (x) { return /[0-9\u0660-\u0669]/.test(x); });
+    var shortRuns = runs.every(function (x) { return x.trim().split(/\s+/).length <= 6; });
+    if (arWords >= 4 && hasDigit && shortRuns) {
+      var one = document.createElement('div'); one.style.direction = 'rtl'; one.style.textAlign = 'right'; one.style.lineHeight = '1.8';
+      P.forEach(function (q) {
+        if (q.ar) one.appendChild(document.createTextNode(q.s));
+        else { var bd = document.createElement('bdi'); bd.setAttribute('dir', 'ltr'); bd.style.unicodeBidi = 'isolate'; bd.textContent = q.s.trim(); one.appendChild(document.createTextNode(' ')); one.appendChild(bd); one.appendChild(document.createTextNode(' ')); }
+      });
+      n.appendChild(one); return n;
+    }
     var out = [], k = 0;
     while (k < P.length) {
       var p = P[k];
