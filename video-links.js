@@ -1,0 +1,60 @@
+/* SMSM video links: adds "شوف شرح الفيديو" under a chapter title when that chapter has a video on «شرح سمسم»,
+   and opens the chapter named in ?go=<chapter title> (used by the video site's "افتح الفصل في الكتاب" button). */
+(function () {
+  'use strict';
+  if (window.__vlLoaded) return; window.__vlLoaded = true;
+  var VIDEO_SITE = 'https://dr-solom.github.io/sharh-smsm/';
+  var BOOK = (location.pathname.match(/\/smsm\/([^\/]+)\/study/) || [])[1] || '';
+  var MAP = {
+    'microeconomics': { 'الطلب والعرض والتوازن': 'microeconomics/p1-ch2/' }
+  };
+  var map = MAP[BOOK] || {};
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  function txt(e) { return (e.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function root() { return document.getElementById('root') || document.body; }
+
+  function currentTitle() {
+    var h = root().querySelector('h2.mc-chtitle') || root().querySelector('h2');
+    return h ? txt(h) : '';
+  }
+  function place() {
+    var t = currentTitle(), url = map[t];
+    var old = root().querySelector('.vl-wrap');
+    if (!url) { if (old) old.remove(); return; }
+    var head = root().querySelector('header.mc-chhead') || (root().querySelector('h2') || {}).parentNode;
+    if (!head || !head.parentNode) return;
+    if (old && old.getAttribute('data-t') === t && old.previousSibling === head) return;
+    if (old) old.remove();
+    var wrap = document.createElement('div'); wrap.className = 'vl-wrap'; wrap.setAttribute('data-t', t);
+    var a = document.createElement('a'); a.className = 'vl-btn'; a.href = VIDEO_SITE + url; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = '🎬 شوف شرح الفيديو';
+    wrap.appendChild(a);
+    head.parentNode.insertBefore(wrap, head.nextSibling);
+  }
+  function chapterButtons() {
+    return Array.prototype.slice.call(root().querySelectorAll('button')).filter(function (b) { return b.offsetParent && !b.closest('.btoc') && /^\d{1,2}\s*\D/.test(txt(b)) && !/^(الجزء|الباب|القسم|الكتاب)/.test(txt(b)); });
+  }
+  function partButtons() {
+    return Array.prototype.slice.call(root().querySelectorAll('button')).filter(function (b) { return b.offsetParent && !b.closest('.btoc') && /^(الجزء|الباب|القسم|الكتاب)/.test(txt(b)); });
+  }
+  function findChap(title) {
+    return chapterButtons().filter(function (b) { return txt(b).replace(/^\d{1,2}\s*/, '') === title; })[0];
+  }
+  async function go(title) {
+    for (var i = 0; i < 40 && !partButtons().length && !chapterButtons().length; i++) await sleep(250);
+    var b = findChap(title);
+    if (!b) {
+      var ps = partButtons();
+      for (var k = 0; k < ps.length && !b; k++) { ps[k].click(); await sleep(400); b = findChap(title); }
+    }
+    if (b) { b.click(); await sleep(500); var h = root().querySelector('h2'); if (h) h.scrollIntoView({ block: 'start' }); }
+  }
+  var st = document.createElement('style');
+  st.textContent = '.vl-wrap{margin:10px 0 4px}.vl-btn{display:inline-block;padding:9px 16px;border:2px solid #2a2118;border-radius:8px;background:#1f6b4f;color:#fff;font-weight:800;text-decoration:none;box-shadow:3px 3px 0 #2a2118}.vl-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2118}';
+  document.head.appendChild(st);
+  var tm = null;
+  new MutationObserver(function () { clearTimeout(tm); tm = setTimeout(place, 150); }).observe(document.documentElement, { childList: true, subtree: true });
+  place();
+  var q = new URLSearchParams(location.search).get('go');
+  if (q) go(q);
+})();
