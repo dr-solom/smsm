@@ -148,7 +148,8 @@
     panel.appendChild(el('p', 'lc-h', 'القانون بالتفصيل: ' + entry.t));
     var abox = el('div'); panel.appendChild(abox);
     if (entry.fl) panel.appendChild(el('div', 'lc-sub', entry.fl));
-    var f = el('div', 'lc-f' + (entry.fl ? ' lc-fa' : ''));
+    var anyAr = (entry.f || []).some(function (x) { return /[\u0600-\u06FF]/.test(x); });
+    var f = el('div', 'lc-f' + (entry.fl || anyAr ? ' lc-fa' : ''));
     (entry.f || []).forEach(function (t) { f.appendChild(line('div', t, null, true)); });
     panel.appendChild(f);
     if (entry.sym && entry.sym.length) {
@@ -157,7 +158,7 @@
       entry.sym.forEach(function (s) {
         var li = document.createElement('li');
         var bb = el('b', null, s[0]);
-        if (entry.sl) bb.className = 'lc-an';
+        if (entry.sl || /[\u0600-\u06FF]/.test(s[0])) bb.className = 'lc-an';
         li.appendChild(bb);
         li.appendChild(el('span', null, s[1]));
         ul.appendChild(li);
@@ -232,7 +233,7 @@
     busy = false;
   }
   function start() {
-    fetch('/smsm/' + BOOK + '/study-audio/laws.json?v=7', { cache: 'no-store' })
+    fetch('/smsm/' + BOOK + '/study-audio/laws.json?v=8', { cache: 'no-store' })
       .then(function (r) {
         if (!r || !r.ok) throw new Error('no laws.json for this book');
         return r.json();
