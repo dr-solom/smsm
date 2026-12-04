@@ -20,13 +20,13 @@
 .exm-chip { display: inline-block; padding: 0 10px; border: 2px solid #2a2118; border-radius: 999px; background: #e6dcbc; font-size: 12px; font-weight: 800; }
 .exm-chip.g { background: #1f6b4f; color: #fff; }
 .exm-chip.r { background: #fdecea; color: #c4321f; border-color: #c4321f; }
-.exm-chip.b { background: #e7e9f7; color: #2b3a8c; border-color: #2b3a8c; }
+.exm-chip.b { background: #e6f0ea; color: #1f6b4f; border-color: #1f6b4f; }
 .exm-prog { height: 10px; border: 2px solid #2a2118; border-radius: 999px; background: #fff; overflow: hidden; margin: 10px 0 4px; }
 .exm-prog i { display: block; height: 100%; background: #1f6b4f; width: 0; transition: width .25s; }
 .exm-q { font-size: 19px; font-weight: 800; line-height: 1.8; margin: 12px 0; }
 .exm-opt { display: block; width: 100%; text-align: start; margin-top: 10px; padding: 12px 14px; border: 2px solid #2a2118; border-radius: 10px; background: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .exm-opt:hover { background: #f4edd9; }
-.exm-opt.sel { background: #e7e9f7; border-color: #2b3a8c; }
+.exm-opt.sel { background: #e6f0ea; border-color: #1f6b4f; }
 .exm-opt.ok { background: #e8f1ec; border-color: #1f6b4f; }
 .exm-opt.bad { background: #fdecea; border-color: #c4321f; }
 .exm-opt .mark { float: left; font-weight: 900; }
@@ -47,3 +47,13 @@
 .exm-tags { display: flex; gap: 6px; flex-wrap: wrap; }
 .exm-essay { width: 100%; min-height: 130px; padding: 10px 12px; border: 2px solid #2a2118; border-radius: 10px; font: inherit; font-size: 16px; }
 @media (max-width: 520px) { .exm-q { font-size: 17px; } .exm-opt { font-size: 15px; } }
+
+/* nested chapter picker (parts -> chapters) */
+.exm-part { margin-top: 12px; border: 2px solid #2a2118; border-radius: 8px; background: #fbf6e6; overflow: hidden; }
+.exm-part > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; cursor: pointer; list-style: none; background: #1f6b4f; color: #fff; font-weight: 800; }
+.exm-part > summary::-webkit-details-marker { display: none; }
+.exm-part > summary::after { content: '▾'; font-size: 13px; }
+.exm-part:not([open]) > summary::after { content: '▸'; }
+.exm-part > summary label { display: flex; align-items: center; gap: 8px; flex: 1; cursor: pointer; }
+.exm-part > summary .n { color: #e9f4ee; font-size: 12px; }
+.exm-part-body { padding: 0 10px 10px; }

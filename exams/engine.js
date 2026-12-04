@@ -337,20 +337,57 @@
     var kids = [header('اختار الفصول وعدد الأسئلة، والسؤال بيتجمّع لوحده.')];
     var box = el('div', { class: 'exm-card' }, [el('h2', { text: 'إعداد الامتحان' })]);
     box.appendChild(numReadNote());
+    var chCbs = [];
     var chBox = el('div');
-    IDX.chapters.forEach(function (c) {
+    function chRow(c) {
       var cx = !!CX[c.id];
       var avail = typeCount(c);
       if (ST.sel[c.id] === undefined) ST.sel[c.id] = !cx;
       var cb = el('input', { type: 'checkbox' });
       cb.checked = avail > 0 && ST.sel[c.id] !== false;
       cb.disabled = !avail;
-      cb.addEventListener('change', function () { ST.sel[c.id] = cb.checked; refreshCountSel(); });
-      chBox.appendChild(el('div', { class: 'exm-ch' + (cb.checked ? ' on' : '') + (cx ? ' cx' : ''), style: avail ? null : 'opacity:.45' }, [
+      cb.addEventListener('change', function () { ST.sel[c.id] = cb.checked; refreshCountSel(); if (cb._sync) cb._sync(); });
+      chCbs.push({ c: c, cb: cb });
+      return (el('div', { class: 'exm-ch' + (cb.checked ? ' on' : '') + (cx ? ' cx' : ''), style: avail ? null : 'opacity:.45' }, [
         el('label', {}, [cb, String(c.n) + '. ' + c.label, cx ? el('span', { class: 'exm-chip r', text: 'ملغي من المنهج', style: 'margin-inline-start:8px' }) : null]),
         el('span', { class: 'n', text: avail + ' سؤال' })
       ]));
-    });
+    }
+    var PARTS = {"accounting": {"1": "الباب الأول", "2": "الباب الأول", "3": "الباب الأول", "4": "الباب الثاني", "5": "الباب الثاني", "6": "الباب الثاني", "7": "الباب الثاني", "8": "الباب الثاني", "9": "الباب الثالث", "10": "الباب الثالث", "11": "الباب الثالث"}, "legal": {"1": "القسم الأول: نظرية القانون", "2": "القسم الأول: نظرية القانون", "3": "القسم الثاني: نظرية الحق", "4": "القسم الثاني: نظرية الحق", "5": "القسم الثاني: نظرية الحق", "6": "القسم الثاني: نظرية الحق", "7": "القسم الثاني: نظرية الحق"}, "computer-applications": {"1": "الجزء الأول", "2": "الجزء الأول", "3": "الجزء الأول", "4": "الجزء الأول", "5": "الجزء الثاني", "6": "الجزء الثاني", "7": "الجزء الثاني", "8": "الجزء الثاني"}, "microeconomics": {"1": "الجزء الثاني: اقتصاديات إدارة الوقت", "2": "الجزء الثاني: اقتصاديات إدارة الوقت", "3": "الجزء الثاني: اقتصاديات إدارة الوقت", "4": "الجزء الثاني: اقتصاديات إدارة الوقت", "5": "الجزء الثاني: اقتصاديات إدارة الوقت", "6": "الجزء الثاني: اقتصاديات إدارة الوقت", "7": "الجزء الثاني: اقتصاديات إدارة الوقت", "8": "الجزء الأول: مبادئ الاقتصاد الجزئي", "9": "الجزء الأول: مبادئ الاقتصاد الجزئي", "10": "الجزء الأول: مبادئ الاقتصاد الجزئي", "11": "الجزء الأول: مبادئ الاقتصاد الجزئي", "12": "الجزء الأول: مبادئ الاقتصاد الجزئي", "13": "الجزء الأول: مبادئ الاقتصاد الجزئي", "14": "الجزء الأول: مبادئ الاقتصاد الجزئي", "15": "الجزء الأول: مبادئ الاقتصاد الجزئي", "16": "الجزء الأول: مبادئ الاقتصاد الجزئي"}};
+    var pm = PARTS[BOOK];
+    if (pm && IDX.chapters.every(function (c) { return pm[String(c.n)]; })) {
+      var order = [], groups = {};
+      IDX.chapters.forEach(function (c) { var p = pm[String(c.n)]; if (!groups[p]) { groups[p] = []; order.push(p); } groups[p].push(c); });
+      var rank = { 'الأول': 1, 'الثاني': 2, 'الثالث': 3, 'الرابع': 4 };
+      function pr(p) { var m = /(الأول|الثاني|الثالث|الرابع)/.exec(p); return m ? rank[m[1]] : 99; }
+      order.sort(function (x, y) { return pr(x) - pr(y); });
+      order.forEach(function (p) {
+        var d = el('details', { class: 'exm-part', open: 'open' });
+        var pcb = el('input', { type: 'checkbox' });
+        var cnt = el('span', { class: 'n' });
+        d.appendChild(el('summary', {}, [el('label', { onclick: 'event.stopPropagation()' }, [pcb, p]), cnt]));
+        var inner = el('div', { class: 'exm-part-body' });
+        var mine = [];
+        groups[p].forEach(function (c) { inner.appendChild(chRow(c)); });
+        d.appendChild(inner);
+        function sync() {
+          var rows = chCbs.filter(function (x) { return groups[p].indexOf(x.c) >= 0 && !x.cb.disabled; });
+          var on = rows.filter(function (x) { return x.cb.checked; }).length;
+          pcb.checked = rows.length > 0 && on === rows.length;
+          pcb.indeterminate = on > 0 && on < rows.length;
+          cnt.textContent = groups[p].length + ' فصول';
+        }
+        chCbs.forEach(function (x) { if (groups[p].indexOf(x.c) >= 0) x.cb._sync = sync; });
+        pcb.addEventListener('change', function () {
+          chCbs.forEach(function (x) { if (groups[p].indexOf(x.c) >= 0 && !x.cb.disabled) { x.cb.checked = pcb.checked; ST.sel[x.c.id] = pcb.checked; x.cb.parentNode.parentNode.classList.toggle('on', pcb.checked); } });
+          refreshCountSel(); sync();
+        });
+        sync();
+        chBox.appendChild(d);
+      });
+    } else {
+      IDX.chapters.forEach(function (c) { chBox.appendChild(chRow(c)); });
+    }
     box.appendChild(chBox);
     var countSel = el('select', { class: 'exm-btn light small', style: 'min-height:38px;padding:2px 10px' });
     var opts = [10, 15, 20, 30, 40, 50];

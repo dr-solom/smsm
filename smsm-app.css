@@ -253,3 +253,11 @@ body.night .exm-numnote{background:#12281f;border-color:#24493a;color:#e8e2d0}
 .btoc-pin { padding: 10px 10px 2px; }
 .btoc-pin .btoc-ch { box-shadow: 3px 3px 0 #2a2118; }
 .btoc-ch summary > span:first-child { min-width: 0; }
+
+/* ===== consistency layer (v20261204b): one font, one ink, one corner radius, no blue ===== */
+:where(body) { font-family: "KMR Melange Grotesk", "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif; color: #2a2118; }
+.bm-count b, .mc-stats b, .wl-counts b, .sm-stat b { color: #1f6b4f; }
+.bm-tag { color: #1f6b4f; border-color: #1f6b4f; }
+.exm-chip.b { background: #e6f0ea; color: #1f6b4f; border-color: #1f6b4f; }
+.exm-opt.sel { background: #e6f0ea; border-color: #1f6b4f; }
+.mc-more, .mc-qopt { border-radius: 8px; }
