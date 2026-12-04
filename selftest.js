@@ -19,7 +19,7 @@
   }
   var MATH = /[A-Za-z0-9\u2212\-+\u00d7\u00f7=().,\/\u00b2\u00b3\u2074\u2075\u207f\u207b\u00b9\u00b7|;:\u2192\u2080-\u2089 ]*[0-9A-Za-z][A-Za-z0-9\u2212\-+\u00d7\u00f7=().,\/\u00b2\u00b3\u2074\u2075\u207f\u207b\u00b9\u00b7|;:\u2192\u2080-\u2089 ]*/g;
   function bdNode(s) { var f = document.createDocumentFragment(), last = 0, m; MATH.lastIndex = 0; s = String(s);
-    while ((m = MATH.exec(s))) { var c = m[0].trim(); if (!c) { MATH.lastIndex++; continue; } var at = m.index + m[0].indexOf(c);
+    while ((m = MATH.exec(s))) { var c = m[0].replace(/^[\s:;,.|]+/, '').replace(/[\s:;,.]+$/, ''); if (!c || !/[0-9A-Za-z]/.test(c)) continue; var at = m.index + m[0].indexOf(c);
       f.appendChild(document.createTextNode(s.slice(last, at))); var b = document.createElement('bdi'); b.setAttribute('dir', 'ltr'); b.textContent = c; f.appendChild(b); last = at + c.length; }
     f.appendChild(document.createTextNode(s.slice(last))); return f; }
   function put(el, s, on) { if (!on) { el.appendChild(document.createTextNode(s)); return; } el.appendChild(bdNode(s)); }
@@ -75,7 +75,7 @@
     } finally { busy = false; }
   }
   function start() {
-    fetch('/smsm/' + BOOK + '/study-audio/selftest.json?v=4').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('/smsm/' + BOOK + '/study-audio/selftest.json?v=5').then(function (r) { return r.json(); }).then(function (j) {
       D = j; apply(); var pend = false;
       new MutationObserver(function () { if (pend) return; pend = true; setTimeout(function () { pend = false; apply(); }, 150); }).observe(document.getElementById('root') || document.body, { childList: true, subtree: true });
     }).catch(function () {});
