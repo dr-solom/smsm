@@ -18,27 +18,31 @@
     return (c.textContent || '').replace(/\s+/g, ' ').trim();
   }
   var MATH = /[A-Za-z0-9\u2212\-+\u00d7\u00f7=().,\/\u00b2\u00b3\u2074\u2075\u207f\u207b\u00b9\u00b7|;:\u2192\u2080-\u2089 ]*[0-9A-Za-z][A-Za-z0-9\u2212\-+\u00d7\u00f7=().,\/\u00b2\u00b3\u2074\u2075\u207f\u207b\u00b9\u00b7|;:\u2192\u2080-\u2089 ]*/g;
-  function bd(s, on) { return (!on || s == null) ? s : String(s).replace(MATH, function (m) { var a = m.match(/^\s*/)[0], z = m.match(/\s*$/)[0], c = m.trim(); return a + '\u2066' + c + '\u2069' + z; }); }
+  function bdNode(s) { var f = document.createDocumentFragment(), last = 0, m; MATH.lastIndex = 0; s = String(s);
+    while ((m = MATH.exec(s))) { var c = m[0].trim(); if (!c) { MATH.lastIndex++; continue; } var at = m.index + m[0].indexOf(c);
+      f.appendChild(document.createTextNode(s.slice(last, at))); var b = document.createElement('bdi'); b.setAttribute('dir', 'ltr'); b.textContent = c; f.appendChild(b); last = at + c.length; }
+    f.appendChild(document.createTextNode(s.slice(last))); return f; }
+  function put(el, s, on) { if (!on) { el.appendChild(document.createTextNode(s)); return; } el.appendChild(bdNode(s)); }
   function build(qs, panel) {
     panel.innerHTML = ''; var done = 0, right = 0;
     var intro = document.createElement('p'); intro.className = 'st-intro'; intro.textContent = 'جاوب على ' + (qs.length === 1 ? 'سؤال' : qs.length + ' أسئلة') + ' من الشرح اللي فات.'; panel.appendChild(intro);
     var sc = document.createElement('div'); sc.className = 'st-sc'; sc.style.display = 'none';
     qs.forEach(function (q) {
       var box = document.createElement('div'); box.className = 'st-q';
-      var t = document.createElement('p'); t.className = 'st-qt'; t.textContent = bd(q.q, /^gx-/.test(q.id)); box.appendChild(t);
+      var t = document.createElement('p'); t.className = 'st-qt'; put(t, q.q, /^gx-/.test(q.id)); box.appendChild(t);
       var why = document.createElement('div'); why.className = 'st-why'; why.style.display = 'none';
       var btns = [];
       q.o.forEach(function (o, i) {
         var b = document.createElement('button'); b.type = 'button'; b.className = 'st-o';
         var ic = document.createElement('i'); ic.setAttribute('aria-hidden', 'true'); ic.textContent = ''; b.appendChild(ic);
-        b.appendChild(document.createTextNode(bd(o, /^gx-/.test(q.id)))); btns.push([b, ic]);
+        put(b, o, /^gx-/.test(q.id)); btns.push([b, ic]);
         b.addEventListener('click', function () {
           btns.forEach(function (p) { p[0].disabled = true; });
           var ok = i === q.a; done++; if (ok) right++;
           b.classList.add(ok ? 'ok' : 'no'); ic.textContent = ok ? '✓' : '✗';
           if (!ok) { var c = btns[q.a]; c[0].classList.add('ok'); c[1].textContent = '✓'; }
           var w = (!ok && q.k !== 'tf' && q.wrong && q.wrong[i]) ? q.wrong[i] + ' ' : '';
-          why.textContent = bd((ok ? 'صح. ' : 'غلط. ') + w + q.why, /^gx-/.test(q.id)); why.style.display = '';
+          why.textContent = ''; put(why, (ok ? 'صح. ' : 'غلط. ') + w + q.why, /^gx-/.test(q.id)); why.style.display = '';
           if (done === qs.length) { sc.textContent = 'جاوبت ' + right + ' من ' + qs.length + ' صح.'; sc.style.display = ''; }
         });
         box.appendChild(b);
@@ -71,7 +75,7 @@
     } finally { busy = false; }
   }
   function start() {
-    fetch('/smsm/' + BOOK + '/study-audio/selftest.json?v=3').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('/smsm/' + BOOK + '/study-audio/selftest.json?v=4').then(function (r) { return r.json(); }).then(function (j) {
       D = j; apply(); var pend = false;
       new MutationObserver(function () { if (pend) return; pend = true; setTimeout(function () { pend = false; apply(); }, 150); }).observe(document.getElementById('root') || document.body, { childList: true, subtree: true });
     }).catch(function () {});
