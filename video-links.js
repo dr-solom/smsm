@@ -6,7 +6,7 @@
   var VIDEO_SITE = 'https://dr-solom.github.io/sharh-smsm/';
   var BOOK = (location.pathname.match(/\/smsm\/([^\/]+)\/study/) || [])[1] || '';
   var MAP = {
-    'microeconomics': { 'مفاهيم أساسية': 'microeconomics/p1-ch1/', 'الطلب والعرض والتوازن': 'microeconomics/p1-ch2/' }
+    'microeconomics': { 'مفاهيم أساسية': 'microeconomics/p1-ch1/', 'المرونة': 'microeconomics/p1-ch3/', 'الطلب والعرض والتوازن': 'microeconomics/p1-ch2/' }
   };
   var map = MAP[BOOK] || {};
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
