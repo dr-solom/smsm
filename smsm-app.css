@@ -261,3 +261,4 @@ body.night .exm-numnote{background:#12281f;border-color:#24493a;color:#e8e2d0}
 .exm-chip.b { background: #e6f0ea; color: #1f6b4f; border-color: #1f6b4f; }
 .exm-opt.sel { background: #e6f0ea; border-color: #1f6b4f; }
 .mc-more, .mc-qopt { border-radius: 8px; }
+input[type=checkbox], input[type=radio], input[type=range], progress { accent-color: #1f6b4f; }
