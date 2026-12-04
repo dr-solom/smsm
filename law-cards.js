@@ -37,7 +37,7 @@
       .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
       /* رقم الموضوع في أول العنوان + الإشارة للصفحة (ص ٢١٥ -٢١٦) مش جزء من العنوان */
       .replace(/^\s*[\u0660-\u0669]+\s+/, ' ')
-      .replace(/\(?\s*ص\s*[\u0660-\u0669\s\-\u2013\u2014]*\)?/g, ' ')
+      .replace(/\(?\s*ص\s*[\u0660-\u0669\s\-\u2013\u2014و]*\)?/g, ' ')
       .replace(/[\-\u2013\u2014_()\[\]:.,،؛;]/g, ' ')
       .replace(/\s+/g, ' ').trim();
   }
@@ -232,7 +232,7 @@
     busy = false;
   }
   function start() {
-    fetch('/smsm/' + BOOK + '/study-audio/laws.json?v=5', { cache: 'no-store' })
+    fetch('/smsm/' + BOOK + '/study-audio/laws.json?v=6', { cache: 'no-store' })
       .then(function (r) {
         if (!r || !r.ok) throw new Error('no laws.json for this book');
         return r.json();
