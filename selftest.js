@@ -69,7 +69,7 @@
     } finally { busy = false; }
   }
   function start() {
-    fetch('/smsm/' + BOOK + '/study-audio/selftest.json').then(function (r) { return r.json(); }).then(function (j) {
+    fetch('/smsm/' + BOOK + '/study-audio/selftest.json?v=2').then(function (r) { return r.json(); }).then(function (j) {
       D = j; apply(); var pend = false;
       new MutationObserver(function () { if (pend) return; pend = true; setTimeout(function () { pend = false; apply(); }, 150); }).observe(document.getElementById('root') || document.body, { childList: true, subtree: true });
     }).catch(function () {});
