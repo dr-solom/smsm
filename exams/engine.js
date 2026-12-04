@@ -26,6 +26,20 @@
     if (GATED[BOOK] && !(RQ && RQ[q.id])) return null;
     return el('button', { class: 'exm-btn light small exm-audio', text: '🔊 اسمع الشرح', onclick: function () { audioFor(ch, q); } });
   }
+  /* teacher figure that reacts to the answer: celebrates when right, shrugs when wrong (same acct-fig as the study pages) */
+  var FIGP = null;
+  (function () { var st = document.createElement('style'); st.textContent = '.exm-fbhead{display:flex;align-items:center;gap:12px}.exm-fbhead h3{margin:0}.exm-fig{flex:0 0 64px;width:64px;height:80px}.exm-fig svg{display:block;width:100%;height:100%}.exm-fig.ok{animation:exm-hop .6s ease-in-out 3}.exm-fig.bad{animation:exm-sway 1.3s ease-in-out 2}@keyframes exm-hop{40%{transform:translateY(-9px)}}@keyframes exm-sway{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}@media (prefers-reduced-motion:reduce){.exm-fig.ok,.exm-fig.bad{animation:none}}'; document.head.appendChild(st); })();
+  function figEl(ok) {
+    var d = document.createElement('div'); d.className = 'exm-fig ' + (ok ? 'ok' : 'bad'); d.setAttribute('aria-hidden', 'true');
+    try { (FIGP = FIGP || fetch(BASE + 'acct-fig.svg?v=1').then(function (r) { return r.text(); })).then(function (t) {
+      d.innerHTML = t; var sv = d.querySelector('svg'); if (!sv) return; sv.setAttribute('viewBox', '20 0 160 250');
+      var mood = ok ? 'celebrate' : 'oops', pose = ok ? 'thumbsup' : 'shrug';
+      [].forEach.call(sv.querySelectorAll('[data-m]'), function (n) { n.style.display = n.getAttribute('data-m') === mood ? 'inline' : 'none'; });
+      [].forEach.call(sv.querySelectorAll('[data-p]'), function (n) { n.style.display = n.getAttribute('data-p') === pose ? 'inline' : 'none'; });
+      [].forEach.call(sv.querySelectorAll('[data-h]'), function (n) { n.style.display = n.getAttribute('data-h') === pose ? 'inline' : 'none'; });
+    }).catch(function () {}); } catch (e) {}
+    return d;
+  }
   var Q = [];                  // pending log rows
   var ST = { view: 'home', sel: {}, count: 20, diff: 0, types: { tf: true, mcq: true, essay: true }, run: null, last: null };
 
@@ -505,7 +519,7 @@
     function showFeedback(correct, picked) {
       if (answered) return; answered = true;
       var f = el('div', { class: 'exm-fb ' + (correct ? 'ok' : 'bad') }, [
-        el('h3', { text: correct ? 'إجابة صح' : 'إجابة غلط' })
+        el('div', { class: 'exm-fbhead' }, [figEl(correct), el('h3', { text: correct ? 'إجابة صح' : 'إجابة غلط' })])
       ]);
       if (q.why) f.appendChild(el('div', { class: 'why', text: q.why }));
       if (q.wrong && q.wrong.length) {
