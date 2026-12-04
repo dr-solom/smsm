@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="acct-svg" viewBox="0 0 200 250" role="img" aria-hidden="true" focusable="false">
+  <style>
+    /* ---- character paint (self-contained: works inside a site, or as a standalone .svg) ---- */
+    .acct-svg .ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .thin { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .acct-svg .skin { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .shirt { fill: var(--acct-shirt, #fffdf4); stroke: var(--acct-ink, #2a2118); stroke-width: 2.6; stroke-linejoin: round; }
+    .acct-svg .hair { fill: var(--acct-hair, #2a2118); stroke: var(--acct-ink, #2a2118); stroke-width: 2; stroke-linejoin: round; }
+    .acct-svg .tie { fill: var(--acct-tie, #1f6b4f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; stroke-linejoin: round; }
+    .acct-svg .lens { fill: var(--acct-lens, rgba(43, 58, 140, .10)); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .white { fill: #fff; stroke: var(--acct-ink, #2a2118); stroke-width: 1.6; }
+    .acct-svg .blush { fill: rgba(196, 50, 31, .16); }
+    .acct-svg .arm-ink { fill: none; stroke: var(--acct-ink, #2a2118); stroke-width: 13; stroke-linecap: round; }
+    .acct-svg .arm-fill { fill: none; stroke: var(--acct-shirt, #fffdf4); stroke-width: 8.4; stroke-linecap: round; }
+    .acct-svg .hand { fill: var(--acct-skin, #f7d8b6); stroke: var(--acct-ink, #2a2118); stroke-width: 2.4; }
+    .acct-svg .paper { fill: var(--acct-paper, #fbf6e6); stroke: var(--acct-ink, #2a2118); stroke-width: 2; }
+    .acct-svg .red { fill: var(--acct-red, #c4321f); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .yellow { fill: var(--acct-yellow, #ffd63c); stroke: var(--acct-ink, #2a2118); stroke-width: 2.2; }
+    .acct-svg .blue { fill: var(--acct-blue, #2b3a8c); }
+    /* variant groups: hidden until the kit switches one on */
+    .acct-svg [data-m], .acct-svg [data-p], .acct-svg [data-h] { display: none; }
+    .acct-svg [data-m="neutral"], .acct-svg [data-p="idle"], .acct-svg [data-h="idle"] { display: inline; }
+    /* life: breathing, blinking, waving */
+    .acct-svg .fig { transform-box: fill-box; transform-origin: 50% 100%; animation: acct-breathe 4.6s ease-in-out infinite; }
+    @keyframes acct-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.6px) scale(1.006); } }
+    .acct-svg .eyes-open { transform-box: fill-box; transform-origin: center; animation: acct-blink 5.2s infinite; }
+    @keyframes acct-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+    .acct-svg .wave-hand { transform-box: fill-box; transform-origin: 30% 90%; animation: acct-wave 1.15s ease-in-out infinite; }
+    @keyframes acct-wave { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(11deg); } }
+    .acct-svg .dots circle { animation: acct-dot 2.4s ease-in-out infinite; }
+    .acct-svg .dots circle:nth-child(2) { animation-delay: .3s; }
+    .acct-svg .dots circle:nth-child(3) { animation-delay: .6s; }
+    @keyframes acct-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
+    .acct-svg .spark { transform-box: fill-box; transform-origin: center; animation: acct-spark 1.8s ease-in-out infinite; }
+    .acct-svg .spark:nth-of-type(2) { animation-delay: .35s; }
+    .acct-svg .spark:nth-of-type(3) { animation-delay: .7s; }
+    @keyframes acct-spark { 0%, 100% { transform: scale(.7) rotate(0); opacity: .5; } 50% { transform: scale(1.15) rotate(18deg); opacity: 1; } }
+    .acct-svg .drop { animation: acct-drop 2.2s ease-in-out infinite; }
+    @keyframes acct-drop { 0%, 100% { transform: translateY(0); opacity: .85; } 50% { transform: translateY(3px); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .acct-svg *, .acct-svg *::before { animation: none !important; } }
+  </style>
+
+  <ellipse cx="100" cy="240" rx="54" ry="6.5" fill="rgba(42,33,24,.10)"></ellipse>
+
+  <g class="fig">
+    <!-- ============ arms (drawn behind the torso) ============ -->
+    <g data-p="idle" style="display: none;">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"></path><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"></path>
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"></path><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"></path>
+    </g>
+    <g data-p="wave" style="display: inline;">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"></path><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"></path>
+      <path class="arm-ink" d="M142 152 C158 140 166 122 166 108"></path><path class="arm-fill" d="M142 152 C158 140 166 122 166 108"></path>
+    </g>
+    <g data-p="point" style="display: none;">
+      <path class="arm-ink" d="M142 152 C156 172 162 194 162 210"></path><path class="arm-fill" d="M142 152 C156 172 162 194 162 210"></path>
+      <path class="arm-ink" d="M58 151 C42 149 26 147 18 145"></path><path class="arm-fill" d="M58 151 C42 149 26 147 18 145"></path>
+    </g>
+    <g data-p="write" style="display: none;">
+      <path class="arm-ink" d="M58 154 C60 172 68 182 78 188"></path><path class="arm-fill" d="M58 154 C60 172 68 182 78 188"></path>
+      <path class="arm-ink" d="M142 154 C140 172 132 182 122 188"></path><path class="arm-fill" d="M142 154 C140 172 132 182 122 188"></path>
+    </g>
+    <g data-p="think" style="display: none;">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"></path><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"></path>
+      <path class="arm-ink" d="M142 152 C150 140 144 124 131 112"></path><path class="arm-fill" d="M142 152 C150 140 144 124 131 112"></path>
+    </g>
+    <g data-p="thumbsup" style="display: none;">
+      <path class="arm-ink" d="M56 152 C42 172 36 194 36 210"></path><path class="arm-fill" d="M56 152 C42 172 36 194 36 210"></path>
+      <path class="arm-ink" d="M142 154 C154 164 158 178 154 186"></path><path class="arm-fill" d="M142 154 C154 164 158 178 154 186"></path>
+    </g>
+    <g data-p="shrug" style="display: none;">
+      <path class="arm-ink" d="M58 154 C46 160 34 170 28 182"></path><path class="arm-fill" d="M58 154 C46 160 34 170 28 182"></path>
+      <path class="arm-ink" d="M142 154 C154 160 166 170 172 182"></path><path class="arm-fill" d="M142 154 C154 160 166 170 172 182"></path>
+    </g>
+    <g data-p="celebrate" style="display: none;">
+      <path class="arm-ink" d="M58 150 C44 132 36 114 38 100"></path><path class="arm-fill" d="M58 150 C44 132 36 114 38 100"></path>
+      <path class="arm-ink" d="M142 150 C156 132 164 114 162 100"></path><path class="arm-fill" d="M142 150 C156 132 164 114 162 100"></path>
+    </g>
+
+    <!-- ============ neck, torso, collar, tie, pocket ============ -->
+    <path class="skin" d="M88 104 L88 130 Q100 139 112 130 L112 104 Z"></path>
+    <path class="shirt" d="M54 156 C56 138 74 130 100 130 C126 130 144 138 146 156 L152 214 Q154 236 136 236 L64 236 Q46 236 48 214 Z"></path>
+    <path d="M78 134 C71 143 66 153 64 165 M122 134 C129 143 134 153 136 165" fill="none" stroke="rgba(42,33,24,.16)" stroke-width="2" stroke-linecap="round"></path>
+    <path class="shirt" d="M100 134 L84 130 L92 151 Q98 147 100 141 Z"></path>
+    <path class="shirt" d="M100 134 L116 130 L108 151 Q102 147 100 141 Z"></path>
+    <path class="tie" d="M100 137 L94 143 L100 152 L106 143 Z"></path>
+    <path class="tie" d="M96 149 L104 149 L108 197 L100 205 L92 197 Z"></path>
+    <path class="thin" d="M98 156 L102 156 M97 166 L103 166 M96 176 L104 176" stroke="rgba(255,255,255,.45)"></path>
+    <rect class="shirt" x="58" y="182" width="19" height="21" rx="3"></rect>
+    <rect class="yellow" x="63" y="173" width="5" height="12" rx="1.5"></rect>
+    <path class="thin" d="M58 182 L77 182"></path>
+
+    <!-- ============ head ============ -->
+    <g>
+      <ellipse class="skin" cx="66" cy="79" rx="5.6" ry="7.2"></ellipse>
+      <ellipse class="skin" cx="134" cy="79" rx="5.6" ry="7.2"></ellipse>
+      <ellipse class="skin" cx="100" cy="74" rx="37" ry="43"></ellipse>
+      <path class="hair" d="M63.5 68 C61 38 79 25 100 25 C121 25 139 38 136.5 68 C132 53 126 45 117 42 C109 49 95 53 81 52 C73 53 66 60 63.5 68 Z"></path>
+      <path d="M96 29 C92 37 87 44 80 48" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2" stroke-linecap="round"></path>
+
+      <g data-m="neutral" style="display: none;">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"></ellipse>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"></ellipse>
+        <circle class="eyes-open" cx="85" cy="74.5" r="3.3" fill="#2a2118"></circle>
+        <circle class="eyes-open" cx="115" cy="74.5" r="3.3" fill="#2a2118"></circle>
+        <circle cx="86.6" cy="72.4" r="1.1" fill="#fff"></circle>
+        <circle cx="116.6" cy="72.4" r="1.1" fill="#fff"></circle>
+        <path class="ink" d="M75 54 Q84 48 93 53"></path>
+        <path class="ink" d="M107 53 Q116 48 125 54"></path>
+        <path class="ink" d="M92 101 Q100 108 108 101"></path>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"></ellipse>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"></ellipse>
+      </g>
+
+      <g data-m="happy" style="display: inline;">
+        <path class="ink" d="M78 76 Q84.5 68 91 76" stroke-width="3"></path>
+        <path class="ink" d="M109 76 Q115.5 68 122 76" stroke-width="3"></path>
+        <path class="ink" d="M75 53 Q84 47 93 52"></path>
+        <path class="ink" d="M107 52 Q116 47 125 53"></path>
+        <path class="white" d="M88 98 Q100 114 112 98 Z"></path>
+        <path class="ink" d="M88 98 Q100 114 112 98"></path>
+        <ellipse class="blush" cx="71" cy="91" rx="7" ry="4"></ellipse>
+        <ellipse class="blush" cx="129" cy="91" rx="7" ry="4"></ellipse>
+      </g>
+
+      <g data-m="thinking" style="display: none;">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"></ellipse>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"></ellipse>
+        <circle cx="85" cy="70.5" r="3.3" fill="#2a2118"></circle>
+        <circle cx="115" cy="70.5" r="3.3" fill="#2a2118"></circle>
+        <path class="ink" d="M74 52 Q84 46 93 50"></path>
+        <path class="ink" d="M107 50 Q117 44 126 50"></path>
+        <path class="ink" d="M93 103 Q100 100 107 103"></path>
+        <g class="dots" fill="none" stroke="var(--acct-ink,#2a2118)" stroke-width="2">
+          <circle cx="146" cy="44" r="2.6"></circle>
+          <circle cx="154" cy="34" r="3.6"></circle>
+          <circle cx="164" cy="22" r="4.8"></circle>
+        </g>
+      </g>
+
+      <g data-m="surprised" style="display: none;">
+        <ellipse class="white" cx="84.5" cy="73" rx="7.6" ry="8.2"></ellipse>
+        <ellipse class="white" cx="115.5" cy="73" rx="7.6" ry="8.2"></ellipse>
+        <circle cx="85" cy="74" r="2.6" fill="#2a2118"></circle>
+        <circle cx="115" cy="74" r="2.6" fill="#2a2118"></circle>
+        <path class="ink" d="M74 49 Q84 42 93 47"></path>
+        <path class="ink" d="M107 47 Q116 42 126 49"></path>
+        <ellipse class="ink" cx="100" cy="104" rx="5.2" ry="6.2"></ellipse>
+      </g>
+
+      <g data-m="oops" style="display: none;">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="7.2"></ellipse>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"></ellipse>
+        <circle cx="85" cy="75.5" r="3.1" fill="#2a2118"></circle>
+        <circle cx="115" cy="75.5" r="3.1" fill="#2a2118"></circle>
+        <path class="ink" d="M74 54 Q84 57 93 51"></path>
+        <path class="ink" d="M107 51 Q116 57 126 54"></path>
+        <path class="ink" d="M91 104 Q96 99 100 104 Q104 109 109 104"></path>
+        <g class="drop"><path class="blue" d="M143 56 C143 56 149 65 149 68.5 A6 6 0 0 1 137 68.5 C137 65 143 56 143 56 Z"></path></g>
+      </g>
+
+      <g data-m="celebrate" style="display: none;">
+        <path class="ink" d="M78 76 Q84.5 67 91 76" stroke-width="3"></path>
+        <path class="ink" d="M109 76 Q115.5 67 122 76" stroke-width="3"></path>
+        <path class="ink" d="M75 51 Q84 45 93 50"></path>
+        <path class="ink" d="M107 50 Q116 45 125 51"></path>
+        <path class="white" d="M87 97 Q100 116 113 97 Z"></path>
+        <path class="ink" d="M87 97 Q100 116 113 97"></path>
+        <ellipse class="blush" cx="70" cy="91" rx="7.5" ry="4.2"></ellipse>
+        <ellipse class="blush" cx="130" cy="91" rx="7.5" ry="4.2"></ellipse>
+        <g stroke-width="2.4" stroke-linecap="round">
+          <path class="spark" d="M36 46 L36 36 M31 41 L41 41" stroke="#c4321f"></path>
+          <path class="spark" d="M164 40 L164 30 M159 35 L169 35" stroke="#1f6b4f"></path>
+          <path class="spark" d="M150 62 L150 54 M146 58 L154 58" stroke="#ffd63c"></path>
+        </g>
+      </g>
+
+      <g data-m="wink" style="display: none;">
+        <path class="ink" d="M78 75 Q84.5 69 91 75" stroke-width="3"></path>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="7.2"></ellipse>
+        <circle cx="115" cy="74.5" r="3.3" fill="#2a2118"></circle>
+        <path class="ink" d="M75 53 Q84 47 93 52"></path>
+        <path class="ink" d="M107 52 Q116 47 125 53"></path>
+        <path class="ink" d="M91 101 Q100 110 110 100"></path>
+        <ellipse class="blush" cx="72" cy="91" rx="6.5" ry="3.6"></ellipse>
+        <ellipse class="blush" cx="128" cy="91" rx="6.5" ry="3.6"></ellipse>
+      </g>
+
+      <g data-m="serious" style="display: none;">
+        <ellipse class="white" cx="84.5" cy="73" rx="6.8" ry="6.6"></ellipse>
+        <ellipse class="white" cx="115.5" cy="73" rx="6.8" ry="6.6"></ellipse>
+        <circle class="eyes-open" cx="85" cy="74" r="3.1" fill="#2a2118"></circle>
+        <circle class="eyes-open" cx="115" cy="74" r="3.1" fill="#2a2118"></circle>
+        <path class="ink" d="M74 50 L93 55"></path>
+        <path class="ink" d="M126 50 L107 55"></path>
+        <path class="ink" d="M93 103 L107 103"></path>
+      </g>
+
+      <rect class="lens" x="72" y="60" width="25" height="26" rx="9"></rect>
+      <rect class="lens" x="103" y="60" width="25" height="26" rx="9"></rect>
+      <path class="ink" d="M97 70 Q100 66 103 70"></path>
+      <path class="thin" d="M72 68 L63 66"></path>
+      <path class="thin" d="M128 68 L137 66"></path>
+      <path class="ink" d="M96.5 86 Q100 92 103.5 86.5"></path>
+      <path class="yellow" d="M139 66 L147 50 L152 53 L144 69 Z"></path>
+      <path class="ink" d="M147 50 L152 53" stroke-width="2"></path>
+    </g>
+
+    <!-- ============ hands and props (drawn in front) ============ -->
+    <g data-h="idle" style="display: none;">
+      <circle class="hand" cx="36" cy="215" r="7.6"></circle>
+      <circle class="hand" cx="164" cy="215" r="7.6"></circle>
+    </g>
+
+    <g data-h="wave" style="display: inline;">
+      <circle class="hand" cx="36" cy="215" r="7.6"></circle>
+      <g class="wave-hand">
+        <circle class="hand" cx="166" cy="101" r="8"></circle>
+        <path class="thin" d="M163 95 L162 89 M168 94 L169 88 M173 96 L176 91"></path>
+      </g>
+    </g>
+
+    <g data-h="point" style="display: none;">
+      <circle class="hand" cx="169" cy="214" r="7.6"></circle>
+      <circle class="hand" cx="15" cy="144" r="7.2"></circle>
+      <rect class="hand" x="3" y="140.5" width="13" height="5.5" rx="2.75"></rect>
+    </g>
+
+    <g data-h="write" style="display: none;">
+      <path class="ink" d="M101 216 L140 177" stroke-width="8"></path>
+      <path d="M101 216 L140 177" stroke="var(--acct-yellow,#ffd63c)" stroke-width="5" stroke-linecap="round"></path>
+      <path class="red" d="M101 216 L95 219 L102 222 Z"></path>
+      <path class="ink" d="M136 173 L141 178" stroke-width="6"></path>
+      <rect class="red" x="62" y="188" width="76" height="46" rx="4"></rect>
+      <rect class="paper" x="68" y="193" width="64" height="36" rx="2"></rect>
+      <path d="M74 202 H126 M74 210 H126 M74 218 H112" stroke="rgba(43,58,140,.35)" stroke-width="1.6"></path>
+      <path d="M68 193 L68 229" stroke="rgba(42,33,24,.35)" stroke-width="1.6"></path>
+      <circle class="hand" cx="76" cy="189" r="7.2"></circle>
+      <circle class="hand" cx="127" cy="191" r="7.2"></circle>
+    </g>
+
+    <g data-h="think" style="display: none;">
+      <circle class="hand" cx="31" cy="214" r="7.6"></circle>
+      <circle class="hand" cx="131" cy="108" r="7.4"></circle>
+    </g>
+
+    <g data-h="thumbsup" style="display: none;">
+      <circle class="hand" cx="31" cy="214" r="7.6"></circle>
+      <circle class="hand" cx="152" cy="188" r="7.8"></circle>
+      <rect class="hand" x="148" y="168" width="8" height="17" rx="4"></rect>
+      <path class="thin" d="M148 172 L144 174"></path>
+    </g>
+
+    <g data-h="shrug" style="display: none;">
+      <circle class="hand" cx="26" cy="187" r="7"></circle>
+      <path class="thin" d="M19 184 L14 181 M26 180 L26 174 M33 184 L38 181"></path>
+      <circle class="hand" cx="174" cy="187" r="7"></circle>
+      <path class="thin" d="M181 184 L186 181 M174 180 L174 174 M167 184 L162 181"></path>
+    </g>
+
+    <g data-h="celebrate" style="display: none;">
+      <circle class="hand" cx="38" cy="93" r="7.6"></circle>
+      <circle class="hand" cx="162" cy="93" r="7.6"></circle>
+    </g>
+  </g>
+</svg>
