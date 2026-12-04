@@ -253,7 +253,7 @@
       })
       .then(function (j) {
         DATA = j || {};
-        fetch('/smsm/' + BOOK + '/study-audio/ready-law.json?v=5', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (k) { LAWS = (k && k.ids) ? {} : null; if (k && k.ids) k.ids.forEach(function (i) { LAWS[i] = 1; }); apply(); }).catch(function () {});
+        fetch('/smsm/' + BOOK + '/study-audio/ready-law.json?v=6', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (k) { LAWS = (k && k.ids) ? {} : null; if (k && k.ids) k.ids.forEach(function (i) { LAWS[i] = 1; }); apply(); }).catch(function () {});
         apply();
         new MutationObserver(function () { apply(); }).observe(document.body, { subtree: true, childList: true });
       })
