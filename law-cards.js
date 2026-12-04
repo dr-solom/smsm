@@ -246,7 +246,7 @@
     busy = false;
   }
   function start() {
-    fetch('/smsm/' + BOOK + '/study-audio/laws.json?v=9', { cache: 'no-store' })
+    fetch('/smsm/' + BOOK + '/study-audio/laws.json?v=10', { cache: 'no-store' })
       .then(function (r) {
         if (!r || !r.ok) throw new Error('no laws.json for this book');
         return r.json();
