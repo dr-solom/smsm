@@ -365,7 +365,7 @@
         var d = el('details', { class: 'exm-part', open: 'open' });
         var pcb = el('input', { type: 'checkbox' });
         var cnt = el('span', { class: 'n' });
-        d.appendChild(el('summary', {}, [el('label', { onclick: 'event.stopPropagation()' }, [pcb, p]), cnt]));
+        d.appendChild(el('summary', {}, [el('label', { onclick: function (ev) { ev.stopPropagation(); } }, [pcb, p]), cnt]));
         var inner = el('div', { class: 'exm-part-body' });
         var mine = [];
         groups[p].forEach(function (c) { inner.appendChild(chRow(c)); });
