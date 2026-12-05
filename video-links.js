@@ -117,15 +117,19 @@
   async function openSlug(slug) {
     var m = SL[slug];
     if (!m) return false;
-    var ps = partButtons();
-    if (m.p !== null && m.p !== undefined && ps[m.p]) { ps[m.p].click(); await sleep(900); }
-    for (var k = 0; k < 3; k++) {
+    var nParts = partButtons().length, views = [null];
+    for (var i = 0; i < nParts; i++) views.push(i);
+    for (var v = 0; v < views.length; v++) {
+      if (views[v] !== null) {
+        var ps = partButtons();
+        if (!ps[views[v]]) continue;
+        ps[views[v]].click(); await sleep(850);
+      }
       var cands = chaptersInView().filter(function (c) { return c.n === m.n; }), pick = null, best = -1;
       cands.forEach(function (c) { var sc = score(c.t, m.t); if (sc > best) { best = sc; pick = c; } });
-      if (!pick) { await sleep(600); continue; }
-      pick.b.click(); await sleep(800);
+      if (!pick) continue;
+      pick.b.click(); await sleep(850);
       if (headHas(m.t)) return true;
-      await sleep(400);
     }
     return headHas(m.t);
   }
