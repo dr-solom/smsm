@@ -54,16 +54,20 @@
     }
   }
   async function go(title) {
-    var b = await waitChap(title, 7000);
-    if (!b) {
-      var ps = partButtons();
-      for (var k = 0; k < ps.length && !b; k++) {
-        ps[k].click();
-        b = await waitChap(title, 3000);
-        if (!b) ps = partButtons();
+    var t = norm(title), end = Date.now() + 20000, turns = 0;
+    while (Date.now() < end) {
+      if (norm(currentTitle()) === t) break;
+      var b = findChap(title);
+      if (!b) {
+        var ps = partButtons();
+        if (ps.length) { ps[turns % ps.length].click(); turns++; await sleep(700); }
+        else await sleep(300);
+        continue;
       }
+      b.click();
+      await sleep(600);
     }
-    if (b) { b.click(); await sleep(600); var h = root().querySelector('h2'); if (h) h.scrollIntoView({ block: 'start' }); }
+    if (norm(currentTitle()) === t) { var h = root().querySelector('h2'); if (h) h.scrollIntoView({ block: 'start' }); }
   }
   var st = document.createElement('style');
   st.textContent = '.vl-wrap{margin:10px 0 4px}.vl-btn{display:inline-block;padding:9px 16px;border:2px solid #2a2118;border-radius:8px;background:#1f6b4f;color:#fff;font-weight:800;text-decoration:none;box-shadow:3px 3px 0 #2a2118}.vl-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2118}';
