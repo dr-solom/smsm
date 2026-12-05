@@ -20,16 +20,29 @@
     var h = root().querySelector('h2.mc-chtitle') || root().querySelector('h2');
     return h ? txt(h) : '';
   }
+  function toks(t) {
+    return norm(t).replace(/[^\u0600-\u06FF0-9A-Za-z ]/g, ' ').split(/\s+/).filter(Boolean).map(function (w) { return w.replace(/^\u0627\u0644/, ''); });
+  }
+  function tokMatch(a, b) {
+    var A = toks(a), B = toks(b);
+    if (!A.length || !B.length) return false;
+    var small = A.length <= B.length ? A : B, big = A.length <= B.length ? B : A;
+    if (small.length < 2) return false;
+    var set = {}; big.forEach(function (w) { set[w] = 1; });
+    return small.every(function (w) { return set[w]; });
+  }
   function urlFor(t) {
     var n = norm(t);
     if (mnorm[n]) return mnorm[n];
+    var best = null, bestLen = 0;
     for (var k in mnorm) {
       if (n.indexOf(k) >= 0 || k.indexOf(n) >= 0) return mnorm[k];
+      if (tokMatch(k, t)) { var L = toks(k).length; if (L > bestLen) { bestLen = L; best = mnorm[k]; } }
     }
-    return null;
+    return best;
   }
   function same(a, b) {
-    return a === b || (a.length > 6 && b.length > 6 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0));
+    return a === b || (a.length > 6 && b.length > 6 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0)) || tokMatch(a, b);
   }
   function place() {
     var t = currentTitle(), url = urlFor(t);
