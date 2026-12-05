@@ -6,6 +6,7 @@
   var VIDEO_SITE = 'https://dr-solom.github.io/sharh-smsm/';
   var BOOK = (location.pathname.match(/\/smsm\/([^\/]+)\/study/) || [])[1] || '';
   var MAP = {
+    'computer-applications': { 'التجارة الإلكترونية': 'computer-applications/b1-c2/' },
     'business-math': { 'معادلة الخط المستقيم': 'business-math/ch1/', 'المتواليات': 'business-math/ch4/', 'النهايات': 'business-math/ch5/' },
     'management': { 'التخطيط': 'management/ch4/', 'التنظيم': 'management/ch5/', 'الرقابة': 'management/ch7/', 'التوجيه': 'management/ch6/', 'مدارس الفكر الإداري': 'management/ch8/', 'المتغيرات البيئية': 'management/ch3/', 'مراحل تطور الإدارة': 'management/ch2/', 'مفهوم الإدارة': 'management/ch1/' },
     'org-behavior': { 'الرضا الوظيفي': 'org-behavior/ch3/', 'ثقافة المنظمة': 'org-behavior/ch4/', 'الدافعية': 'org-behavior/ch2/', 'مدخل إلى السلوك التنظيمي': 'org-behavior/ch1/' },
