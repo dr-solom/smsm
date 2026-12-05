@@ -22,7 +22,7 @@
     return h ? txt(h) : '';
   }
   function toks(t) {
-    return norm(t).replace(/[^\u0600-\u06FF0-9A-Za-z ]/g, ' ').split(/\s+/).filter(Boolean).map(function (w) { return w.replace(/^\u0627\u0644/, ''); });
+    return norm(t).replace(/[^\u0600-\u06FF0-9A-Za-z ]/g, ' ').split(/\s+/).filter(Boolean).map(function (w) { return w.replace(/^\u0627\u0644/, '').replace(/^\u0644\u0644/, '').replace(/^\u0644/, ''); });
   }
   function tokMatch(a, b) {
     var A = toks(a), B = toks(b);
