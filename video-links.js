@@ -6,7 +6,7 @@
   var VIDEO_SITE = 'https://dr-solom.github.io/sharh-smsm/';
   var BOOK = (location.pathname.match(/\/smsm\/([^\/]+)\/study/) || [])[1] || '';
   var MAP = {
-    'business-math': { 'معادلة الخط المستقيم': 'business-math/ch1/', 'المحددات': 'business-math/ch2/', 'المتواليات': 'business-math/ch4/', 'النهايات': 'business-math/ch5/' },
+    'business-math': { 'معادلة الخط المستقيم': 'business-math/ch1/', 'المحددات': 'business-math/ch2/', 'المتواليات': 'business-math/ch4/', 'النهايات': 'business-math/ch5/', 'التفاضل وتطبيقاته': 'business-math/ch6/' },
     'management': { 'التخطيط': 'management/ch4/', 'التنظيم': 'management/ch5/', 'الرقابة': 'management/ch7/', 'التوجيه': 'management/ch6/', 'مدارس الفكر الإداري': 'management/ch8/', 'المتغيرات البيئية': 'management/ch3/', 'مراحل تطور الإدارة': 'management/ch2/', 'مفهوم الإدارة': 'management/ch1/' },
     'org-behavior': { 'الرضا الوظيفي': 'org-behavior/ch3/', 'ثقافة المنظمة': 'org-behavior/ch4/', 'الدافعية': 'org-behavior/ch2/', 'مدخل إلى السلوك التنظيمي': 'org-behavior/ch1/' },
     'accounting': { 'الإطار المفاهيمي للمحاسبة المالية': 'accounting/b1-c2/', 'ماهية المحاسبة المالية وأهدافها': 'accounting/b1-c1/', 'نظرية القيد المزدوج وتحليل العمليات المالية': 'accounting/b1-c3/', 'المعالجة المحاسبية لمعاملات رأس المال': 'accounting/b2-c1/', 'المعالجة المحاسبية للأصول الثابتة': 'accounting/b2-c2/', 'المعالجة المحاسبية لمعاملات البضاعة': 'accounting/b2-c3/', 'المعالجة المحاسبية للمصروفات والإيرادات الأخرى': 'accounting/b2-c4/', 'تبويب الحسابات': 'accounting/b3-c1/', 'تلخيص الحسابات وتصحيح الأخطاء': 'accounting/b3-c2/', 'العرض: إعداد القوائم المالية': 'accounting/b3-c3/', 'المعالجة المحاسبية لمعاملات الأوراق التجارية': 'accounting/b2-c5/', 'معادلة الخط المستقيم': 'business-math/ch1/' },
