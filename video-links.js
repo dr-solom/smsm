@@ -156,7 +156,7 @@
   async function go(q) {
     await waitReady(15000);
     var ok = false;
-    if (/^[a-z0-9]+(-[a-z0-9]+)+$/.test(q) && SL[q]) ok = await openSlug(q);
+    if (SL[q]) ok = await openSlug(q);
     else ok = await goName(q);
     if (ok) { var h = root().querySelector('h2'); if (h) h.scrollIntoView({ block: 'start' }); }
   }
