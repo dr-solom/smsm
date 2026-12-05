@@ -12,6 +12,8 @@
     'microeconomics': { 'مستلزمات استثمار الوقت': 'microeconomics/p2-ch6/', 'فقر الوقت وفقر الاقتصاد': 'microeconomics/p2-ch7/', 'نظام الإنتاج في الوقت المحدد JIT': 'microeconomics/p2-ch5/', 'النماذج والنظريات والتطورات الحديثة': 'microeconomics/p2-ch4/', 'مفاهيم أساسية': 'microeconomics/p1-ch1/', 'المرونة': 'microeconomics/p1-ch3/', 'الاحتكار التام': 'microeconomics/p1-ch9/', 'اقتصاديات الوقت: المفهوم والحكم والخصائص': 'microeconomics/p2-ch3/', 'ماهية إدارة الوقت وأهميتها': 'microeconomics/p2-ch2/', 'ماهية الوقت وأهميته وكيفية قياسه': 'microeconomics/p2-ch1/', 'المنافسة الكاملة': 'microeconomics/p1-ch8/', 'نظرية تكاليف الإنتاج': 'microeconomics/p1-ch6/', 'نظرية الإنتاج': 'microeconomics/p1-ch5/', 'تحليل سلوك المستهلك': 'microeconomics/p1-ch4/', 'الإيرادات وتوازن المنتج وأشكال السوق': 'microeconomics/p1-ch7/', 'الطلب والعرض والتوازن': 'microeconomics/p1-ch2/' }
   };
   var map = MAP[BOOK] || {};
+  var SLUGS = {"microeconomics":{"p1-ch1":{"p":0,"n":"1","t":"مفاهيم أساسية"},"p1-ch2":{"p":0,"n":"2","t":"الطلب والعرض والتوازن"},"p1-ch3":{"p":0,"n":"3","t":"المرونة"},"p1-ch4":{"p":0,"n":"4","t":"تحليل سلوك المستهلك"},"p1-ch5":{"p":0,"n":"5","t":"نظرية الإنتاج"},"p1-ch6":{"p":0,"n":"6","t":"نظرية تكاليف الإنتاج"},"p1-ch7":{"p":0,"n":"7","t":"الإيرادات وتوازن المنتج وأشكال السوق"},"p1-ch8":{"p":0,"n":"8","t":"المنافسة الكاملة"},"p1-ch9":{"p":0,"n":"9","t":"الاحتكار التام"},"p2-ch1":{"p":1,"n":"1","t":"ماهية الوقت وأهميته وكيفية قياسه"},"p2-ch2":{"p":1,"n":"2","t":"ماهية إدارة الوقت وأهميتها"},"p2-ch3":{"p":1,"n":"3","t":"اقتصاديات الوقت: المفهوم والحكم والخصائص"},"p2-ch4":{"p":1,"n":"4","t":"النماذج والنظريات والتطورات الحديثة"},"p2-ch5":{"p":1,"n":"5","t":"نظام الإنتاج في الوقت المحدد JIT"},"p2-ch6":{"p":1,"n":"6","t":"مستلزمات استثمار الوقت"},"p2-ch7":{"p":1,"n":"7","t":"فقر الوقت وفقر الاقتصاد"}},"accounting":{"b1-c1":{"p":0,"n":"1","t":"ماهية المحاسبة المالية وأهدافها"},"b1-c2":{"p":0,"n":"2","t":"الإطار المفاهيمي للمحاسبة المالية"},"b1-c3":{"p":0,"n":"3","t":"نظرية القيد المزدوج وتحليل العمليات المالية"},"b2-c1":{"p":1,"n":"1","t":"المعالجة المحاسبية لمعاملات رأس المال"},"b2-c2":{"p":1,"n":"2","t":"المعالجة المحاسبية للأصول الثابتة"},"b2-c3":{"p":1,"n":"3","t":"المعالجة المحاسبية لمعاملات البضاعة"},"b2-c4":{"p":1,"n":"4","t":"المعالجة المحاسبية للمصروفات والإيرادات الأخرى"},"b2-c5":{"p":1,"n":"5","t":"المعالجة المحاسبية لمعاملات الأوراق التجارية"},"b3-c1":{"p":2,"n":"1","t":"تبويب الحسابات"},"b3-c2":{"p":2,"n":"2","t":"تلخيص الحسابات وتصحيح الأخطاء"},"b3-c3":{"p":2,"n":"3","t":"العرض: إعداد القوائم المالية"}},"legal":{"s1-b1":{"p":0,"n":"1","t":"ماهية القانون"},"s1-b2":{"p":0,"n":"2","t":"مصادر القانون"},"s2-b1":{"p":1,"n":"1","t":"ماهية الحق وأنواعه"},"s2-b2":{"p":1,"n":"2","t":"أشخاص الحق"},"s2-b3":{"p":1,"n":"3","t":"محل الحق"},"s2-b4":{"p":1,"n":"4","t":"مصادر الحق"},"s2-b5":{"p":1,"n":"5","t":"استعمال الحق وانقضاؤه"}},"management":{"ch1":{"p":null,"n":"1","t":"مفهوم الإدارة"},"ch2":{"p":null,"n":"2","t":"مراحل تطور الإدارة"},"ch3":{"p":null,"n":"3","t":"المتغيرات البيئية"},"ch4":{"p":null,"n":"4","t":"التخطيط"},"ch5":{"p":null,"n":"5","t":"التنظيم"},"ch6":{"p":null,"n":"6","t":"التوجيه"},"ch7":{"p":null,"n":"7","t":"الرقابة"},"ch8":{"p":null,"n":"8","t":"مدارس الفكر الإداري"}},"computer-applications":{"b1-ch1":{"p":0,"n":"1","t":"الاقتصاد الرقمي"},"b1-ch2":{"p":0,"n":"2","t":"التجارة الإلكترونية"},"b1-ch3":{"p":0,"n":"3","t":"أساسيات استخدام E-views"},"b1-ch4":{"p":0,"n":"4","t":"برنامج Microsoft Office"},"b2-ch1":{"p":1,"n":"1","t":"الإنترنت والأعمال الإلكترونية"},"b2-ch2":{"p":1,"n":"2","t":"التجارة الإلكترونية"},"b2-ch3":{"p":1,"n":"3","t":"نماذج الأعمال الإلكترونية"},"b2-ch4":{"p":1,"n":"4","t":"بناء الموقع الإلكتروني"}},"business-math":{"ch1":{"p":null,"n":"1","t":"معادلة الخط المستقيم"},"ch2":{"p":null,"n":"2","t":"المحددات"},"ch4":{"p":null,"n":"4","t":"المتواليات"},"ch5":{"p":null,"n":"5","t":"النهايات"},"ch6":{"p":null,"n":"6","t":"التفاضل وتطبيقاته"}},"org-behavior":{"ch1":{"p":null,"n":"1","t":"مدخل إلى السلوك التنظيمي"},"ch2":{"p":null,"n":"2","t":"الدافعية"},"ch3":{"p":null,"n":"3","t":"الرضا الوظيفي"},"ch4":{"p":null,"n":"4","t":"ثقافة المنظمة"}}};
+  var SL = SLUGS[BOOK] || {};
   var mnorm = {}; for (var _k in map) mnorm[norm(_k)] = map[_k];
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   function txt(e) { return (e.textContent || '').replace(/\s+/g, ' ').trim(); }
@@ -101,24 +103,49 @@
       await sleep(200);
     }
   }
-  async function go(title) {
-    var end = Date.now() + 20000, turns = 0, want = '';
-    while (Date.now() < end) {
-      var b = bestChap(title);
-      if (!b) {
-        var ps = partButtons();
-        if (ps.length) { ps[turns % ps.length].click(); turns++; await sleep(700); }
-        else await sleep(300);
-        continue;
-      }
-      want = norm(txt(b).replace(/^\d{1,2}\s*/, ''));
-      var cur = norm(currentTitle());
-      if (cur === want || cur.indexOf(want) >= 0) break;
-      b.click();
-      await sleep(600);
+  function headHas(title) {
+    var cur = norm(currentTitle()), t = norm(title);
+    if (!cur || !t) return false;
+    return cur === t || cur.indexOf(t) >= 0 || t.indexOf(cur) >= 0 || tokMatch(cur, t);
+  }
+  function chaptersInView() {
+    return chapterButtons().map(function (b) {
+      var raw = txt(b), m = raw.match(/^\d{1,2}/);
+      return { b: b, n: m ? m[0] : '', t: norm(raw.replace(/^\d{1,2}\s*/, '')) };
+    });
+  }
+  async function openSlug(slug) {
+    var m = SL[slug];
+    if (!m) return false;
+    var ps = partButtons();
+    if (m.p !== null && m.p !== undefined && ps[m.p]) { ps[m.p].click(); await sleep(900); }
+    for (var k = 0; k < 3; k++) {
+      var cands = chaptersInView().filter(function (c) { return c.n === m.n; }), pick = null, best = -1;
+      cands.forEach(function (c) { var sc = score(c.t, m.t); if (sc > best) { best = sc; pick = c; } });
+      if (!pick) { await sleep(600); continue; }
+      pick.b.click(); await sleep(800);
+      if (headHas(m.t)) return true;
+      await sleep(400);
     }
-    var now = norm(currentTitle());
-    if (want && (now === want || now.indexOf(want) >= 0)) { var h = root().querySelector('h2'); if (h) h.scrollIntoView({ block: 'start' }); }
+    return headHas(m.t);
+  }
+  async function goName(title) {
+    var ps = partButtons(), tries = ps.length ? ps.length : 1;
+    for (var i = 0; i < tries; i++) {
+      if (ps.length) { ps[i].click(); await sleep(850); }
+      var b = bestChap(title);
+      if (b) {
+        b.click(); await sleep(800);
+        if (headHas(txt(b).replace(/^\d{1,2}\s*/, '')) || headHas(title)) return true;
+      }
+    }
+    return headHas(title);
+  }
+  async function go(q) {
+    var ok = false;
+    if (/^[a-z0-9]+(-[a-z0-9]+)+$/.test(q) && SL[q]) ok = await openSlug(q);
+    else ok = await goName(q);
+    if (ok) { var h = root().querySelector('h2'); if (h) h.scrollIntoView({ block: 'start' }); }
   }
   var st = document.createElement('style');
   st.textContent = '.vl-wrap{margin:10px 0 4px}.vl-btn{display:inline-block;padding:9px 16px;border:2px solid #2a2118;border-radius:8px;background:#1f6b4f;color:#fff;font-weight:800;text-decoration:none;box-shadow:3px 3px 0 #2a2118}.vl-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2118}';
