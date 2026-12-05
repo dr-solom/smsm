@@ -6,6 +6,7 @@
   var VIDEO_SITE = 'https://dr-solom.github.io/sharh-smsm/';
   var BOOK = (location.pathname.match(/\/smsm\/([^\/]+)\/study/) || [])[1] || '';
   var MAP = {
+    'org-behavior': { 'مدخل إلى السلوك التنظيمي': 'org-behavior/ch1/' },
     'microeconomics': { 'نظام الإنتاج في الوقت المحدد JIT': 'microeconomics/p2-ch5/', 'النماذج والنظريات والتطورات الحديثة': 'microeconomics/p2-ch4/', 'مفاهيم أساسية': 'microeconomics/p1-ch1/', 'المرونة': 'microeconomics/p1-ch3/', 'الاحتكار التام': 'microeconomics/p1-ch9/', 'اقتصاديات الوقت: المفهوم والحكم والخصائص': 'microeconomics/p2-ch3/', 'ماهية إدارة الوقت وأهميتها': 'microeconomics/p2-ch2/', 'ماهية الوقت وأهميته وكيفية قياسه': 'microeconomics/p2-ch1/', 'المنافسة الكاملة': 'microeconomics/p1-ch8/', 'نظرية تكاليف الإنتاج': 'microeconomics/p1-ch6/', 'نظرية الإنتاج': 'microeconomics/p1-ch5/', 'تحليل سلوك المستهلك': 'microeconomics/p1-ch4/', 'الإيرادات وتوازن المنتج وأشكال السوق': 'microeconomics/p1-ch7/', 'الطلب والعرض والتوازن': 'microeconomics/p1-ch2/' }
   };
   var map = MAP[BOOK] || {};
