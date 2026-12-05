@@ -28,7 +28,7 @@
     var A = toks(a), B = toks(b);
     if (!A.length || !B.length) return false;
     var small = A.length <= B.length ? A : B, big = A.length <= B.length ? B : A;
-    if (small.length < 2) return false;
+    if (small.length < 2) return small.length === 1 && small[0].length >= 4 && !!set[small[0]];
     var set = {}; big.forEach(function (w) { set[w] = 1; });
     return small.every(function (w) { return set[w]; });
   }
