@@ -37,17 +37,33 @@
   function partButtons() {
     return Array.prototype.slice.call(root().querySelectorAll('button')).filter(function (b) { return b.offsetParent && !b.closest('.btoc') && /^(الجزء|الباب|القسم|الكتاب)/.test(txt(b)); });
   }
+  function norm(t) {
+    return (t || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\s+/g, ' ').trim();
+  }
   function findChap(title) {
-    return chapterButtons().filter(function (b) { return txt(b).replace(/^\d{1,2}\s*/, '') === title; })[0];
+    var t = norm(title);
+    return chapterButtons().filter(function (b) { return norm(txt(b).replace(/^\d{1,2}\s*/, '')) === t; })[0];
+  }
+  async function waitChap(title, ms) {
+    var end = Date.now() + ms;
+    for (;;) {
+      var b = findChap(title);
+      if (b) return b;
+      if (Date.now() >= end) return null;
+      await sleep(200);
+    }
   }
   async function go(title) {
-    for (var i = 0; i < 40 && !partButtons().length && !chapterButtons().length; i++) await sleep(250);
-    var b = findChap(title);
+    var b = await waitChap(title, 7000);
     if (!b) {
       var ps = partButtons();
-      for (var k = 0; k < ps.length && !b; k++) { ps[k].click(); await sleep(400); b = findChap(title); }
+      for (var k = 0; k < ps.length && !b; k++) {
+        ps[k].click();
+        b = await waitChap(title, 3000);
+        if (!b) ps = partButtons();
+      }
     }
-    if (b) { b.click(); await sleep(500); var h = root().querySelector('h2'); if (h) h.scrollIntoView({ block: 'start' }); }
+    if (b) { b.click(); await sleep(600); var h = root().querySelector('h2'); if (h) h.scrollIntoView({ block: 'start' }); }
   }
   var st = document.createElement('style');
   st.textContent = '.vl-wrap{margin:10px 0 4px}.vl-btn{display:inline-block;padding:9px 16px;border:2px solid #2a2118;border-radius:8px;background:#1f6b4f;color:#fff;font-weight:800;text-decoration:none;box-shadow:3px 3px 0 #2a2118}.vl-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2118}';
