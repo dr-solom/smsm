@@ -54,12 +54,14 @@
   function saveRun() {
     if (!ST.run) return;
     try {
-      var R = ST.run, res = [];
+      var R = ST.run, res = [], dr = [];
       R.res.forEach(function (r, i) { if (r) res.push([i, r.p == null ? -1 : r.p, r.k ? 1 : 0]); });
+      var D = R.drafts || {};
+      Object.keys(D).forEach(function (k) { if (!R.res[k] && D[k] && String(D[k]).trim()) dr.push([Number(k), D[k]]); });
       localStorage.setItem(RUNKEY(), JSON.stringify({
         v: 2, label: R.label, started: R.started,
         list: R.list.map(function (x) { return { q: x.q.id, c: x.ch.id }; }),
-        res: res, i: R.i || 0, savedAt: Date.now()
+        res: res, i: R.i || 0, dr: dr, savedAt: Date.now()
       }));
     } catch (e) {}
   }
@@ -72,6 +74,9 @@
       s.list.forEach(function (it, i) { if (!CX[it.c]) { map[i] = keep.length; keep.push(it); } });
       var res = [];
       (s.res || []).forEach(function (r) { if (map[r[0]] != null) res.push([map[r[0]], r[1], r[2]]); });
+      var drs = [];
+      (s.dr || []).forEach(function (d) { if (map[d[0]] != null) drs.push([map[d[0]], d[1]]); });
+      s.dr = drs;
       var ci = map[s.i || 0]; if (ci == null) ci = 0;
       s.list = keep; s.res = res; s.i = ci; s.v = 2;
       return keep.length ? s : null;
@@ -107,7 +112,9 @@
       var res = new Array(list.length).fill(null);
       (s.res || []).forEach(function (r) { if (nmap[r[0]] != null) res[nmap[r[0]]] = { p: r[1] < 0 ? null : r[1], k: !!r[2] }; });
       var ci = nmap[s.i || 0]; if (ci == null) ci = 0;
-      ST.run = { list: list, i: ci, res: res, started: s.started || Date.now(), label: s.label || 'امتحان محفوظ' };
+      var drafts = {};
+      (s.dr || []).forEach(function (d) { if (nmap[d[0]] != null && !res[nmap[d[0]]]) drafts[nmap[d[0]]] = d[1]; });
+      ST.run = { list: list, i: ci, res: res, drafts: drafts, started: s.started || Date.now(), label: s.label || 'امتحان محفوظ' };
       if (doneCount(ST.run) >= list.length) { ST.view = 'done'; clearSavedRun(); finishExam(); return; }
       ST.view = 'run';
       renderRun();
@@ -475,7 +482,7 @@
         picked = picked.concat(pick(extra, want - picked.length));
       }
       for (var i = picked.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = picked[i]; picked[i] = picked[j]; picked[j] = t; }
-      ST.run = { list: picked, i: 0, res: new Array(picked.length).fill(null), started: Date.now(), label: 'امتحان تلقائي · ' + chosen.length + ' فصل' };
+      ST.run = { list: picked, i: 0, res: new Array(picked.length).fill(null), drafts: {}, started: Date.now(), label: 'امتحان تلقائي · ' + chosen.length + ' فصل' };
       ST.view = 'run';
       saveRun();
       renderRun();
@@ -602,6 +609,7 @@
       fb.innerHTML = ''; fb.appendChild(f);
       if (!restore) {
         R.res[R.i] = { p: picked == null ? null : picked, k: !!correct };
+        if (R.drafts) delete R.drafts[R.i];
         saveRun();
         logAnswer(q, ch, correct, R.label);
         refreshNav();
@@ -644,6 +652,13 @@
 
     if (q.k === 'essay') {
       var ta = el('textarea', { class: 'exm-essay', placeholder: 'اكتب إجابتك هنا…' });
+      R.drafts = R.drafts || {};
+      if (!R.res[R.i] && R.drafts[R.i]) ta.value = R.drafts[R.i];
+      ta.addEventListener('input', function () {
+        if (answered) return;
+        if (ta.value.trim()) R.drafts[R.i] = ta.value; else delete R.drafts[R.i];
+        saveRun();
+      });
       card.appendChild(ta);
       card.appendChild(el('div', { class: 'exm-row', style: 'margin-top:10px' }, [
         el('button', { class: 'exm-btn', text: 'شوف الإجابة النموذجية', onclick: function () {
