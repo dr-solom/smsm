@@ -10,6 +10,7 @@
     'microeconomics': { 'نظام الإنتاج في الوقت المحدد JIT': 'microeconomics/p2-ch5/', 'النماذج والنظريات والتطورات الحديثة': 'microeconomics/p2-ch4/', 'مفاهيم أساسية': 'microeconomics/p1-ch1/', 'المرونة': 'microeconomics/p1-ch3/', 'الاحتكار التام': 'microeconomics/p1-ch9/', 'اقتصاديات الوقت: المفهوم والحكم والخصائص': 'microeconomics/p2-ch3/', 'ماهية إدارة الوقت وأهميتها': 'microeconomics/p2-ch2/', 'ماهية الوقت وأهميته وكيفية قياسه': 'microeconomics/p2-ch1/', 'المنافسة الكاملة': 'microeconomics/p1-ch8/', 'نظرية تكاليف الإنتاج': 'microeconomics/p1-ch6/', 'نظرية الإنتاج': 'microeconomics/p1-ch5/', 'تحليل سلوك المستهلك': 'microeconomics/p1-ch4/', 'الإيرادات وتوازن المنتج وأشكال السوق': 'microeconomics/p1-ch7/', 'الطلب والعرض والتوازن': 'microeconomics/p1-ch2/' }
   };
   var map = MAP[BOOK] || {};
+  var mnorm = {}; for (var _k in map) mnorm[norm(_k)] = map[_k];
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   function txt(e) { return (e.textContent || '').replace(/\s+/g, ' ').trim(); }
   function root() { return document.getElementById('root') || document.body; }
@@ -18,8 +19,19 @@
     var h = root().querySelector('h2.mc-chtitle') || root().querySelector('h2');
     return h ? txt(h) : '';
   }
+  function urlFor(t) {
+    var n = norm(t);
+    if (mnorm[n]) return mnorm[n];
+    for (var k in mnorm) {
+      if (n.indexOf(k) >= 0 || k.indexOf(n) >= 0) return mnorm[k];
+    }
+    return null;
+  }
+  function same(a, b) {
+    return a === b || (a.length > 6 && b.length > 6 && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0));
+  }
   function place() {
-    var t = currentTitle(), url = map[t];
+    var t = currentTitle(), url = urlFor(t);
     var old = root().querySelector('.vl-wrap');
     if (!url) { if (old) old.remove(); return; }
     var head = root().querySelector('header.mc-chhead') || (root().querySelector('h2') || {}).parentNode;
@@ -43,7 +55,7 @@
   }
   function findChap(title) {
     var t = norm(title);
-    return chapterButtons().filter(function (b) { return norm(txt(b).replace(/^\d{1,2}\s*/, '')) === t; })[0];
+    return chapterButtons().filter(function (b) { return same(norm(txt(b).replace(/^\d{1,2}\s*/, '')), t); })[0];
   }
   async function waitChap(title, ms) {
     var end = Date.now() + ms;
@@ -57,7 +69,7 @@
   async function go(title) {
     var t = norm(title), end = Date.now() + 20000, turns = 0;
     while (Date.now() < end) {
-      if (norm(currentTitle()) === t) break;
+      if (same(norm(currentTitle()), t)) break;
       var b = findChap(title);
       if (!b) {
         var ps = partButtons();
@@ -68,7 +80,7 @@
       b.click();
       await sleep(600);
     }
-    if (norm(currentTitle()) === t) { var h = root().querySelector('h2'); if (h) h.scrollIntoView({ block: 'start' }); }
+    if (same(norm(currentTitle()), t)) { var h = root().querySelector('h2'); if (h) h.scrollIntoView({ block: 'start' }); }
   }
   var st = document.createElement('style');
   st.textContent = '.vl-wrap{margin:10px 0 4px}.vl-btn{display:inline-block;padding:9px 16px;border:2px solid #2a2118;border-radius:8px;background:#1f6b4f;color:#fff;font-weight:800;text-decoration:none;box-shadow:3px 3px 0 #2a2118}.vl-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2118}';
