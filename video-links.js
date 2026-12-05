@@ -72,7 +72,11 @@
     return Array.prototype.slice.call(root().querySelectorAll('button')).filter(function (b) { return b.offsetParent && !b.closest('.btoc') && /^\d{1,2}\s*\D/.test(txt(b)) && !/^(الجزء|الباب|القسم|الكتاب)/.test(txt(b)); });
   }
   function partButtons() {
-    return Array.prototype.slice.call(root().querySelectorAll('button')).filter(function (b) { return b.offsetParent && !b.closest('.btoc') && /^(الجزء|الباب|القسم|الكتاب)/.test(txt(b)); });
+    return Array.prototype.slice.call(root().querySelectorAll('button')).filter(function (b) {
+      if (!b.offsetParent || b.closest('.btoc')) return false;
+      if (/(^|\s)cs-book(\s|$)/.test(b.className || '')) return true;
+      return /^(الجزء|الباب|القسم|الكتاب)/.test(txt(b)) || /(الجزء|الباب|القسم|الكتاب)\s*$/.test(txt(b));
+    });
   }
   function norm(t) {
     return (t || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\s+/g, ' ').trim();
