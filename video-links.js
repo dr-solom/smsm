@@ -31,13 +31,22 @@
     var set = {}; big.forEach(function (w) { set[w] = 1; });
     return small.every(function (w) { return set[w]; });
   }
+  function score(a, b) {
+    var A = toks(a), B = toks(b), set = {}; B.forEach(function (w) { set[w] = 1; });
+    var n = 0; A.forEach(function (w) { if (set[w]) n++; });
+    return n;
+  }
   function urlFor(t) {
-    var n = norm(t);
+    var n = norm(t), k, best = null, bestLen = 0, bestScore = -1;
     if (mnorm[n]) return mnorm[n];
-    var best = null, bestLen = 0;
-    for (var k in mnorm) {
-      if (n.indexOf(k) >= 0 || k.indexOf(n) >= 0) return mnorm[k];
-      if (tokMatch(k, t)) { var L = toks(k).length; if (L > bestLen) { bestLen = L; best = mnorm[k]; } }
+    for (k in mnorm) {
+      if (n.indexOf(k) >= 0 && k.length > bestLen) { bestLen = k.length; best = mnorm[k]; }
+    }
+    if (best) return best;
+    for (k in mnorm) {
+      if (!tokMatch(k, t)) continue;
+      var sc = score(k, t);
+      if (sc > bestScore) { bestScore = sc; best = mnorm[k]; }
     }
     return best;
   }
@@ -67,10 +76,17 @@
   function norm(t) {
     return (t || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\s+/g, ' ').trim();
   }
-  function findChap(title) {
+  function bestChap(title) {
     var t = norm(title);
-    return chapterButtons().filter(function (b) { return same(norm(txt(b).replace(/^\d{1,2}\s*/, '')), t); })[0];
+    var cands = chapterButtons().map(function (b) {
+      var bt = norm(txt(b).replace(/^\d{1,2}\s*/, ''));
+      return { b: b, t: bt, exact: bt === t, ok: bt === t || tokMatch(bt, title), score: score(bt, title) };
+    }).filter(function (c) { return c.ok; });
+    if (!cands.length) return null;
+    cands.sort(function (x, y) { if (x.exact !== y.exact) return x.exact ? -1 : 1; return y.score - x.score; });
+    return cands[0].b;
   }
+  function findChap(title) { return bestChap(title); }
   async function waitChap(title, ms) {
     var end = Date.now() + ms;
     for (;;) {
@@ -81,20 +97,23 @@
     }
   }
   async function go(title) {
-    var t = norm(title), end = Date.now() + 20000, turns = 0;
+    var end = Date.now() + 20000, turns = 0, want = '';
     while (Date.now() < end) {
-      if (same(norm(currentTitle()), t)) break;
-      var b = findChap(title);
+      var b = bestChap(title);
       if (!b) {
         var ps = partButtons();
         if (ps.length) { ps[turns % ps.length].click(); turns++; await sleep(700); }
         else await sleep(300);
         continue;
       }
+      want = norm(txt(b).replace(/^\d{1,2}\s*/, ''));
+      var cur = norm(currentTitle());
+      if (cur === want || cur.indexOf(want) >= 0) break;
       b.click();
       await sleep(600);
     }
-    if (same(norm(currentTitle()), t)) { var h = root().querySelector('h2'); if (h) h.scrollIntoView({ block: 'start' }); }
+    var now = norm(currentTitle());
+    if (want && (now === want || now.indexOf(want) >= 0)) { var h = root().querySelector('h2'); if (h) h.scrollIntoView({ block: 'start' }); }
   }
   var st = document.createElement('style');
   st.textContent = '.vl-wrap{margin:10px 0 4px}.vl-btn{display:inline-block;padding:9px 16px;border:2px solid #2a2118;border-radius:8px;background:#1f6b4f;color:#fff;font-weight:800;text-decoration:none;box-shadow:3px 3px 0 #2a2118}.vl-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2a2118}';
