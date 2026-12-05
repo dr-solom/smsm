@@ -45,19 +45,40 @@
 
   /* ---------- saved run (resume) ---------- */
   function RUNKEY() { return 'smsm-run-' + BOOK; }
+  function ansList(R) {
+    var out = [];
+    R.res.forEach(function (r, i) { if (r) out.push({ q: R.list[i].q, ch: R.list[i].ch, correct: !!r.k }); });
+    return out;
+  }
+  function doneCount(R) { var n = 0; R.res.forEach(function (r) { if (r) n++; }); return n; }
   function saveRun() {
     if (!ST.run) return;
     try {
-      var R = ST.run;
+      var R = ST.run, res = [];
+      R.res.forEach(function (r, i) { if (r) res.push([i, r.p == null ? -1 : r.p, r.k ? 1 : 0]); });
       localStorage.setItem(RUNKEY(), JSON.stringify({
-        v: 1, label: R.label, started: R.started,
+        v: 2, label: R.label, started: R.started,
         list: R.list.map(function (x) { return { q: x.q.id, c: x.ch.id }; }),
-        answers: R.answers.map(function (a) { return { q: a.q.id, c: a.ch.id, k: a.correct ? 1 : 0 }; }),
-        savedAt: Date.now()
+        res: res, i: R.i || 0, savedAt: Date.now()
       }));
     } catch (e) {}
   }
-  function loadSavedRun() { try { var s = JSON.parse(localStorage.getItem(RUNKEY()) || 'null'); if (!(s && s.v === 1 && s.list && s.list.length)) return null; s.list = s.list.filter(function (it) { return !CX[it.c]; }); return s.list.length ? s : null; } catch (e) { return null; } }
+  function loadSavedRun() {
+    try {
+      var s = JSON.parse(localStorage.getItem(RUNKEY()) || 'null');
+      if (!(s && (s.v === 1 || s.v === 2) && s.list && s.list.length)) return null;
+      if (s.v === 1) { s.res = (s.answers || []).map(function (a, i) { return [i, -1, a.k ? 1 : 0]; }); s.i = s.res.length; }
+      var map = {}, keep = [];
+      s.list.forEach(function (it, i) { if (!CX[it.c]) { map[i] = keep.length; keep.push(it); } });
+      var res = [];
+      (s.res || []).forEach(function (r) { if (map[r[0]] != null) res.push([map[r[0]], r[1], r[2]]); });
+      var ci = map[s.i || 0]; if (ci == null) ci = 0;
+      s.list = keep; s.res = res; s.i = ci; s.v = 2;
+      return keep.length ? s : null;
+    } catch (e) { return null; }
+  }
+  window.addEventListener('pagehide', function () { try { saveRun(); } catch (e) {} });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { try { saveRun(); } catch (e) {} } });
   function clearSavedRun() { try { localStorage.removeItem(RUNKEY()); } catch (e) {} }
   function exmConfirm(msg, okText) {
     return new Promise(function (resolve) {
@@ -80,14 +101,14 @@
     var ids = Object.keys(need).filter(function (cid) { return chapById[cid]; });
     Promise.all(ids.map(function (cid) { return loadShard(chapById[cid]); })).then(function () {
       var byId = {}; ids.forEach(function (cid) { SHARDS[cid].forEach(function (q) { byId[q.id] = { q: q, ch: chapById[cid] }; }); });
-      var list = [];
-      s.list.forEach(function (x) { if (byId[x.q]) list.push(byId[x.q]); });
+      var list = [], nmap = {};
+      s.list.forEach(function (x, i) { if (byId[x.q]) { nmap[i] = list.length; list.push(byId[x.q]); } });
       if (!list.length) { clearSavedRun(); toast('مش قادر أسترجع الامتحان المحفوظ.'); renderHome(); return; }
-      var answers = [];
-      (s.answers || []).forEach(function (a) { if (byId[a.q]) answers.push({ q: byId[a.q].q, ch: byId[a.q].ch, correct: !!a.k }); });
-      if (answers.length > list.length) answers = answers.slice(0, list.length);
-      ST.run = { list: list, i: answers.length, answers: answers, started: s.started || Date.now(), label: s.label || 'امتحان محفوظ' };
-      if (answers.length >= list.length) { ST.view = 'done'; clearSavedRun(); finishExam(); return; }
+      var res = new Array(list.length).fill(null);
+      (s.res || []).forEach(function (r) { if (nmap[r[0]] != null) res[nmap[r[0]]] = { p: r[1] < 0 ? null : r[1], k: !!r[2] }; });
+      var ci = nmap[s.i || 0]; if (ci == null) ci = 0;
+      ST.run = { list: list, i: ci, res: res, started: s.started || Date.now(), label: s.label || 'امتحان محفوظ' };
+      if (doneCount(ST.run) >= list.length) { ST.view = 'done'; clearSavedRun(); finishExam(); return; }
       ST.view = 'run';
       renderRun();
     }, function () { toast('مش قادر أحمّل بنك الأسئلة. جرّب تاني.'); });
@@ -261,12 +282,12 @@
     kids.push(numReadNote());
     var saved = loadSavedRun();
     if (saved) {
-      var doneN = (saved.answers || []).length;
+      var doneN = (saved.res || []).length;
       kids.push(el('div', { class: 'exm-card', style: 'border:2px solid #1f6b4f' }, [
         el('div', { class: 'exm-row', style: 'justify-content:space-between' }, [
           el('div', {}, [
             el('h2', { text: 'عندك امتحان لسه مكملتش' }),
-            el('div', { class: 'exm-muted', text: 'جاوبت على ' + doneN + ' من ' + saved.list.length + ' سؤال · تقدمك محفوظ على الجهاز ده' })
+            el('div', { class: 'exm-muted', text: 'جاوبت على ' + doneN + ' من ' + saved.list.length + ' سؤال · واقف عند سؤال ' + ((saved.i || 0) + 1) + ' · الامتحان وتقدمه محفوظين على الجهاز ده' })
           ]),
           el('button', { class: 'exm-btn', text: 'كمّل من حيث وقفت', onclick: function () { resumeSaved(saved); } })
         ]),
@@ -454,7 +475,7 @@
         picked = picked.concat(pick(extra, want - picked.length));
       }
       for (var i = picked.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = picked[i]; picked[i] = picked[j]; picked[j] = t; }
-      ST.run = { list: picked, i: 0, answers: [], started: Date.now(), label: 'امتحان تلقائي · ' + chosen.length + ' فصل' };
+      ST.run = { list: picked, i: 0, res: new Array(picked.length).fill(null), started: Date.now(), label: 'امتحان تلقائي · ' + chosen.length + ' فصل' };
       ST.view = 'run';
       saveRun();
       renderRun();
@@ -466,7 +487,7 @@
     var cur = R.list[R.i];
     var q = cur.q, ch = cur.ch;
     var kids = [header('سؤال ' + (R.i + 1) + ' من ' + R.list.length)];
-    var bar = el('div', { class: 'exm-prog' }, [el('i', { style: 'width:' + pct(R.i, R.list.length) + '%' })]);
+    var bar = el('div', { class: 'exm-prog' }, [el('i', { style: 'width:' + pct(doneCount(R), R.list.length) + '%' })]);
     kids.push(bar);
     var card = el('div', { class: 'exm-card' });
     card.appendChild(el('div', { class: 'exm-row', style: 'justify-content:space-between' }, [
@@ -476,7 +497,7 @@
         el('span', { class: 'exm-chip', text: 'صعوبة: ' + diffLabel(q.d) })
       ]),
       el('button', { class: 'exm-btn light small', text: 'إنهاء', onclick: function () {
-        exmConfirm('تخلّص الامتحان بدري؟ الأسئلة اللي لسه ما اتحلّتش مش هتتحسب في النتيجة.', 'خلّص').then(function (ok2) { if (ok2) finishExam(); });
+        tryFinish();
       } })
     ]));
     card.appendChild(el('div', { class: 'exm-q', text: q.q }));
@@ -553,7 +574,7 @@
     var fb = el('div');
     var answered = false;
 
-    function showFeedback(correct, picked) {
+    function showFeedback(correct, picked, restore) {
       if (answered) return; answered = true;
       var f = el('div', { class: 'exm-fb ' + (correct ? 'ok' : 'bad') }, [
         el('div', { class: 'exm-fbhead' }, [figEl(correct), el('h3', { text: correct ? 'إجابة صح' : 'إجابة غلط' })])
@@ -579,13 +600,46 @@
         el('button', { class: 'exm-btn small', text: R.i + 1 < R.list.length ? 'السؤال اللي بعده' : 'خلّص الامتحان', onclick: next })
       ]));
       fb.innerHTML = ''; fb.appendChild(f);
-      R.answers.push({ q: q, ch: ch, correct: correct });
-      saveRun();
-      logAnswer(q, ch, correct, R.label);
+      if (!restore) {
+        R.res[R.i] = { p: picked == null ? null : picked, k: !!correct };
+        saveRun();
+        logAnswer(q, ch, correct, R.label);
+        refreshNav();
+      }
     }
 
+    function go(j) {
+      if (j < 0 || j >= R.list.length) return;
+      R.i = j; saveRun(); renderRun();
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+    function tryFinish() {
+      var left = R.list.length - doneCount(R);
+      if (!left) { finishExam(); return; }
+      exmConfirm('لسه ' + left + ' سؤال ما اتحلّوش، ومش هيتحسبوا في النتيجة. تخلّص دلوقتي ولا ترجع تحلّهم؟', 'خلّص الامتحان').then(function (ok2) { if (ok2) finishExam(); });
+    }
     function next() {
-      if (R.i + 1 < R.list.length) { R.i++; renderRun(); } else finishExam();
+      if (R.i + 1 < R.list.length) go(R.i + 1); else tryFinish();
+    }
+    var navBox = el('div');
+    function refreshNav() {
+      navBox.innerHTML = '';
+      var last = R.i + 1 >= R.list.length;
+      var gridOpen = navBox._open;
+      navBox.appendChild(el('div', { class: 'exm-nav' }, [
+        el('button', { class: 'exm-btn light small', text: '→ السابق', disabled: R.i === 0 ? 'disabled' : null, onclick: function () { go(R.i - 1); } }),
+        el('button', { class: 'exm-btn light small', text: gridOpen ? 'اقفل القائمة' : 'الأسئلة ' + doneCount(R) + '/' + R.list.length, onclick: function () { navBox._open = !navBox._open; refreshNav(); } }),
+        el('button', { class: 'exm-btn light small', text: last ? 'خلّص الامتحان' : 'التالي ←', onclick: next })
+      ]));
+      if (gridOpen) {
+        var g = el('div', { class: 'exm-grid' });
+        R.list.forEach(function (x, j) {
+          var r = R.res[j];
+          g.appendChild(el('button', { class: 'exm-gq' + (r ? (r.k ? ' ok' : ' bad') : '') + (j === R.i ? ' cur' : ''), text: String(j + 1), onclick: function () { go(j); } }));
+        });
+        navBox.appendChild(g);
+        navBox.appendChild(el('div', { class: 'exm-muted', style: 'margin-top:6px;font-size:13px', text: 'أخضر = صح · أحمر = غلط · رمادي = لسه ما اتحلّش. تقدر تروح لأي سؤال وترجع.' }));
+      }
     }
 
     if (q.k === 'essay') {
@@ -627,6 +681,18 @@
       });
     }
     card.appendChild(fb);
+    var prev = R.res[R.i];
+    if (prev) {
+      if (q.k !== 'essay' && prev.p != null) {
+        Array.prototype.forEach.call(card.querySelectorAll('.exm-opt'), function (x, i2) {
+          if (i2 === q.a) { x.classList.add('ok'); x.appendChild(el('span', { class: 'mark', text: '✓' })); }
+          if (i2 === prev.p && !prev.k) { x.classList.add('bad'); x.appendChild(el('span', { class: 'mark', text: '✕' })); }
+        });
+      }
+      showFeedback(prev.k, prev.p, true);
+    }
+    refreshNav();
+    kids.push(navBox);
     kids.push(card);
     shell(kids);
   }
@@ -635,8 +701,9 @@
     var R = ST.run;
     if (!R) { renderHome(); return; }
     clearSavedRun();
-    var total = R.answers.length, right = R.answers.filter(function (a) { return a.correct; }).length;
-    ST.last = { total: total, right: right, answers: R.answers.slice() };
+    var A = ansList(R);
+    var total = A.length, right = A.filter(function (a) { return a.correct; }).length;
+    ST.last = { total: total, right: right, answers: A.slice() };
     ST.view = 'done';
     var kids = [header('نتيجة الامتحان')];
     var card = el('div', { class: 'exm-card' }, [
@@ -644,7 +711,7 @@
       el('div', { class: 'exm-muted', text: 'النسبة ' + pct(right, total) + '% · الوقت ' + Math.max(1, Math.round((Date.now() - R.started) / 60000)) + ' دقيقة' })
     ]);
     var byCh = {};
-    R.answers.forEach(function (a) { var k = a.ch.id; byCh[k] = byCh[k] || { label: a.ch.label, n: 0, r: 0 }; byCh[k].n++; if (a.correct) byCh[k].r++; });
+    A.forEach(function (a) { var k = a.ch.id; byCh[k] = byCh[k] || { label: a.ch.label, n: 0, r: 0 }; byCh[k].n++; if (a.correct) byCh[k].r++; });
     var tb = el('table', { class: 'exm-table' }, [el('tr', {}, [el('th', { text: 'الفصل' }), el('th', { text: 'أسئلة' }), el('th', { text: 'صح' }), el('th', { text: 'النسبة' })])]);
     Object.keys(byCh).forEach(function (k) { var v = byCh[k]; tb.appendChild(el('tr', {}, [el('td', { text: v.label }), el('td', { text: String(v.n) }), el('td', { text: String(v.r) }), el('td', { text: pct(v.r, v.n) + '%' })])); });
     card.appendChild(tb);
