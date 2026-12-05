@@ -114,6 +114,14 @@
       return { b: b, n: m ? m[0] : '', t: norm(raw.replace(/^\d{1,2}\s*/, '')) };
     });
   }
+  async function waitReady(ms) {
+    var end = Date.now() + ms;
+    while (Date.now() < end) {
+      if (chapterButtons().length || partButtons().length) return true;
+      await sleep(300);
+    }
+    return false;
+  }
   async function openSlug(slug) {
     var m = SL[slug];
     if (!m) return false;
@@ -146,6 +154,7 @@
     return headHas(title);
   }
   async function go(q) {
+    await waitReady(15000);
     var ok = false;
     if (/^[a-z0-9]+(-[a-z0-9]+)+$/.test(q) && SL[q]) ok = await openSlug(q);
     else ok = await goName(q);
