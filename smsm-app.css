@@ -202,7 +202,9 @@ body.sm-page { margin: 0; min-height: 100vh; background: repeating-linear-gradie
 .smx .sm-fab, .sm-fab { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 body { padding-bottom: env(safe-area-inset-bottom, 0px); }
 @media (display-mode: standalone) {
-  .smx, .exm-wrap { min-height: 100vh; }
+  /* page wrappers only. A bare .smx also matches the floating bits (the account button, the home row,
+     toasts, the pending bar), and min-height:100vh turned them into full-screen panels over the page. */
+  .smx.sm-wrap, .exm-wrap { min-height: 100vh; }
 }
 
 /* ترتيب قراءة الأرقام في أسئلة المصفوفات والصفوف */
