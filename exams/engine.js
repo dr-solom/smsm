@@ -367,7 +367,7 @@
     box.appendChild(numReadNote());
     var chCbs = [];
     var chBox = el('div');
-    function chRow(c) {
+    function chRow(c, lbl) {
       var cx = !!CX[c.id];
       var avail = typeCount(c);
       if (ST.sel[c.id] === undefined) ST.sel[c.id] = !cx;
@@ -377,11 +377,19 @@
       cb.addEventListener('change', function () { ST.sel[c.id] = cb.checked; refreshCountSel(); if (cb._sync) cb._sync(); });
       chCbs.push({ c: c, cb: cb });
       return (el('div', { class: 'exm-ch' + (cb.checked ? ' on' : '') + (cx ? ' cx' : ''), style: avail ? null : 'opacity:.45' }, [
-        el('label', {}, [cb, String(c.n) + '. ' + c.label, cx ? el('span', { class: 'exm-chip r', text: 'ملغي من المنهج', style: 'margin-inline-start:8px' }) : null]),
+        el('label', {}, [cb, lbl || (String(BOOK === 'microeconomics' && c.n > 7 ? c.n - 7 : c.n) + '. ' + c.label), cx ? el('span', { class: 'exm-chip r', text: 'ملغي من المنهج', style: 'margin-inline-start:8px' }) : null]),
         el('span', { class: 'n', text: avail + ' سؤال' })
       ]));
     }
-    var PARTS = {"accounting": {"1": "الباب الأول", "2": "الباب الأول", "3": "الباب الأول", "4": "الباب الثاني", "5": "الباب الثاني", "6": "الباب الثاني", "7": "الباب الثاني", "8": "الباب الثاني", "9": "الباب الثالث", "10": "الباب الثالث", "11": "الباب الثالث"}, "legal": {"1": "القسم الأول: نظرية القانون", "2": "القسم الأول: نظرية القانون", "3": "القسم الثاني: نظرية الحق", "4": "القسم الثاني: نظرية الحق", "5": "القسم الثاني: نظرية الحق", "6": "القسم الثاني: نظرية الحق", "7": "القسم الثاني: نظرية الحق"}, "computer-applications": {"1": "الجزء الأول", "2": "الجزء الأول", "3": "الجزء الأول", "4": "الجزء الأول", "5": "الجزء الثاني", "6": "الجزء الثاني", "7": "الجزء الثاني", "8": "الجزء الثاني"}, "microeconomics": {"1": "الجزء الثاني: اقتصاديات إدارة الوقت", "2": "الجزء الثاني: اقتصاديات إدارة الوقت", "3": "الجزء الثاني: اقتصاديات إدارة الوقت", "4": "الجزء الثاني: اقتصاديات إدارة الوقت", "5": "الجزء الثاني: اقتصاديات إدارة الوقت", "6": "الجزء الثاني: اقتصاديات إدارة الوقت", "7": "الجزء الثاني: اقتصاديات إدارة الوقت", "8": "الجزء الأول: مبادئ الاقتصاد الجزئي", "9": "الجزء الأول: مبادئ الاقتصاد الجزئي", "10": "الجزء الأول: مبادئ الاقتصاد الجزئي", "11": "الجزء الأول: مبادئ الاقتصاد الجزئي", "12": "الجزء الأول: مبادئ الاقتصاد الجزئي", "13": "الجزء الأول: مبادئ الاقتصاد الجزئي", "14": "الجزء الأول: مبادئ الاقتصاد الجزئي", "15": "الجزء الأول: مبادئ الاقتصاد الجزئي", "16": "الجزء الأول: مبادئ الاقتصاد الجزئي"}};
+    var PARTS = {"accounting": {"1": "الباب الأول", "2": "الباب الأول", "3": "الباب الأول", "4": "الباب الثاني", "5": "الباب الثاني", "6": "الباب الثاني", "7": "الباب الثاني", "8": "الباب الثاني", "9": "الباب الثالث", "10": "الباب الثالث", "11": "الباب الثالث"}, "legal": {"1": "القسم الأول: نظرية القانون", "2": "القسم الأول: نظرية القانون", "3": "القسم الثاني: نظرية الحق", "4": "القسم الثاني: نظرية الحق", "5": "القسم الثاني: نظرية الحق", "6": "القسم الثاني: نظرية الحق", "7": "القسم الثاني: نظرية الحق"}, "computer-applications": {"1": "الجزء الثاني", "2": "الجزء الثاني", "3": "الجزء الثاني", "4": "الجزء الثاني", "5": "الجزء الثاني", "9": "الجزء الثاني", "6": "الجزء الأول", "7": "الجزء الأول", "8": "الجزء الأول", "10": "الجزء الأول"}, "microeconomics": {"1": "الجزء الثاني: اقتصاديات إدارة الوقت", "2": "الجزء الثاني: اقتصاديات إدارة الوقت", "3": "الجزء الثاني: اقتصاديات إدارة الوقت", "4": "الجزء الثاني: اقتصاديات إدارة الوقت", "5": "الجزء الثاني: اقتصاديات إدارة الوقت", "6": "الجزء الثاني: اقتصاديات إدارة الوقت", "7": "الجزء الثاني: اقتصاديات إدارة الوقت", "8": "الجزء الأول: مبادئ الاقتصاد الجزئي", "9": "الجزء الأول: مبادئ الاقتصاد الجزئي", "10": "الجزء الأول: مبادئ الاقتصاد الجزئي", "11": "الجزء الأول: مبادئ الاقتصاد الجزئي", "12": "الجزء الأول: مبادئ الاقتصاد الجزئي", "13": "الجزء الأول: مبادئ الاقتصاد الجزئي", "14": "الجزء الأول: مبادئ الاقتصاد الجزئي", "15": "الجزء الأول: مبادئ الاقتصاد الجزئي", "16": "الجزء الأول: مبادئ الاقتصاد الجزئي"}};
+
+    var CURR = { 'computer-applications': {
+      lbl: { 1: 'الفصل الأول: الإنترنت والأعمال الإلكترونية', 2: 'الفصل الثاني: التجارة الإلكترونية', 3: 'الفصل الثالث: نماذج الأعمال الإلكترونية', 6: 'الفصل الثاني: التجارة الإلكترونية', 7: 'الفصل الثالث: أساسيات استخدام E-Views', 8: 'الفصل الرابع: برنامج Microsoft Office', 4: 'مراجعة (1): أسئلة إضافية على الفصول 1 إلى 3', 5: 'مراجعة (2): أسئلة إضافية على الفصول 1 إلى 3', 9: 'امتحان شامل على الفصول 1 إلى 3', 10: 'امتحان شامل على الفصول 2 إلى 4 (موضوعي)' },
+      ord: { 6: 2, 7: 3, 8: 4, 10: 9, 1: 1, 2: 2, 3: 3, 4: 5, 5: 6, 9: 7 },
+      ph: [{ part: 'الجزء الأول', o: 1, t: 'الفصل الأول: الاقتصاد الرقمي' }, { part: 'الجزء الثاني', o: 4, t: 'الفصل الرابع: بناء الموقع الإلكتروني' }],
+      cnt: 4 } };
+    var cur = CURR[BOOK];
+    function phRow(h) { return el('div', { class: 'exm-ch cx', style: 'opacity:.55' }, [el('label', {}, [el('input', { type: 'checkbox', disabled: 'disabled' }), h.t, el('span', { class: 'exm-chip r', text: 'ملغي من المنهج', style: 'margin-inline-start:8px' })]), el('span', { class: 'n', text: 'مفيش أسئلة' })]); }
     var pm = PARTS[BOOK];
     if (pm && IDX.chapters.every(function (c) { return pm[String(c.n)]; })) {
       var order = [], groups = {};
@@ -396,14 +404,18 @@
         d.appendChild(el('summary', {}, [el('label', { onclick: function (ev) { ev.stopPropagation(); } }, [pcb, p]), cnt]));
         var inner = el('div', { class: 'exm-part-body' });
         var mine = [];
-        groups[p].forEach(function (c) { inner.appendChild(chRow(c)); });
+        if (cur) {
+          var items = groups[p].map(function (c) { return { o: cur.ord[c.n], c: c }; }).concat(cur.ph.filter(function (h) { return h.part === p; }).map(function (h) { return { o: h.o, h: h }; }));
+          items.sort(function (a, b) { return a.o - b.o; });
+          items.forEach(function (it) { inner.appendChild(it.h ? phRow(it.h) : chRow(it.c, cur.lbl[it.c.n])); });
+        } else groups[p].forEach(function (c) { inner.appendChild(chRow(c)); });
         d.appendChild(inner);
         function sync() {
           var rows = chCbs.filter(function (x) { return groups[p].indexOf(x.c) >= 0 && !x.cb.disabled; });
           var on = rows.filter(function (x) { return x.cb.checked; }).length;
           pcb.checked = rows.length > 0 && on === rows.length;
           pcb.indeterminate = on > 0 && on < rows.length;
-          cnt.textContent = groups[p].length + ' فصول';
+          cnt.textContent = (cur ? cur.cnt : groups[p].length) + ' فصول';
         }
         chCbs.forEach(function (x) { if (groups[p].indexOf(x.c) >= 0) x.cb._sync = sync; });
         pcb.addEventListener('change', function () {
