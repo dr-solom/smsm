@@ -7,7 +7,7 @@
 (function () {
   var m = /\/smsm\/([\w-]+)\/exam/.exec(location.pathname); if (!m) return;
   var BOOK = m[1];
-  var BASE = 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/' + BOOK + '/';
+  var BASE = 'https://dr-solom.github.io/smsm-audio-books/' + BOOK + '/';
   var MAP = null, READY = {}, PARTS = {}, loading = false, cur = null, curBtn = null;
 
   function norm(t) {

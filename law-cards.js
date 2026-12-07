@@ -4,7 +4,7 @@
   var m = /\/smsm\/([\w-]+)\/study/.exec(location.pathname);
   var BOOK = m ? m[1] : null;
   if (!BOOK || BOOK === 'business-math') return;
-  var AUDIO = 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/' + BOOK + '-study/';
+  var AUDIO = 'https://dr-solom.github.io/smsm-audio-study/' + BOOK + '-study/';
   var DATA = null, busy = false, done = 0;
 
   var css = document.createElement('style');

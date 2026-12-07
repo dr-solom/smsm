@@ -2,7 +2,7 @@
    Clip key: audio/business-math-study/ch<N>/ch<N>-s<NN>-<simple|detailed>.mp3 ; ready ids: business-math/study-audio/ready.json */
 (function () {
   var BOOK = /\/smsm\/([\w-]+)\/study/.exec(location.pathname); BOOK = BOOK ? BOOK[1] : 'business-math';
-  var BASE = 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/' + BOOK + '-study/';
+  var BASE = 'https://dr-solom.github.io/smsm-audio-study/' + BOOK + '-study/';
   var HEADS = null, READY = null, cur = null, curBtn = null, obs = null, busy = false;
   var css = document.createElement('style');
   css.textContent = '.bm-play{display:inline-flex;align-items:center;gap:6px;margin:6px 8px 2px;padding:5px 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer;opacity:.9}.bm-play[data-on="1"]{background:rgba(31,107,79,.15)}';

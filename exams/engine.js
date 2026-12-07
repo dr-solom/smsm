@@ -16,8 +16,8 @@
   var SHARDS = {};             // chapter id -> questions
   var AUD = { el: null, key: '', manifest: {}, file: '', id: '' };
   // Books with one mp3 per question (file name = question id), stored in Supabase Storage.
-  var CLIP = { 'business-math': 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/business-math/', 'accounting': 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/accounting/' };
-  ['legal', 'microeconomics', 'management', 'org-behavior', 'computer-applications'].forEach(function (b) { CLIP[b] = 'https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/' + b + '/'; });
+  var CLIP = { 'business-math': 'https://dr-solom.github.io/smsm-audio-books/business-math/', 'accounting': 'https://dr-solom.github.io/smsm-audio-books/accounting/' };
+  ['legal', 'microeconomics', 'management', 'org-behavior', 'computer-applications'].forEach(function (b) { CLIP[b] = 'https://dr-solom.github.io/smsm-audio-books/' + b + '/'; });
   var GATED = { accounting: 1, legal: 1, microeconomics: 1, management: 1, 'org-behavior': 1, 'computer-applications': 1, 'business-math': 1 }, RQ = null;   // gated books show the button only for clips listed in ready-q.json
   var NOESSAY = { legal: 1 };   // books whose real exam has no essay questions: hide the type and never pick essays
   function clipUrl(q) { var m = /-c(\d+)-\d+$/.exec(q.id || ''); return m && CLIP[BOOK] ? CLIP[BOOK] + 'ch' + m[1] + '/' + q.id + '.mp3' : ''; }

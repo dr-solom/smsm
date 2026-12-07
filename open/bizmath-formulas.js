@@ -73,7 +73,7 @@
     b.addEventListener('click', function (e) {
       e.stopPropagation();
       try {
-        var a = new Audio('https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/business-math-study/' + ch + '/' + id + '.mp3');
+        var a = new Audio('https://dr-solom.github.io/smsm-audio-study/business-math-study/' + ch + '/' + id + '.mp3');
         a.play().catch(function () {});
       } catch (_) {}
     });

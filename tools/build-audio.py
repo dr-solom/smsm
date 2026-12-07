@@ -2,7 +2,7 @@
 """Build business-math/audio manifests + chapter pages. usage: build-audio.py SEGDIR [ready-file]"""
 import json,re,sys,os,glob
 seg=sys.argv[1]; ready=set(open(sys.argv[2]).read().split()) if len(sys.argv)>2 and os.path.exists(sys.argv[2]) else set()
-BASE='https://ipjdzvnoomdbfkyxtett.supabase.co/storage/v1/object/public/audio/audio/business-math'
+BASE='https://dr-solom.github.io/smsm-audio-books/business-math'
 out='business-math/audio'
 names={'c1':('1','الفصل الأول'),'c2':('2','الفصل الثاني'),'c4':('4','الفصل الرابع'),'c5':('5','الفصل الخامس'),'c6':('6','الفصل السادس')}
 def kind(t):
