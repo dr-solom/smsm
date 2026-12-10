@@ -206,7 +206,7 @@
   /* أسئلة الرسوم البيانية: ملف إضافي جنب بنك الأسئلة، بيتضم لأسئلة كل فصل من غير ما يتغير البنك الأصلي */
   function loadFigs() {
     if (FIGLOADED) return FIGLOADED;
-    FIGLOADED = getJSON(BASE + 'banks/' + BOOK + '/figs.json?v=20261210a').then(function (j) {
+    FIGLOADED = getJSON(BASE + 'banks/' + BOOK + '/figs.json?v=20261210b').then(function (j) {
       var chs = (j && j.chapters) || {};
       Object.keys(chs).forEach(function (cid) { FIG[cid] = (chs[cid] || []).filter(function (q) { return q && q.id && q.q; }); });
       figCounts();
