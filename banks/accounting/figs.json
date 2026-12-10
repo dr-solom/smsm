@@ -1,0 +1,138 @@
+{
+"book": "accounting",
+"v": 1,
+"built": "2026-12-10",
+"chapters": {
+"3": [
+{
+"id": "fig-ac-3-01",
+"k": "mcq",
+"q": "من الرسم: حقوق الملكية تساوي:",
+"o": [
+"75,000 جنيه",
+"45,000 جنيه",
+"120,000 جنيه",
+"165,000 جنيه"
+],
+"a": 0,
+"why": "معادلة الميزانية: الأصول = الخصوم + حقوق الملكية. يبقى حقوق الملكية = 120,000 − 45,000 = 75,000 جنيه.",
+"wrong": [
+"45,000 هي الخصوم نفسها، مش حقوق الملكية.",
+"120,000 هي إجمالي الأصول، وحقوق الملكية جزء منه بعد خصم الخصوم.",
+"165,000 هي مجموع الأصول والخصوم مع بعض، مش حقوق الملكية."
+],
+"src": "",
+"srcPage": "",
+"d": 1,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 196\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"شريط للأصول 120,000 جنيه، وتحته الخصوم 45,000 وحقوق الملكية غير معروفة\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"196\" fill=\"#fffdf4\"/><text x=\"150.0\" y=\"20.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">أين فلوس المنشأة بتيجي منها وبتتحط فين</text><text x=\"150.0\" y=\"44.0\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الأصول</text><rect x=\"40.0\" y=\"50.0\" width=\"220.0\" height=\"34.0\" rx=\"4\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.8\"/><text x=\"150.0\" y=\"72.0\" font-size=\"12\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1f6b4f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">120,000 جنيه</text><text x=\"150.0\" y=\"110.0\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الخصوم + حقوق الملكية</text><rect x=\"40.0\" y=\"116.0\" width=\"110.0\" height=\"34.0\" rx=\"4\" fill=\"#fdecea\" stroke=\"#c4321f\" stroke-width=\"1.8\"/><text x=\"95.0\" y=\"138.0\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#c4321f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">خصوم 45,000</text><rect x=\"150.0\" y=\"116.0\" width=\"110.0\" height=\"34.0\" rx=\"4\" fill=\"#fff6d6\" stroke=\"#ffd63c\" stroke-width=\"1.8\"/><text x=\"205.0\" y=\"138.0\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">حقوق الملكية ؟</text><line x1=\"40.0\" y1=\"164.0\" x2=\"260.0\" y2=\"164.0\" stroke=\"#6b5f4a\" stroke-width=\"1.6\" stroke-dasharray=\"6 4\" stroke-linecap=\"round\"/><text x=\"150.0\" y=\"180.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الإجمالي لازم يتساوى: 120,000 جنيه</text></svg>",
+"figAlt": "شريط الأصول 120 ألف، وتحته الخصوم 45 ألف وحقوق الملكية مجهولة",
+"hint": "استخدم معادلة الميزانية: حقوق الملكية = الأصول − الخصوم.",
+"exam": 9
+}
+],
+"5": [
+{
+"id": "fig-ac-5-01",
+"k": "mcq",
+"q": "أصل تكلفته 100,000 جنيه وقيمة تخريدية 20,000 وعمره 4 سنوات. من الرسم: القيمة الدفترية في آخر السنة التالتة بطريقة القسط الثابت تساوي:",
+"o": [
+"40,000 جنيه",
+"60,000 جنيه",
+"25,000 جنيه",
+"20,000 جنيه"
+],
+"a": 0,
+"why": "قسط الإهلاك الثابت = (100,000 − 20,000) ÷ 4 = 20,000 جنيه كل سنة. بعد 3 سنوات: 100,000 − (3 × 20,000) = 40,000 جنيه، وهي النقطة اللي الخط الأخضر بيوصلها عند السنة 3.",
+"wrong": [
+"60,000 هي القيمة الدفترية في آخر السنة التانية، مش التالتة.",
+"25,000 دي قيمة طريقة القسط المتناقص في السنة التالتة (الخط الأحمر).",
+"20,000 هي القيمة التخريدية في آخر السنة الرابعة، مش قيمة السنة التالتة."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 190\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"خطان للقيمة الدفترية: القسط الثابت بينزل 20 ألف كل سنة، والمتناقص بينزل للنص كل سنة\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"190\" fill=\"#fffdf4\"/><line x1=\"110.0\" y1=\"16.0\" x2=\"110.0\" y2=\"160.0\" stroke=\"#ded2b4\" stroke-width=\"1\" stroke-dasharray=\"3 4\" stroke-linecap=\"round\"/><line x1=\"168.0\" y1=\"16.0\" x2=\"168.0\" y2=\"160.0\" stroke=\"#ded2b4\" stroke-width=\"1\" stroke-dasharray=\"3 4\" stroke-linecap=\"round\"/><line x1=\"226.0\" y1=\"16.0\" x2=\"226.0\" y2=\"160.0\" stroke=\"#ded2b4\" stroke-width=\"1\" stroke-dasharray=\"3 4\" stroke-linecap=\"round\"/><line x1=\"52.0\" y1=\"127.3\" x2=\"284.0\" y2=\"127.3\" stroke=\"#ded2b4\" stroke-width=\"1\" stroke-dasharray=\"3 4\" stroke-linecap=\"round\"/><line x1=\"52.0\" y1=\"94.5\" x2=\"284.0\" y2=\"94.5\" stroke=\"#ded2b4\" stroke-width=\"1\" stroke-dasharray=\"3 4\" stroke-linecap=\"round\"/><line x1=\"52.0\" y1=\"61.8\" x2=\"284.0\" y2=\"61.8\" stroke=\"#ded2b4\" stroke-width=\"1\" stroke-dasharray=\"3 4\" stroke-linecap=\"round\"/><line x1=\"52.0\" y1=\"29.1\" x2=\"284.0\" y2=\"29.1\" stroke=\"#ded2b4\" stroke-width=\"1\" stroke-dasharray=\"3 4\" stroke-linecap=\"round\"/><line x1=\"52.0\" y1=\"160.0\" x2=\"288.0\" y2=\"160.0\" stroke=\"#2a2118\" stroke-width=\"1.8\"/><polygon points=\"288.0,160.0 281.2,163.1 281.2,156.9\" fill=\"#2a2118\"/><line x1=\"52.0\" y1=\"160.0\" x2=\"52.0\" y2=\"12.0\" stroke=\"#2a2118\" stroke-width=\"1.8\"/><polygon points=\"52.0,12.0 55.1,18.8 48.9,18.8\" fill=\"#2a2118\"/><line x1=\"52.0\" y1=\"160.0\" x2=\"52.0\" y2=\"164.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"52.0\" y=\"175.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">0</text><line x1=\"110.0\" y1=\"160.0\" x2=\"110.0\" y2=\"164.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"110.0\" y=\"175.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">1</text><line x1=\"168.0\" y1=\"160.0\" x2=\"168.0\" y2=\"164.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"168.0\" y=\"175.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">2</text><line x1=\"226.0\" y1=\"160.0\" x2=\"226.0\" y2=\"164.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"226.0\" y=\"175.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">3</text><line x1=\"284.0\" y1=\"160.0\" x2=\"284.0\" y2=\"164.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"284.0\" y=\"175.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">4</text><line x1=\"48.0\" y1=\"160.0\" x2=\"52.0\" y2=\"160.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"45.0\" y=\"163.5\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">0k</text><line x1=\"48.0\" y1=\"127.3\" x2=\"52.0\" y2=\"127.3\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"45.0\" y=\"130.8\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">25k</text><line x1=\"48.0\" y1=\"94.5\" x2=\"52.0\" y2=\"94.5\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"45.0\" y=\"98.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">50k</text><line x1=\"48.0\" y1=\"61.8\" x2=\"52.0\" y2=\"61.8\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"45.0\" y=\"65.3\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">75k</text><line x1=\"48.0\" y1=\"29.1\" x2=\"52.0\" y2=\"29.1\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"45.0\" y=\"32.6\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">100k</text><text x=\"168.0\" y=\"186.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">السنة</text><g transform=\"translate(14,88.0) rotate(-90)\"><text x=\"0.0\" y=\"0.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">القيمة الدفترية (جنيه)</text></g><line x1=\"52.0\" y1=\"29.1\" x2=\"284.0\" y2=\"133.8\" stroke=\"#1f6b4f\" stroke-width=\"2.8\" stroke-linecap=\"round\"/><polyline points=\"52.0,29.1 57.8,37.9 63.6,46.0 69.4,53.7 75.2,60.8 81.0,67.4 86.8,73.6 92.6,79.4 98.4,84.8 104.2,89.8 110.0,94.5 115.8,98.9 121.6,103.0 127.4,106.8 133.2,110.4 139.0,113.7 144.8,116.8 150.6,119.7 156.4,122.4 162.2,124.9 168.0,127.3 173.8,129.5 179.6,131.5 185.4,133.4 191.2,135.2 197.0,136.9 202.8,138.4 208.6,139.9 214.4,141.2 220.2,142.5 226.0,143.6 231.8,144.7 237.6,145.8 243.4,146.7 249.2,147.6 255.0,148.4 260.8,149.2 266.6,149.9 272.4,150.6 278.2,151.2 284.0,151.8\" fill=\"none\" stroke=\"#c4321f\" stroke-width=\"2.4\" stroke-dasharray=\"6 4\" opacity=\"1\" stroke-linejoin=\"round\"/><circle cx=\"226.0\" cy=\"107.6\" r=\"3.6\" fill=\"#1f6b4f\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><line x1=\"226.0\" y1=\"160.0\" x2=\"226.0\" y2=\"16.0\" stroke=\"#6b5f4a\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\" stroke-linecap=\"round\"/><text x=\"216.0\" y=\"101.6\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\" fill=\"#1f6b4f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">40k</text><text x=\"150.0\" y=\"56.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1f6b4f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">القسط الثابت</text><text x=\"238.0\" y=\"120.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#c4321f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">المتناقص</text></svg>",
+"figAlt": "خطان للقيمة الدفترية: الأخضر بينزل بمقدار ثابت والأحمر بينزل للنص كل سنة",
+"hint": "القسط الثابت = (التكلفة − القيمة التخريدية) ÷ عدد السنوات، وبعدها اطرحه من التكلفة لكل سنة عدت.",
+"exam": 9
+},
+{
+"id": "fig-ac-5-02",
+"k": "mcq",
+"q": "من الرسم: أنهي طريقة بتدي مصروف إهلاك أكبر في السنة الأولى؟",
+"o": [
+"طريقة القسط المتناقص",
+"طريقة القسط الثابت",
+"الاتنين متساويين",
+"مفيش إهلاك في السنة الأولى"
+],
+"a": 0,
+"why": "القسط المتناقص بيحسب الإهلاك على القيمة الدفترية المتبقية، فبيطلع 50,000 جنيه في السنة الأولى وبعدها بيقل، بينما القسط الثابت بيفضل 20,000 كل سنة.",
+"wrong": [
+"القسط الثابت بيدي نفس المصروف كل سنة (20,000)، وهو أقل من 50,000.",
+"الطريقتين مختلفين في أول سنة، والرسم بيوضح الفرق.",
+"الإهلاك بيبدأ من السنة الأولى في الطريقتين."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 172\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"أعمدة مصروف الإهلاك: القسط الثابت ثابت 20 ألف كل سنة، والمتناقص 50 ألف في أول سنة وبينزل\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"172\" fill=\"#fffdf4\"/><text x=\"150.0\" y=\"18.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مصروف الإهلاك في كل سنة</text><text x=\"80.0\" y=\"40.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">القسط الثابت</text><rect x=\"18.0\" y=\"104.0\" width=\"22.0\" height=\"38.0\" rx=\"2\" fill=\"#e8f1ec\" stroke=\"#2a2118\" stroke-width=\"1.2\"/><text x=\"29.0\" y=\"98.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">20k</text><rect x=\"48.0\" y=\"104.0\" width=\"22.0\" height=\"38.0\" rx=\"2\" fill=\"#e8f1ec\" stroke=\"#2a2118\" stroke-width=\"1.2\"/><text x=\"59.0\" y=\"98.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">20k</text><rect x=\"78.0\" y=\"104.0\" width=\"22.0\" height=\"38.0\" rx=\"2\" fill=\"#e8f1ec\" stroke=\"#2a2118\" stroke-width=\"1.2\"/><text x=\"89.0\" y=\"98.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">20k</text><rect x=\"108.0\" y=\"104.0\" width=\"22.0\" height=\"38.0\" rx=\"2\" fill=\"#e8f1ec\" stroke=\"#2a2118\" stroke-width=\"1.2\"/><text x=\"119.0\" y=\"98.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">20k</text><text x=\"73.0\" y=\"158.0\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">سنين 1 إلى 4</text><text x=\"234.0\" y=\"40.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">المتناقص</text><rect x=\"172.0\" y=\"46.0\" width=\"22.0\" height=\"96.0\" rx=\"2\" fill=\"#fdecea\" stroke=\"#2a2118\" stroke-width=\"1.2\"/><text x=\"183.0\" y=\"40.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">50k</text><rect x=\"202.0\" y=\"94.0\" width=\"22.0\" height=\"48.0\" rx=\"2\" fill=\"#fdecea\" stroke=\"#2a2118\" stroke-width=\"1.2\"/><text x=\"213.0\" y=\"88.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">25k</text><rect x=\"232.0\" y=\"118.0\" width=\"22.0\" height=\"24.0\" rx=\"2\" fill=\"#fdecea\" stroke=\"#2a2118\" stroke-width=\"1.2\"/><text x=\"243.0\" y=\"112.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">12k</text><rect x=\"262.0\" y=\"130.0\" width=\"22.0\" height=\"12.0\" rx=\"2\" fill=\"#fdecea\" stroke=\"#2a2118\" stroke-width=\"1.2\"/><text x=\"273.0\" y=\"124.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">6k</text><text x=\"227.0\" y=\"158.0\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">سنين 1 إلى 4</text></svg>",
+"figAlt": "أعمدة مصروف الإهلاك للطريقتين على 4 سنين",
+"hint": "قارن ارتفاع أول عمود في كل مجموعة: الأعلى هو الطريقة اللي بتدي مصروف أكبر في السنة الأولى.",
+"exam": 9
+}
+],
+"11": [
+{
+"id": "fig-ac-11-01",
+"k": "mcq",
+"q": "من الرسم: صافي الربح يساوي:",
+"o": [
+"80,000 جنيه",
+"200,000 جنيه",
+"120,000 جنيه",
+"500,000 جنيه"
+],
+"a": 0,
+"why": "مجمل الربح = الإيراد − تكلفة المبيعات = 500,000 − 300,000 = 200,000 جنيه. وصافي الربح = مجمل الربح − مصروفات التشغيل = 200,000 − 120,000 = 80,000 جنيه.",
+"wrong": [
+"200,000 هو مجمل الربح قبل خصم مصروفات التشغيل.",
+"120,000 هي مصروفات التشغيل نفسها، مش الربح.",
+"500,000 هو الإيراد الكلي قبل أي خصم."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 172\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"شلال قائمة الدخل: إيراد 500، بعد خصم تكلفة مبيعات 300 يبقى مجمل ربح 200، وبعد مصروفات تشغيل 120 يبقى صافي ربح 80\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"172\" fill=\"#fffdf4\"/><rect x=\"92.0\" y=\"22.0\" width=\"186.0\" height=\"20.0\" rx=\"3\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.4\"/><text x=\"86.0\" y=\"36.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الإيراد</text><text x=\"185.0\" y=\"36.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">500</text><line x1=\"278.0\" y1=\"42.0\" x2=\"278.0\" y2=\"50.0\" stroke=\"#6b5f4a\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\" stroke-linecap=\"round\"/><rect x=\"166.4\" y=\"50.0\" width=\"111.6\" height=\"20.0\" rx=\"3\" fill=\"#fdecea\" stroke=\"#c4321f\" stroke-width=\"1.4\"/><text x=\"86.0\" y=\"64.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">تكلفة المبيعات</text><text x=\"222.2\" y=\"64.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">−300</text><line x1=\"278.0\" y1=\"70.0\" x2=\"278.0\" y2=\"78.0\" stroke=\"#6b5f4a\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\" stroke-linecap=\"round\"/><rect x=\"92.0\" y=\"78.0\" width=\"74.4\" height=\"20.0\" rx=\"3\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.4\"/><text x=\"86.0\" y=\"92.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مجمل الربح</text><text x=\"129.2\" y=\"92.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">200</text><line x1=\"166.4\" y1=\"98.0\" x2=\"166.4\" y2=\"106.0\" stroke=\"#6b5f4a\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\" stroke-linecap=\"round\"/><rect x=\"121.8\" y=\"106.0\" width=\"44.6\" height=\"20.0\" rx=\"3\" fill=\"#fdecea\" stroke=\"#c4321f\" stroke-width=\"1.4\"/><text x=\"86.0\" y=\"120.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مصروفات التشغيل</text><text x=\"144.1\" y=\"120.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">−120</text><line x1=\"166.4\" y1=\"126.0\" x2=\"166.4\" y2=\"134.0\" stroke=\"#6b5f4a\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\" stroke-linecap=\"round\"/><rect x=\"92.0\" y=\"134.0\" width=\"29.8\" height=\"20.0\" rx=\"3\" fill=\"#fff6d6\" stroke=\"#ffd63c\" stroke-width=\"1.4\"/><text x=\"86.0\" y=\"148.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">صافي الربح</text><text x=\"106.9\" y=\"148.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">80</text><text x=\"150.0\" y=\"168.0\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">بالآلاف من الجنيهات</text></svg>",
+"figAlt": "شلال قائمة الدخل من الإيراد 500 إلى صافي الربح 80",
+"hint": "صافي الربح هو آخر خطوة في الشلال: اطرح كل المصروفات من الإيراد بالترتيب.",
+"exam": 9
+},
+{
+"id": "fig-ac-11-02",
+"k": "mcq",
+"q": "من الرسم: نسبة الأصول المتداولة من إجمالي الأصول تساوي:",
+"o": [
+"30%",
+"70%",
+"60%",
+"40%"
+],
+"a": 0,
+"why": "الأصول المتداولة 60,000 من إجمالي الأصول 200,000، يعني 60,000 ÷ 200,000 = 30%.",
+"wrong": [
+"70% هي نسبة الأصول الثابتة (140,000 ÷ 200,000)، مش المتداولة.",
+"60,000 هو المبلغ نفسه، والسؤال عن النسبة.",
+"40% مش نسبة أي بند في الرسم."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 180\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"شريط الأصول 200 ألف فيه 60 ألف أصول متداولة، وشريط الخصوم وحقوق الملكية 70 ألف و130 ألف\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"180\" fill=\"#fffdf4\"/><text x=\"150.0\" y=\"18.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">المركز المالي</text><rect x=\"40.0\" y=\"30.0\" width=\"220.0\" height=\"44.0\" rx=\"4\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><rect x=\"40.0\" y=\"30.0\" width=\"66.0\" height=\"44.0\" rx=\"4\" fill=\"#fff6d6\" stroke=\"#ffd63c\" stroke-width=\"1.6\"/><text x=\"73.0\" y=\"58.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">60,000</text><text x=\"190.0\" y=\"58.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">140,000</text><text x=\"150.0\" y=\"88.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">أصول متداولة (60,000) + أصول ثابتة (140,000) = 200,000</text><rect x=\"40.0\" y=\"104.0\" width=\"220.0\" height=\"44.0\" rx=\"4\" fill=\"#fdecea\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><rect x=\"40.0\" y=\"104.0\" width=\"77.0\" height=\"44.0\" rx=\"4\" fill=\"#fdecea\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"78.0\" y=\"132.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#c4321f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">خصوم 70,000</text><text x=\"196.0\" y=\"132.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1f6b4f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">حقوق ملكية 130,000</text><text x=\"150.0\" y=\"166.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الإجمالي 200,000 جنيه</text></svg>",
+"figAlt": "شريط أصول إجماليه 200 ألف، منه 60 ألف متداولة و140 ألف ثابتة",
+"hint": "النسبة = قيمة البند ÷ الإجمالي × 100.",
+"exam": 9
+}
+]
+}
+}

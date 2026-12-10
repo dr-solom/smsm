@@ -1,0 +1,113 @@
+{
+"book": "computer-applications",
+"v": 1,
+"built": "2026-12-10",
+"chapters": {
+"ch1": [
+{
+"id": "fig-cp-1-01",
+"k": "mcq",
+"q": "من الخط الزمني: الإنترنت ظهرت باسم ARPANET في سنة:",
+"o": [
+"1969",
+"1995",
+"2000",
+"1985"
+],
+"a": 0,
+"why": "الخط الزمني بيوضح إن شبكة الإنترنت ظهرت سنة 1969 باسم ARPANET، وبعدها بسنين ظهرت التجارة الإلكترونية سنة 1995، وانفجرت فقاعة أسهمها في مارس 2000.",
+"wrong": [
+"1995 هي سنة بداية التجارة الإلكترونية، مش ظهور ARPANET.",
+"مارس 2000 هو تاريخ انفجار فقاعة الأسهم.",
+"1985 مش موجودة على الخط الزمني."
+],
+"src": "",
+"srcPage": "",
+"d": 1,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 180\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"خط زمني: 1969 ظهور ARPANET، 1995 بداية التجارة الإلكترونية، مارس 2000 انفجار فقاعة الأسهم\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"180\" fill=\"#fffdf4\"/><line x1=\"30.0\" y1=\"96.0\" x2=\"276.0\" y2=\"96.0\" stroke=\"#2a2118\" stroke-width=\"2.4\" stroke-linecap=\"round\"/><line x1=\"268.0\" y1=\"96.0\" x2=\"278.0\" y2=\"96.0\" stroke=\"#2a2118\" stroke-width=\"2.4\"/><polygon points=\"278.0,96.0 271.2,99.1 271.2,92.9\" fill=\"#2a2118\"/><line x1=\"58.0\" y1=\"90.0\" x2=\"58.0\" y2=\"102.0\" stroke=\"#2a2118\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"58.0\" cy=\"96.0\" r=\"5.0\" fill=\"#fff6d6\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"58.0\" y=\"84.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">1969</text><line x1=\"58.0\" y1=\"88.0\" x2=\"58.0\" y2=\"52.0\" stroke=\"#6b5f4a\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\" stroke-linecap=\"round\"/><text x=\"58.0\" y=\"42.0\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">ARPANET</text><line x1=\"150.0\" y1=\"90.0\" x2=\"150.0\" y2=\"102.0\" stroke=\"#2a2118\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"150.0\" cy=\"96.0\" r=\"5.0\" fill=\"#fff6d6\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"84.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">1995</text><line x1=\"150.0\" y1=\"104.0\" x2=\"150.0\" y2=\"132.0\" stroke=\"#6b5f4a\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\" stroke-linecap=\"round\"/><text x=\"150.0\" y=\"144.0\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">بداية التجارة الإلكترونية</text><line x1=\"232.0\" y1=\"90.0\" x2=\"232.0\" y2=\"102.0\" stroke=\"#2a2118\" stroke-width=\"2\" stroke-linecap=\"round\"/><circle cx=\"232.0\" cy=\"96.0\" r=\"5.0\" fill=\"#fff6d6\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"232.0\" y=\"84.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مارس 2000</text><line x1=\"232.0\" y1=\"88.0\" x2=\"232.0\" y2=\"52.0\" stroke=\"#6b5f4a\" stroke-width=\"1.2\" stroke-dasharray=\"3 3\" stroke-linecap=\"round\"/><text x=\"232.0\" y=\"42.0\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">انفجار فقاعة الأسهم</text><text x=\"150.0\" y=\"172.0\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الخط الزمني لأهم أحداث الإنترنت والتجارة الإلكترونية</text></svg>",
+"figAlt": "خط زمني بثلاث محطات: 1969 و1995 ومارس 2000",
+"hint": "اقرأ السنة المكتوبة فوق المحطة الأولى على الخط الزمني.",
+"exam": 9
+}
+],
+"ch6": [
+{
+"id": "fig-cp-6-01",
+"k": "mcq",
+"q": "من الرسم: الشكل المعيّن (الماسة) بيعبر عن:",
+"o": [
+"قرار أو شرط (نعم / لا)",
+"بداية البرنامج ونهايته",
+"عملية حسابية",
+"إدخال أو إخراج بيانات"
+],
+"a": 0,
+"why": "المعيّن هو رمز القرار في المخططات: بيطرح سؤال أو شرط، وبيتفرع منه مسارين حسب الإجابة نعم أو لا. البيضاوي للبداية والنهاية، والمستطيل للعملية، ومتوازي الأضلاع للإدخال والإخراج.",
+"wrong": [
+"البداية والنهاية بيرمز لهم الشكل البيضاوي.",
+"العملية الحسابية بيرمز لها المستطيل.",
+"الإدخال والإخراج بيرمز لهم متوازي الأضلاع."
+],
+"src": "",
+"srcPage": "",
+"d": 1,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 220\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"رموز المخططات: البيضاوي للبداية والنهاية، متوازي الأضلاع للإدخال والإخراج، المستطيل للعملية، والمعيّن للقرار\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"220\" fill=\"#fffdf4\"/><ellipse cx=\"86\" cy=\"34\" rx=\"58\" ry=\"18\" fill=\"#fff6d6\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"86.0\" y=\"38.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">بداية / نهاية</text><polygon points=\"36,72 136,72 128,104 28,104\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"82.0\" y=\"92.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1f6b4f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">إدخال / إخراج</text><rect x=\"34.0\" y=\"118.0\" width=\"96.0\" height=\"30.0\" rx=\"3\" fill=\"#ffffff\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"82.0\" y=\"138.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">عملية حسابية</text><polygon points=\"82,156 128,182 82,208 36,182\" fill=\"#fdecea\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"82.0\" y=\"186.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#c4321f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">قرار</text><text x=\"214.0\" y=\"92.0\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مدخلات ومخرجات</text><text x=\"214.0\" y=\"138.0\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">خطوة تنفيذ</text><text x=\"214.0\" y=\"186.0\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">شرط نعم / لا</text><line x1=\"82.0\" y1=\"52.0\" x2=\"82.0\" y2=\"68.0\" stroke=\"#2a2118\" stroke-width=\"1.4\"/><polygon points=\"82.0,68.0 78.9,61.2 85.1,61.2\" fill=\"#2a2118\"/><line x1=\"82.0\" y1=\"104.0\" x2=\"82.0\" y2=\"114.0\" stroke=\"#2a2118\" stroke-width=\"1.4\"/><polygon points=\"82.0,114.0 78.9,107.2 85.1,107.2\" fill=\"#2a2118\"/><line x1=\"82.0\" y1=\"148.0\" x2=\"82.0\" y2=\"158.0\" stroke=\"#2a2118\" stroke-width=\"1.4\"/><polygon points=\"82.0,158.0 78.9,151.2 85.1,151.2\" fill=\"#2a2118\"/></svg>",
+"figAlt": "أربعة رموز مخططات: بيضاوي، متوازي أضلاع، مستطيل، معيّن",
+"hint": "كل رمز في الرسم جنبه اسمه؛ دور على المعيّن.",
+"exam": 9
+},
+{
+"id": "fig-cp-6-02",
+"k": "mcq",
+"q": "من الرسم: بعد بوابة الدفع، مين اللي بيتحقق من العملية؟",
+"o": [
+"البنك",
+"العميل",
+"الموقع الإلكتروني",
+"شركة الشحن"
+],
+"a": 0,
+"why": "بوابة الدفع بتنقل بيانات العملية للبنك، والبنك هو اللي بيتحقق من كفاية الرصيد وصلاحية البطاقة وبيوافق أو يرفض، وبعدها بيتم تأكيد الطلب.",
+"wrong": [
+"العميل هو اللي بدأ العملية باختيار المنتج، مش بيتحقق منها.",
+"الموقع بيستقبل الطلب وبيعرض النتيجة، لكن التحقق من الفلوس عند البنك.",
+"شركة الشحن بتبدأ بعد تأكيد الطلب، مش بتتحقق من الدفع."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 182\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"خطوات عملية التجارة الإلكترونية من اختيار المنتج حتى تأكيد الطلب والشحن\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"182\" fill=\"#fffdf4\"/><rect x=\"30.0\" y=\"10.0\" width=\"240.0\" height=\"28.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"27.3\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">العميل بيختار المنتج</text><line x1=\"150.0\" y1=\"38.0\" x2=\"150.0\" y2=\"46.0\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><polygon points=\"150.0,46.0 146.9,39.2 153.1,39.2\" fill=\"#2a2118\"/><rect x=\"30.0\" y=\"44.0\" width=\"240.0\" height=\"28.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"61.3\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الموقع الإلكتروني بيستقبل الطلب</text><line x1=\"150.0\" y1=\"72.0\" x2=\"150.0\" y2=\"80.0\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><polygon points=\"150.0,80.0 146.9,73.2 153.1,73.2\" fill=\"#2a2118\"/><rect x=\"30.0\" y=\"78.0\" width=\"240.0\" height=\"28.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"95.3\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">بوابة الدفع بتاخد بيانات البطاقة</text><line x1=\"150.0\" y1=\"106.0\" x2=\"150.0\" y2=\"114.0\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><polygon points=\"150.0,114.0 146.9,107.2 153.1,107.2\" fill=\"#2a2118\"/><rect x=\"30.0\" y=\"112.0\" width=\"240.0\" height=\"28.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"129.3\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">البنك بيتحقق من العملية</text><line x1=\"150.0\" y1=\"140.0\" x2=\"150.0\" y2=\"148.0\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><polygon points=\"150.0,148.0 146.9,141.2 153.1,141.2\" fill=\"#2a2118\"/><rect x=\"30.0\" y=\"146.0\" width=\"240.0\" height=\"28.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"163.3\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">تأكيد الطلب وشحن المنتج</text></svg>",
+"figAlt": "خمس خطوات متتالية لعملية شراء إلكتروني",
+"hint": "اتبع الأسهم بالترتيب: اللي بعد بوابة الدفع هو الجهة اللي بتوافق على العملية.",
+"exam": 9
+}
+],
+"ch2": [
+{
+"id": "fig-cp-2-01",
+"k": "mcq",
+"q": "من الرسم: إيه اللي حصل لأسهم شركات التجارة الإلكترونية بعد سنوات النمو السريع؟",
+"o": [
+"اتشكلت فقاعة سوقية انفجرت في مارس 2000",
+"فضلت ترتفع بنفس المعدل",
+"استقرت على نفس المستوى",
+"اتشالت من البورصة فوراً"
+],
+"a": 0,
+"why": "الرسم بيوضح صعود قوي من 1995 لحد مارس 2000، وبعدها هبوط حاد. ده اللي بيسميه الكتاب فقاعة سوقية انفجرت في مارس 2000، لما الأسهم كانت أعلى بكتير من قيمتها الحقيقية.",
+"wrong": [
+"الرسم بيوضح هبوط واضح بعد مارس 2000، مش استمرار في الصعود.",
+"الأسهم ما استقرتش، نزلت بشكل حاد.",
+"الأسهم ما اتشالتش من البورصة، لكن قيمتها انهارت."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 190\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"منحنى بيوضح صعود أسهم التجارة الإلكترونية من 1995 لحد مارس 2000 ثم هبوط حاد بعدها\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"190\" fill=\"#fffdf4\"/><line x1=\"126.7\" y1=\"16.0\" x2=\"126.7\" y2=\"160.0\" stroke=\"#ded2b4\" stroke-width=\"1\" stroke-dasharray=\"3 4\" stroke-linecap=\"round\"/><line x1=\"205.3\" y1=\"16.0\" x2=\"205.3\" y2=\"160.0\" stroke=\"#ded2b4\" stroke-width=\"1\" stroke-dasharray=\"3 4\" stroke-linecap=\"round\"/><line x1=\"48.0\" y1=\"124.0\" x2=\"284.0\" y2=\"124.0\" stroke=\"#ded2b4\" stroke-width=\"1\" stroke-dasharray=\"3 4\" stroke-linecap=\"round\"/><line x1=\"48.0\" y1=\"88.0\" x2=\"284.0\" y2=\"88.0\" stroke=\"#ded2b4\" stroke-width=\"1\" stroke-dasharray=\"3 4\" stroke-linecap=\"round\"/><line x1=\"48.0\" y1=\"52.0\" x2=\"284.0\" y2=\"52.0\" stroke=\"#ded2b4\" stroke-width=\"1\" stroke-dasharray=\"3 4\" stroke-linecap=\"round\"/><line x1=\"48.0\" y1=\"160.0\" x2=\"288.0\" y2=\"160.0\" stroke=\"#2a2118\" stroke-width=\"1.8\"/><polygon points=\"288.0,160.0 281.2,163.1 281.2,156.9\" fill=\"#2a2118\"/><line x1=\"48.0\" y1=\"160.0\" x2=\"48.0\" y2=\"12.0\" stroke=\"#2a2118\" stroke-width=\"1.8\"/><polygon points=\"48.0,12.0 51.1,18.8 44.9,18.8\" fill=\"#2a2118\"/><line x1=\"48.0\" y1=\"160.0\" x2=\"48.0\" y2=\"164.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"48.0\" y=\"175.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">1995</text><line x1=\"126.7\" y1=\"160.0\" x2=\"126.7\" y2=\"164.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"126.7\" y=\"175.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">1999</text><line x1=\"205.3\" y1=\"160.0\" x2=\"205.3\" y2=\"164.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"205.3\" y=\"175.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\"></text><line x1=\"284.0\" y1=\"160.0\" x2=\"284.0\" y2=\"164.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"284.0\" y=\"175.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\"></text><line x1=\"44.0\" y1=\"160.0\" x2=\"48.0\" y2=\"160.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"41.0\" y=\"163.5\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">0</text><line x1=\"44.0\" y1=\"124.0\" x2=\"48.0\" y2=\"124.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"41.0\" y=\"127.5\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">25</text><line x1=\"44.0\" y1=\"88.0\" x2=\"48.0\" y2=\"88.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"41.0\" y=\"91.5\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">50</text><line x1=\"44.0\" y1=\"52.0\" x2=\"48.0\" y2=\"52.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"41.0\" y=\"55.5\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">75</text><line x1=\"44.0\" y1=\"16.0\" x2=\"48.0\" y2=\"16.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><text x=\"41.0\" y=\"19.5\" font-size=\"10\" font-weight=\"700\" text-anchor=\"end\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">100</text><text x=\"166.0\" y=\"186.0\" font-size=\"11\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">السنة</text><g transform=\"translate(14,88.0) rotate(-90)\"><text x=\"0.0\" y=\"0.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">قيمة الأسهم</text></g><polyline points=\"48.0,145.6 87.3,128.3 126.7,105.3 166.0,76.5 205.3,44.8 244.7,16.0 268.3,95.2 284.0,113.9\" fill=\"none\" stroke=\"#1f6b4f\" stroke-width=\"2.6\" opacity=\"1\" stroke-linejoin=\"round\"/><circle cx=\"244.7\" cy=\"16.0\" r=\"3.6\" fill=\"#c4321f\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><line x1=\"244.7\" y1=\"160.0\" x2=\"244.7\" y2=\"16.0\" stroke=\"#c4321f\" stroke-width=\"1.4\" stroke-dasharray=\"4 3\" stroke-linecap=\"round\"/><text x=\"214.0\" y=\"52.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#c4321f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مارس 2000</text></svg>",
+"figAlt": "منحنى صاعد من 1995 لحد مارس 2000 ثم هابط بعدها",
+"hint": "شوف اتجاه المنحنى بعد النقطة اللي مكتوب عندها مارس 2000.",
+"exam": 9
+}
+]
+}
+}

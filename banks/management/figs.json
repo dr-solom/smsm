@@ -1,0 +1,140 @@
+{
+"book": "management",
+"v": 1,
+"built": "2026-12-10",
+"chapters": {
+"4": [
+{
+"id": "fig-mg-4-01",
+"k": "mcq",
+"q": "من الرسم: التخطيط التكتيكي بيتم على مستوى:",
+"o": [
+"الإدارة الوسطى",
+"الإدارة العليا",
+"الإدارة الدنيا",
+"مجلس الإدارة"
+],
+"a": 0,
+"why": "التخطيط التكتيكي بيحوّل الأهداف الاستراتيجية لخطط على مستوى الأقسام، وده شغل الإدارة الوسطى، زي ما مكتوب في المستوى التاني من الرسم.",
+"wrong": [
+"الإدارة العليا بتعمل التخطيط الاستراتيجي طويل الأجل.",
+"الإدارة الدنيا بتعمل التخطيط التنفيذي اليومي قصير الأجل.",
+"مجلس الإدارة جزء من الإدارة العليا، وتخطيطه استراتيجي."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 180\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"ثلاثة مستويات للتخطيط: استراتيجي عند الإدارة العليا، تكتيكي عند الوسطى، تنفيذي عند الدنيا\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"180\" fill=\"#fffdf4\"/><rect x=\"25.0\" y=\"15.0\" width=\"250.0\" height=\"38.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#ffd63c\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"31.3\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">تخطيط استراتيجي — الإدارة العليا</text><text x=\"150.0\" y=\"43.3\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">طويلة الأجل، أهداف المنظمة كلها</text><line x1=\"150.0\" y1=\"54.0\" x2=\"150.0\" y2=\"70.0\" stroke=\"#2a2118\" stroke-width=\"1.8\"/><polygon points=\"150.0,70.0 146.9,63.2 153.1,63.2\" fill=\"#2a2118\"/><rect x=\"50.0\" y=\"73.0\" width=\"200.0\" height=\"38.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"89.3\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">تخطيط تكتيكي — الإدارة الوسطى</text><text x=\"150.0\" y=\"101.3\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">خطط الأقسام لتنفيذ الاستراتيجية</text><line x1=\"150.0\" y1=\"112.0\" x2=\"150.0\" y2=\"128.0\" stroke=\"#2a2118\" stroke-width=\"1.8\"/><polygon points=\"150.0,128.0 146.9,121.2 153.1,121.2\" fill=\"#2a2118\"/><rect x=\"75.0\" y=\"131.0\" width=\"150.0\" height=\"38.0\" rx=\"6\" fill=\"#fdecea\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"147.3\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">تخطيط تنفيذي — الإدارة الدنيا</text><text x=\"150.0\" y=\"159.3\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">أنشطة يومية قصيرة الأجل</text></svg>",
+"figAlt": "ثلاثة مستويات متتالية للتخطيط مع الإدارة المسؤولة عن كل مستوى",
+"hint": "اقرأ المستوى اللي مكتوب جنبه «الإدارة الوسطى».",
+"exam": 9
+}
+],
+"5": [
+{
+"id": "fig-mg-5-01",
+"k": "mcq",
+"q": "من الرسم: نطاق الإشراف عند المدير العام يساوي:",
+"o": [
+"3",
+"2",
+"6",
+"1"
+],
+"a": 0,
+"why": "نطاق الإشراف هو عدد المرؤوسين اللي بيرفعوا مباشرة للرئيس الواحد. المدير العام بيرفع له مباشرة ثلاث إدارات (إنتاج وتسويق ومالية)، يبقى نطاق إشرافه 3.",
+"wrong": [
+"2 هو عدد المرؤوسين عند كل مدير إدارة، مش عند المدير العام.",
+"6 هو عدد الموظفين في آخر مستوى، مش المرؤوسين المباشرين للمدير العام.",
+"المدير العام بيرفع له أكثر من مرؤوس واحد."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 132\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"هيكل تنظيمي: مدير عام تحته ثلاث إدارات، وكل إدارة تحتها موظفان\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"132\" fill=\"#fffdf4\"/><rect x=\"95.0\" y=\"10.0\" width=\"110.0\" height=\"28.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"27.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">المدير العام</text><line x1=\"150.0\" y1=\"38.0\" x2=\"150.0\" y2=\"48.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"60.0\" y1=\"48.0\" x2=\"240.0\" y2=\"48.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"60.0\" y1=\"48.0\" x2=\"60.0\" y2=\"58.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"150.0\" y1=\"48.0\" x2=\"150.0\" y2=\"58.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"240.0\" y1=\"48.0\" x2=\"240.0\" y2=\"58.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><rect x=\"23.0\" y=\"58.0\" width=\"74.0\" height=\"28.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"60.0\" y=\"75.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">إنتاج</text><line x1=\"60.0\" y1=\"86.0\" x2=\"60.0\" y2=\"96.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"38.0\" y1=\"96.0\" x2=\"82.0\" y2=\"96.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"38.0\" y1=\"96.0\" x2=\"38.0\" y2=\"104.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"82.0\" y1=\"96.0\" x2=\"82.0\" y2=\"104.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><rect x=\"19.0\" y=\"104.0\" width=\"38.0\" height=\"20.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"38.0\" y=\"117.5\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">موظف</text><rect x=\"63.0\" y=\"104.0\" width=\"38.0\" height=\"20.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"82.0\" y=\"117.5\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">موظف</text><rect x=\"113.0\" y=\"58.0\" width=\"74.0\" height=\"28.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"75.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">تسويق</text><line x1=\"150.0\" y1=\"86.0\" x2=\"150.0\" y2=\"96.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"128.0\" y1=\"96.0\" x2=\"172.0\" y2=\"96.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"128.0\" y1=\"96.0\" x2=\"128.0\" y2=\"104.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"172.0\" y1=\"96.0\" x2=\"172.0\" y2=\"104.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><rect x=\"109.0\" y=\"104.0\" width=\"38.0\" height=\"20.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"128.0\" y=\"117.5\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">موظف</text><rect x=\"153.0\" y=\"104.0\" width=\"38.0\" height=\"20.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"172.0\" y=\"117.5\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">موظف</text><rect x=\"203.0\" y=\"58.0\" width=\"74.0\" height=\"28.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"240.0\" y=\"75.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مالية</text><line x1=\"240.0\" y1=\"86.0\" x2=\"240.0\" y2=\"96.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"218.0\" y1=\"96.0\" x2=\"262.0\" y2=\"96.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"218.0\" y1=\"96.0\" x2=\"218.0\" y2=\"104.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"262.0\" y1=\"96.0\" x2=\"262.0\" y2=\"104.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><rect x=\"199.0\" y=\"104.0\" width=\"38.0\" height=\"20.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"218.0\" y=\"117.5\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">موظف</text><rect x=\"243.0\" y=\"104.0\" width=\"38.0\" height=\"20.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"262.0\" y=\"117.5\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">موظف</text></svg>",
+"figAlt": "هيكل تنظيمي بثلاث إدارات تحت المدير العام، وكل إدارة بموظفين تحتها",
+"hint": "نطاق الإشراف = عدد الخطوط اللي نازلة مباشرة من الرئيس للمرؤوسين، مش كل من في الهيكل.",
+"exam": 9
+},
+{
+"id": "fig-mg-5-02",
+"k": "mcq",
+"q": "من الرسم: أنهي هيكل بيقلل عدد المستويات ويزود نطاق الإشراف؟",
+"o": [
+"الهيكل (أ)",
+"الهيكل (ب)",
+"الاتنين زي بعض",
+"الرسم مش بيوضح كده"
+],
+"a": 0,
+"why": "الهيكل (أ) فيه مستويين بس والمدير عنده 4 مرؤوسين مباشرين، يعني نطاق إشراف واسع ومستويات أقل. الهيكل (ب) فيه 3 مستويات ونطاق إشراف ضيق، وده بيطول سلسلة القيادة.",
+"wrong": [
+"(ب) فيه مستويات أكتر ونطاق إشراف أضيق.",
+"الهيكلان مختلفين في عدد المستويات واتساع نطاق الإشراف.",
+"الرسم بيوضح الفرق بوضوح في عدد المستويات وعدد المرؤوسين."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 132\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"هيكلان: الأول عريض بمستويين ومدير عنده أربعة أفراد، والتاني طويل بثلاث مستويات\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"132\" fill=\"#fffdf4\"/><text x=\"78.0\" y=\"18.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">هيكل (أ)</text><text x=\"222.0\" y=\"18.0\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">هيكل (ب)</text><rect x=\"43.0\" y=\"26.0\" width=\"70.0\" height=\"24.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"78.0\" y=\"41.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مدير</text><line x1=\"78.0\" y1=\"50.0\" x2=\"22.0\" y2=\"64.0\" stroke=\"#2a2118\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><rect x=\"5.0\" y=\"64.0\" width=\"34.0\" height=\"20.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"22.0\" y=\"77.5\" font-size=\"8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">فرد</text><line x1=\"78.0\" y1=\"50.0\" x2=\"59.0\" y2=\"64.0\" stroke=\"#2a2118\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><rect x=\"42.0\" y=\"64.0\" width=\"34.0\" height=\"20.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"59.0\" y=\"77.5\" font-size=\"8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">فرد</text><line x1=\"78.0\" y1=\"50.0\" x2=\"96.0\" y2=\"64.0\" stroke=\"#2a2118\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><rect x=\"79.0\" y=\"64.0\" width=\"34.0\" height=\"20.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"96.0\" y=\"77.5\" font-size=\"8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">فرد</text><line x1=\"78.0\" y1=\"50.0\" x2=\"133.0\" y2=\"64.0\" stroke=\"#2a2118\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><rect x=\"116.0\" y=\"64.0\" width=\"34.0\" height=\"20.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"133.0\" y=\"77.5\" font-size=\"8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">فرد</text><rect x=\"187.0\" y=\"26.0\" width=\"70.0\" height=\"24.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"222.0\" y=\"41.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مدير</text><line x1=\"222.0\" y1=\"50.0\" x2=\"200.0\" y2=\"64.0\" stroke=\"#2a2118\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><rect x=\"182.0\" y=\"64.0\" width=\"36.0\" height=\"20.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"200.0\" y=\"77.5\" font-size=\"8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">رئيس</text><line x1=\"200.0\" y1=\"84.0\" x2=\"189.0\" y2=\"102.0\" stroke=\"#2a2118\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><rect x=\"177.0\" y=\"103.0\" width=\"24.0\" height=\"18.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"189.0\" y=\"115.5\" font-size=\"7.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">فرد</text><line x1=\"200.0\" y1=\"84.0\" x2=\"211.0\" y2=\"102.0\" stroke=\"#2a2118\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><rect x=\"199.0\" y=\"103.0\" width=\"24.0\" height=\"18.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"211.0\" y=\"115.5\" font-size=\"7.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">فرد</text><line x1=\"222.0\" y1=\"50.0\" x2=\"244.0\" y2=\"64.0\" stroke=\"#2a2118\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><rect x=\"226.0\" y=\"64.0\" width=\"36.0\" height=\"20.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"244.0\" y=\"77.5\" font-size=\"8\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">رئيس</text><line x1=\"244.0\" y1=\"84.0\" x2=\"233.0\" y2=\"102.0\" stroke=\"#2a2118\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><rect x=\"221.0\" y=\"103.0\" width=\"24.0\" height=\"18.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"233.0\" y=\"115.5\" font-size=\"7.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">فرد</text><line x1=\"244.0\" y1=\"84.0\" x2=\"255.0\" y2=\"102.0\" stroke=\"#2a2118\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><rect x=\"243.0\" y=\"103.0\" width=\"24.0\" height=\"18.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"255.0\" y=\"115.5\" font-size=\"7.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">فرد</text></svg>",
+"figAlt": "هيكلان تنظيميان: عريض بمستويين وواسع، وطويل بثلاثة مستويات وضيق",
+"hint": "نطاق الإشراف الواسع معناه مرؤوسين أكتر للرئيس الواحد، وده بيقلل عدد المستويات.",
+"exam": 9
+}
+],
+"7": [
+{
+"id": "fig-mg-7-01",
+"k": "mcq",
+"q": "من الرسم: بعد قياس الأداء الفعلي، الخطوة اللي بعدها هي:",
+"o": [
+"مقارنة الأداء بالمعايير",
+"تحديد المعايير من الأول",
+"تصحيح الانحرافات على طول",
+"إعداد الميزانية التقديرية"
+],
+"a": 0,
+"why": "دورة الرقابة بتمشي بالترتيب: تحديد المعايير، ثم قياس الأداء الفعلي، ثم مقارنة النتائج بالمعايير، وبعدها تصحيح الانحرافات. فبعد القياس بيجي التقارن.",
+"wrong": [
+"تحديد المعايير هي الخطوة الأولى، مش اللي بعد القياس.",
+"التصحيح بيجي بعد ما نعرف حجم الانحراف من المقارنة.",
+"الميزانيات التقديرية جزء من التخطيط، مش خطوة في دورة الرقابة."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 166\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"دورة الرقابة: تحديد المعايير، قياس الأداء، المقارنة بالمعايير، تصحيح الانحرافات\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"166\" fill=\"#fffdf4\"/><rect x=\"45.0\" y=\"11.0\" width=\"210.0\" height=\"30.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"29.5\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">تحديد المعايير</text><line x1=\"150.0\" y1=\"41.0\" x2=\"150.0\" y2=\"51.0\" stroke=\"#2a2118\" stroke-width=\"1.8\"/><polygon points=\"150.0,51.0 146.9,44.2 153.1,44.2\" fill=\"#2a2118\"/><rect x=\"45.0\" y=\"51.0\" width=\"210.0\" height=\"30.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#ffd63c\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"69.5\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">قياس الأداء الفعلي</text><line x1=\"150.0\" y1=\"81.0\" x2=\"150.0\" y2=\"91.0\" stroke=\"#2a2118\" stroke-width=\"1.8\"/><polygon points=\"150.0,91.0 146.9,84.2 153.1,84.2\" fill=\"#2a2118\"/><rect x=\"45.0\" y=\"91.0\" width=\"210.0\" height=\"30.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"109.5\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مقارنة الأداء بالمعايير</text><line x1=\"150.0\" y1=\"121.0\" x2=\"150.0\" y2=\"131.0\" stroke=\"#2a2118\" stroke-width=\"1.8\"/><polygon points=\"150.0,131.0 146.9,124.2 153.1,124.2\" fill=\"#2a2118\"/><rect x=\"45.0\" y=\"131.0\" width=\"210.0\" height=\"30.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#ffd63c\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"149.5\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">تصحيح الانحرافات</text></svg>",
+"figAlt": "أربع خطوات متتالية بدورة الرقابة بأسهم من فوق لتحت",
+"hint": "اتبع الأسهم بالترتيب وحدد الخطوة اللي بعد «قياس الأداء الفعلي».",
+"exam": 9
+}
+],
+"6": [
+{
+"id": "fig-mg-6-01",
+"k": "mcq",
+"q": "من الرسم: تعليمات الرئيس لمرؤوسيه بيعتبر اتصال:",
+"o": [
+"نازل (من أعلى لأسفل)",
+"صاعد (من أسفل لأعلى)",
+"أفقي بين الزملاء",
+"غير رسمي"
+],
+"a": 0,
+"why": "التعليمات والأوامر بتيجي من مستوى أعلى لمستوى أدنى، وده الاتصال النازل زي السهم الأخضر في الرسم. أما تقارير المرؤوسين لرؤسائهم فهي اتصال صاعد.",
+"wrong": [
+"الصاعد هو تقارير المرؤوسين لرؤسائهم، عكس اتجاه التعليمات.",
+"الأفقي بين زملاء نفس المستوى، ومش فيه رئيس ومرؤوس.",
+"تعليمات العمل الرسمية بتيجي في القنوات الرسمية."
+],
+"src": "",
+"srcPage": "",
+"d": 1,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 166\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"ثلاثة اتجاهات للاتصال: نازل من الرئيس للمرؤوس، صاعد من المرؤوس للرئيس، وأفقي بين الزملاء\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"166\" fill=\"#fffdf4\"/><rect x=\"38.0\" y=\"13.0\" width=\"84.0\" height=\"26.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"80.0\" y=\"29.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الرئيس</text><line x1=\"80.0\" y1=\"40.0\" x2=\"80.0\" y2=\"62.0\" stroke=\"#1f6b4f\" stroke-width=\"2.2\"/><polygon points=\"80.0,62.0 76.9,55.2 83.1,55.2\" fill=\"#1f6b4f\"/><rect x=\"38.0\" y=\"63.0\" width=\"84.0\" height=\"26.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"80.0\" y=\"79.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">المرؤوس</text><text x=\"92.0\" y=\"56.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"end\" fill=\"#1f6b4f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">نازل</text><rect x=\"178.0\" y=\"13.0\" width=\"84.0\" height=\"26.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"220.0\" y=\"29.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">المرؤوس</text><line x1=\"220.0\" y1=\"62.0\" x2=\"220.0\" y2=\"40.0\" stroke=\"#c4321f\" stroke-width=\"2.2\"/><polygon points=\"220.0,40.0 223.1,46.8 216.9,46.8\" fill=\"#c4321f\"/><rect x=\"178.0\" y=\"63.0\" width=\"84.0\" height=\"26.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"220.0\" y=\"79.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الرئيس</text><text x=\"208.0\" y=\"56.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#c4321f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">صاعد</text><rect x=\"20.0\" y=\"117.0\" width=\"80.0\" height=\"26.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"60.0\" y=\"133.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">زميل</text><rect x=\"140.0\" y=\"117.0\" width=\"80.0\" height=\"26.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"180.0\" y=\"133.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">زميل</text><line x1=\"102.0\" y1=\"143.0\" x2=\"140.0\" y2=\"143.0\" stroke=\"#6b5f4a\" stroke-width=\"1.8\"/><polygon points=\"140.0,143.0 133.2,146.1 133.2,139.9\" fill=\"#6b5f4a\"/><line x1=\"140.0\" y1=\"143.0\" x2=\"102.0\" y2=\"143.0\" stroke=\"#6b5f4a\" stroke-width=\"1.8\"/><polygon points=\"102.0,143.0 108.8,139.9 108.8,146.1\" fill=\"#6b5f4a\"/><text x=\"150.0\" y=\"108.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">أفقي</text></svg>",
+"figAlt": "أسهم: نازل من الرئيس للمرؤوس، صاعد من المرؤوس للرئيس، وأفقي بين الزملاء",
+"hint": "شوف مين بيبعت التعليمات لمين واتجاه السهم.",
+"exam": 9
+}
+]
+}
+}

@@ -1,0 +1,115 @@
+{
+"book": "legal",
+"v": 1,
+"built": "2026-12-10",
+"chapters": {
+"1": [
+{
+"id": "fig-lg-1-01",
+"k": "mcq",
+"q": "من الرسم: القانون الإداري بيتبع أي فرع؟",
+"o": [
+"القانون العام",
+"القانون الخاص",
+"الاتنين مع بعض",
+"مش تابع لأي فرع"
+],
+"a": 0,
+"why": "الرسم بيوضح إن القانون العام بيتفرع لدستوري وإداري وجنائي ومالي، يبقى القانون الإداري فرع من القانون العام اللي بينظم علاقة الدولة بغيرها وبين أجهزتها.",
+"wrong": [
+"القانون الخاص بينظم علاقات الأفراد بينهم (مدني وتجاري)، ومش مكان القانون الإداري.",
+"القانون الإداري فرع من فرع واحد بس، مش من الاتنين.",
+"القانون الإداري فرع أساسي في شجرة القانون."
+],
+"src": "",
+"srcPage": "",
+"d": 1,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 196\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"شجرة أقسام القانون: القانون العام فيه دستوري وإداري وجنائي ومالي، والقانون الخاص فيه مدني وتجاري\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"196\" fill=\"#fffdf4\"/><rect x=\"102.0\" y=\"12.0\" width=\"96.0\" height=\"28.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"29.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">القانون</text><line x1=\"150.0\" y1=\"40.0\" x2=\"150.0\" y2=\"52.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"92.0\" y1=\"52.0\" x2=\"218.0\" y2=\"52.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"92.0\" y1=\"52.0\" x2=\"92.0\" y2=\"60.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"218.0\" y1=\"52.0\" x2=\"218.0\" y2=\"60.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><rect x=\"42.0\" y=\"60.0\" width=\"100.0\" height=\"28.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"92.0\" y=\"77.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">القانون العام</text><rect x=\"174.0\" y=\"60.0\" width=\"88.0\" height=\"28.0\" rx=\"6\" fill=\"#fdecea\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"218.0\" y=\"77.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">القانون الخاص</text><line x1=\"92.0\" y1=\"88.0\" x2=\"92.0\" y2=\"95.0\" stroke=\"#2a2118\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"49.0\" y=\"95.0\" width=\"86.0\" height=\"18.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"92.0\" y=\"107.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">دستوري</text><line x1=\"92.0\" y1=\"115.0\" x2=\"92.0\" y2=\"117.0\" stroke=\"#2a2118\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"49.0\" y=\"117.0\" width=\"86.0\" height=\"18.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"92.0\" y=\"129.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">إداري</text><line x1=\"92.0\" y1=\"137.0\" x2=\"92.0\" y2=\"139.0\" stroke=\"#2a2118\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"49.0\" y=\"139.0\" width=\"86.0\" height=\"18.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"92.0\" y=\"151.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">جنائي</text><line x1=\"92.0\" y1=\"159.0\" x2=\"92.0\" y2=\"161.0\" stroke=\"#2a2118\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"49.0\" y=\"161.0\" width=\"86.0\" height=\"18.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"92.0\" y=\"173.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مالي</text><line x1=\"218.0\" y1=\"88.0\" x2=\"218.0\" y2=\"95.0\" stroke=\"#2a2118\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"175.0\" y=\"95.0\" width=\"86.0\" height=\"18.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"218.0\" y=\"107.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مدني</text><line x1=\"218.0\" y1=\"115.0\" x2=\"218.0\" y2=\"117.0\" stroke=\"#2a2118\" stroke-width=\"1.3\" stroke-linecap=\"round\"/><rect x=\"175.0\" y=\"117.0\" width=\"86.0\" height=\"18.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"218.0\" y=\"129.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">تجاري</text></svg>",
+"figAlt": "شجرة: القانون بيتفرع لقانون عام وقانون خاص، والعام فيه دستوري وإداري وجنائي ومالي",
+"hint": "اتبع الفرع من فوق لتحت: القانون ثم الفرع الكبير ثم الجزء اللي بيسأل عليه.",
+"exam": 9
+}
+],
+"2": [
+{
+"id": "fig-lg-2-01",
+"k": "mcq",
+"q": "من الرسم: الفقه والقضاء بيعتبروا من المصادر:",
+"o": [
+"التفسيرية",
+"الرسمية (الشكلية)",
+"المادية",
+"التاريخية"
+],
+"a": 0,
+"why": "الفقه والقضاء بيلعبوا دور تفسير القاعدة القانونية وتوضيحها، وعشان كده مكانهم في الرسم تحت المصادر التفسيرية، مش الرسمية اللي هي التشريع والعرف والدين.",
+"wrong": [
+"المصادر الرسمية هي اللي القاعدة بتستمد منها قوتها الإلزامية: تشريع وعرف ودين.",
+"المصادر المادية هي العوامل الاقتصادية والاجتماعية والسياسية.",
+"المصادر التاريخية مش موجودة في الرسم أصلًا."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 176\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"مخطط مصادر القانون: رسمية (تشريع وعرف ودين)، تفسيرية (فقه وقضاء)، مادية (عوامل اقتصادية واجتماعية وسياسية)\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"176\" fill=\"#fffdf4\"/><rect x=\"90.0\" y=\"10.0\" width=\"120.0\" height=\"28.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"27.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مصادر القانون</text><line x1=\"150.0\" y1=\"38.0\" x2=\"150.0\" y2=\"48.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"66.0\" y1=\"48.0\" x2=\"234.0\" y2=\"48.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"66.0\" y1=\"48.0\" x2=\"66.0\" y2=\"58.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"150.0\" y1=\"48.0\" x2=\"150.0\" y2=\"58.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"234.0\" y1=\"48.0\" x2=\"234.0\" y2=\"58.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><rect x=\"26.0\" y=\"60.0\" width=\"80.0\" height=\"40.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"66.0\" y=\"77.3\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الرسمية</text><text x=\"66.0\" y=\"89.3\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">(الشكلية)</text><rect x=\"110.0\" y=\"60.0\" width=\"80.0\" height=\"40.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#ffd63c\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"83.3\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">التفسيرية</text><rect x=\"194.0\" y=\"60.0\" width=\"80.0\" height=\"40.0\" rx=\"6\" fill=\"#fdecea\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"234.0\" y=\"83.3\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">المادية</text><rect x=\"26.0\" y=\"103.0\" width=\"80.0\" height=\"66.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"66.0\" y=\"127.3\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">التشريع</text><text x=\"66.0\" y=\"139.3\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">العرف</text><text x=\"66.0\" y=\"151.3\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الدين</text><rect x=\"110.0\" y=\"103.0\" width=\"80.0\" height=\"66.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#ffd63c\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"133.3\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الفقه</text><text x=\"150.0\" y=\"145.3\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">القضاء</text><rect x=\"194.0\" y=\"103.0\" width=\"80.0\" height=\"66.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"234.0\" y=\"127.3\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">عوامل اقتصادية</text><text x=\"234.0\" y=\"139.3\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">واجتماعية</text><text x=\"234.0\" y=\"151.3\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">وسياسية</text><line x1=\"66.0\" y1=\"100.0\" x2=\"66.0\" y2=\"103.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"150.0\" y1=\"100.0\" x2=\"150.0\" y2=\"103.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"234.0\" y1=\"100.0\" x2=\"234.0\" y2=\"103.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></svg>",
+"figAlt": "مخطط: مصادر رسمية وتفسيرية ومادية، وتحت كل واحدة أمثلتها",
+"hint": "اقرأ الفرع اللي فيه الفقه والقضاء، وبعده سمّي نوع المصدر زي ما هو مكتوب في الرسم.",
+"exam": 9
+}
+],
+"3": [
+{
+"id": "fig-lg-3-01",
+"k": "mcq",
+"q": "من الرسم: حق المؤلف على كتابه بيعتبر حق:",
+"o": [
+"أدبي",
+"شخصي",
+"عيني",
+"مادي"
+],
+"a": 0,
+"why": "حق المؤلف على كتابه حق أدبي، لأنه بيمنحه سلطة على نتاجه الذهني (نسبته له ومنع التعدي عليه)، ومكانه في الرسم تحت الحق الأدبي.",
+"wrong": [
+"الحق الشخصي بيتعلق بشخص الدائن في استيفاء دينه، مش بالإنتاج الذهني.",
+"الحق العيني سلطة مباشرة على شيء مادي زي الملكية.",
+"الحق المادي مش نوع من الأنواع التلاتة اللي في الرسم."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 150\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"مخطط أنواع الحق: شخصي وعيني وأدبي، وكل نوع بمثال\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"150\" fill=\"#fffdf4\"/><rect x=\"95.0\" y=\"10.0\" width=\"110.0\" height=\"28.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"27.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الحق</text><line x1=\"150.0\" y1=\"38.0\" x2=\"150.0\" y2=\"48.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"60.0\" y1=\"48.0\" x2=\"240.0\" y2=\"48.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"60.0\" y1=\"48.0\" x2=\"60.0\" y2=\"58.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"150.0\" y1=\"48.0\" x2=\"150.0\" y2=\"58.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"240.0\" y1=\"48.0\" x2=\"240.0\" y2=\"58.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><rect x=\"18.0\" y=\"60.0\" width=\"84.0\" height=\"28.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"60.0\" y=\"77.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">حق شخصي</text><rect x=\"108.0\" y=\"60.0\" width=\"84.0\" height=\"28.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#ffd63c\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"77.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">حق عيني</text><rect x=\"198.0\" y=\"60.0\" width=\"84.0\" height=\"28.0\" rx=\"6\" fill=\"#fdecea\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"240.0\" y=\"77.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">حق أدبي</text><rect x=\"18.0\" y=\"98.0\" width=\"84.0\" height=\"44.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"60.0\" y=\"117.3\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مثال: حق الدائن</text><text x=\"60.0\" y=\"129.3\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">في استيفاء دينه</text><rect x=\"108.0\" y=\"98.0\" width=\"84.0\" height=\"44.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#ffd63c\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"117.3\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مثال: الملكية</text><text x=\"150.0\" y=\"129.3\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">والانتفاع</text><rect x=\"198.0\" y=\"98.0\" width=\"84.0\" height=\"44.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"240.0\" y=\"117.3\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">مثال: حق المؤلف</text><text x=\"240.0\" y=\"129.3\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">على كتابه</text><line x1=\"60.0\" y1=\"88.0\" x2=\"60.0\" y2=\"97.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"150.0\" y1=\"88.0\" x2=\"150.0\" y2=\"97.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"240.0\" y1=\"88.0\" x2=\"240.0\" y2=\"97.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></svg>",
+"figAlt": "مخطط: الحق بيتفرع لشخصي وعيني وأدبي، وكل واحد بمثال",
+"hint": "اقرأ المثال اللي تحت كل نوع وقارنه بالحالة اللي في السؤال.",
+"exam": 9
+}
+],
+"4": [
+{
+"id": "fig-lg-4-01",
+"k": "mcq",
+"q": "من الرسم: الشركة في القانون بتعتبر شخص:",
+"o": [
+"معنوي",
+"طبيعي",
+"مش شخص قانوني",
+"ناقص الأهلية"
+],
+"a": 0,
+"why": "الشخص الطبيعي هو الإنسان، والشخص المعنوي هو كل مجموعة من الأشخاص أو الأموال بيدها القانون شخصية قانونية زي الشركات والجمعيات والمؤسسات. فالشركة شخص معنوي.",
+"wrong": [
+"الشخص الطبيعي هو الإنسان بس، مش الشركة.",
+"الشركة شخص قانوني معترف بيه، ولها ذمة مالية مستقلة.",
+"الأهلية الناقصة صفة لبعض الأشخاص الطبيعيين، ومالهاش علاقة بالشركة."
+],
+"src": "",
+"srcPage": "",
+"d": 1,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 150\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"مخطط: الشخص نوعان، طبيعي وهو الإنسان، ومعنوي وهو الشركات والجمعيات\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"150\" fill=\"#fffdf4\"/><rect x=\"90.0\" y=\"10.0\" width=\"120.0\" height=\"28.0\" rx=\"6\" fill=\"#fff6d6\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"27.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الشخص</text><line x1=\"150.0\" y1=\"38.0\" x2=\"150.0\" y2=\"50.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"88.0\" y1=\"50.0\" x2=\"212.0\" y2=\"50.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"88.0\" y1=\"50.0\" x2=\"88.0\" y2=\"60.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><line x1=\"212.0\" y1=\"50.0\" x2=\"212.0\" y2=\"60.0\" stroke=\"#2a2118\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><rect x=\"33.0\" y=\"62.0\" width=\"110.0\" height=\"28.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"88.0\" y=\"79.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">شخص طبيعي</text><rect x=\"157.0\" y=\"62.0\" width=\"110.0\" height=\"28.0\" rx=\"6\" fill=\"#fdecea\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"212.0\" y=\"79.5\" font-size=\"10.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">شخص معنوي</text><rect x=\"33.0\" y=\"100.0\" width=\"110.0\" height=\"44.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"88.0\" y=\"119.3\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">صفة: إنسان</text><text x=\"88.0\" y=\"131.3\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">أهلية: كاملة أو ناقصة</text><rect x=\"157.0\" y=\"100.0\" width=\"110.0\" height=\"44.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"212.0\" y=\"119.3\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">شركات وجمعيات</text><text x=\"212.0\" y=\"131.3\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">ومؤسسات</text><line x1=\"88.0\" y1=\"90.0\" x2=\"88.0\" y2=\"99.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><line x1=\"212.0\" y1=\"90.0\" x2=\"212.0\" y2=\"99.0\" stroke=\"#2a2118\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></svg>",
+"figAlt": "مخطط: الشخص طبيعي (إنسان) ومعنوي (شركات وجمعيات)",
+"hint": "شوف الفرع اللي فيه الشركات في الرسم.",
+"exam": 9
+}
+]
+}
+}

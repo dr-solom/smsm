@@ -14,6 +14,8 @@
   var CX = {};                 // excluded chapter ids
   var HIST = {};               // qhash -> row
   var SHARDS = {};             // chapter id -> questions
+  var FIG = {};                // chapter id -> extra chart questions (banks/<book>/figs.json)
+  var FIGLOADED = null;
   var AUD = { el: null, key: '', manifest: {}, file: '', id: '' };
   // Books with one mp3 per question (file name = question id), stored in Supabase Storage.
   var CLIP = { 'business-math': 'https://dr-solom.github.io/smsm-audio-books/business-math/', 'accounting': 'https://dr-solom.github.io/smsm-audio-books/accounting/' };
@@ -29,6 +31,14 @@
   /* teacher figure that reacts to the answer: celebrates when right, shrugs when wrong (same acct-fig as the study pages) */
   var FIGP = null;
   (function () { var st = document.createElement('style'); st.textContent = '.exm-fbhead{display:flex;align-items:center;gap:12px}.exm-fbhead h3{margin:0}.exm-fig{flex:0 0 64px;width:64px;height:80px}.exm-fig svg{display:block;width:100%;height:100%}.exm-fig.ok{animation:exm-hop .6s ease-in-out 3}.exm-fig.bad{animation:exm-sway 1.3s ease-in-out 2}@keyframes exm-hop{40%{transform:translateY(-9px)}}@keyframes exm-sway{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}@media (prefers-reduced-motion:reduce){.exm-fig.ok,.exm-fig.bad{animation:none}}'; document.head.appendChild(st); })();
+  (function () { var st2 = document.createElement('style'); st2.textContent = '.exm-figbox{margin:12px 0 4px;padding:8px 6px 2px;border:2px solid rgba(42,33,24,.32);border-radius:12px;background:#fffdf4;direction:ltr;overflow:hidden}.exm-figbox svg{display:block;width:100%;height:auto;max-width:100%}.exm-figbox text{font-family:inherit}.exm-figcap{margin:4px 2px 8px;font-size:12.5px;color:#6b5f4a;text-align:center;direction:rtl}'; document.head.appendChild(st2); })();
+  function figBox(q) {
+    if (!q || !q.fig || String(q.fig).indexOf('<svg') !== 0) return null;
+    var d = el('div', { class: 'exm-figbox', html: q.fig });
+    d.setAttribute('role', 'group');
+    if (q.figAlt) d.setAttribute('aria-label', q.figAlt);
+    return d;
+  }
   function figEl(ok) {
     var d = document.createElement('div'); d.className = 'exm-fig ' + (ok ? 'ok' : 'bad'); d.setAttribute('aria-hidden', 'true');
     try { (FIGP = FIGP || fetch(BASE + 'acct-fig.svg?v=1').then(function (r) { return r.text(); })).then(function (t) {
@@ -187,8 +197,38 @@
   }
   function loadShard(ch) {
     if (SHARDS[ch.id]) return Promise.resolve(SHARDS[ch.id]);
-    if (!ch.shard) { SHARDS[ch.id] = []; return Promise.resolve([]); }
-    return getJSON(BASE + 'banks/' + BOOK + '/' + ch.shard).then(function (j) { SHARDS[ch.id] = j.questions || []; return SHARDS[ch.id]; });
+    if (!ch.shard) { SHARDS[ch.id] = (FIG[ch.id] || []).slice(); return Promise.resolve(SHARDS[ch.id]); }
+    return getJSON(BASE + 'banks/' + BOOK + '/' + ch.shard).then(function (j) {
+      SHARDS[ch.id] = (j.questions || []).concat(FIG[ch.id] || []);
+      return SHARDS[ch.id];
+    });
+  }
+  /* أسئلة الرسوم البيانية: ملف إضافي جنب بنك الأسئلة، بيتضم لأسئلة كل فصل من غير ما يتغير البنك الأصلي */
+  function loadFigs() {
+    if (FIGLOADED) return FIGLOADED;
+    FIGLOADED = getJSON(BASE + 'banks/' + BOOK + '/figs.json?v=20261210a').then(function (j) {
+      var chs = (j && j.chapters) || {};
+      Object.keys(chs).forEach(function (cid) { FIG[cid] = (chs[cid] || []).filter(function (q) { return q && q.id && q.q; }); });
+      figCounts();
+      return FIG;
+    }, function () { return FIG; });
+    return FIGLOADED;
+  }
+  function figCounts() {
+    if (!IDX || !IDX.chapters) return;
+    IDX.chapters.forEach(function (c) {
+      var arr = FIG[c.id] || [];
+      if (!arr.length) return;
+      c.counts = c.counts || { tf: 0, mcq: 0, essay: 0, all: 0 };
+      c.dcounts = c.dcounts || {};
+      arr.forEach(function (q) {
+        var k = q.k === 'tf' ? 'tf' : (q.k === 'essay' ? 'essay' : 'mcq'), d = String(q.d || 2);
+        c.counts[k] = (c.counts[k] || 0) + 1;
+        c.counts.all = (c.counts.all || 0) + 1;
+        c.dcounts[d] = c.dcounts[d] || { tf: 0, mcq: 0, essay: 0 };
+        c.dcounts[d][k] = (c.dcounts[d][k] || 0) + 1;
+      });
+    });
   }
   function loadCurriculum() {
     return sb.from('curriculum_state').select('item_id,excluded').eq('book', BOOK).then(function (r) {
@@ -505,6 +545,20 @@
         var extra = pool.filter(function (x) { return !used.has(x.q.id); });
         picked = picked.concat(pick(extra, want - picked.length));
       }
+      /* خلي فيه سؤال رسم بياني واحد على الأقل لو الفصول المختارة فيها رسوم */
+      if (want >= 3 && picked.length) {
+        var figPool = pool.filter(function (x) { return x.q && x.q.fig; });
+        var hasFig = picked.some(function (x) { return x.q && x.q.fig; });
+        if (figPool.length && !hasFig) {
+          var fq = pick(figPool, 1)[0];
+          var slot = -1, zz;
+          if (fq) {
+            for (zz = picked.length - 1; zz >= 0; zz--) { if (!(picked[zz].q && picked[zz].q.fig) && picked[zz].q.k === fq.q.k) { slot = zz; break; } }
+            if (slot < 0) for (zz = picked.length - 1; zz >= 0; zz--) { if (!(picked[zz].q && picked[zz].q.fig)) { slot = zz; break; } }
+            if (slot >= 0) picked[slot] = fq;
+          }
+        }
+      }
       for (var i = picked.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = picked[i]; picked[i] = picked[j]; picked[j] = t; }
       ST.run = { list: picked, i: 0, res: new Array(picked.length).fill(null), drafts: {}, started: Date.now(), label: 'امتحان تلقائي · ' + chosen.length + ' فصل' };
       ST.view = 'run';
@@ -532,11 +586,13 @@
       } })
     ]));
     card.appendChild(el('div', { class: 'exm-q', text: q.q }));
+    var figb = figBox(q); if (figb) card.appendChild(figb);
     var hintBox = el('div', { class: 'exm-hint', style: 'display:none' });
     var hintBtn = el('button', { class: 'exm-btn light small exm-hint-btn', text: '💡 تلميح', onclick: function () {
       var open = hintBox.style.display !== 'none';
       if (open) { hintBox.style.display = 'none'; hintBtn.textContent = '💡 تلميح'; return; }
       if (!hintBox.firstChild) {
+        if (q.hint) hintBox.appendChild(el('div', { class: 'exm-hint-law', text: 'الطريقة: ' + q.hint }));
         var law = null, rl = null;
         if (/\d/.test(q.q || '')) {
           if (ch.rules) {
@@ -774,6 +830,7 @@
       card.appendChild(el('div', { style: 'margin-top:12px;padding-top:12px;border-top:1px dashed rgba(42,33,24,.3)' }, [
         el('div', { class: 'exm-tags' }, [el('span', { class: 'exm-chip', text: a.ch.label }), el('span', { class: 'exm-chip b', text: q.k === 'tf' ? 'صح/غلط' : q.k === 'mcq' ? 'اختيار' : 'مقالي' })]),
         el('div', { class: 'exm-q', text: q.q }),
+        figBox(q),
         q.why ? el('div', { class: 'why', text: q.why, style: 'padding:8px 12px;border-inline-start:4px solid #1f6b4f;background:rgba(31,107,79,.08)' }) : null,
         q.src ? el('div', { class: 'srcq', text: 'من الكتاب' + (q.srcPage ? ' (ص ' + q.srcPage + ')' : '') + ': «' + q.src + '»' }) : null,
         el('div', { class: 'exm-row', style: 'margin-top:8px' }, [audioBtn(a.ch, q)])
@@ -827,7 +884,7 @@
         return setTimeout(wait, 150);
       }
       sb = api.sb; ME = api.me();
-      Promise.all([loadIndex(), loadCurriculum(), loadHistory()]).then(function () {
+      Promise.all([loadIndex(), loadCurriculum(), loadHistory()]).then(function () { return loadFigs(); }).then(function () {
         // الفصول الملغية من المنهج: علم cancelled في بنك الأسئلة + حالة المنهج من الحساب
         (IDX.chapters || []).forEach(function (c) { if (c.cancelled) CX[c.id] = true; });
         ST.view = 'home';
@@ -842,3 +899,4 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+

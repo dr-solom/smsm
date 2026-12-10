@@ -1,0 +1,113 @@
+{
+"book": "org-behavior",
+"v": 1,
+"built": "2026-12-10",
+"chapters": {
+"ch6": [
+{
+"id": "fig-ob-6-01",
+"k": "mcq",
+"q": "من الرسم: الحاجة لتحقيق الذات موجودة في:",
+"o": [
+"قمة الهرم (المستوى الخامس)",
+"قاع الهرم (المستوى الأول)",
+"المستوى التالت",
+"المستوى التاني"
+],
+"a": 0,
+"why": "هرم ماسلو مرتب من القاع للأعلى: الحاجات الفسيولوجية، ثم الأمان، ثم الاجتماعية، ثم التقدير، وفي القمة تحقيق الذات، لأنها أعلى حاجة وبتظهر بعد إشباع اللي تحتها.",
+"wrong": [
+"قاع الهرم هو الحاجات الفسيولوجية زي الطعام والماء.",
+"المستوى التالت هو الحاجات الاجتماعية (الانتماء).",
+"المستوى التاني هو حاجات الأمان."
+],
+"src": "",
+"srcPage": "",
+"d": 1,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 196\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"هرم ماسلو من خمس مستويات: فسيولوجية ثم الأمان ثم الاجتماعية ثم التقدير ثم تحقيق الذات في القمة\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"196\" fill=\"#fffdf4\"/><polygon points=\"16.0,182.0 284.0,182.0 261.0,150.0 39.0,150.0\" fill=\"#ffffff\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"169.5\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">فسيولوجية</text><polygon points=\"39.0,150.0 261.0,150.0 238.0,118.0 62.0,118.0\" fill=\"#ffffff\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"137.5\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الأمان</text><polygon points=\"62.0,118.0 238.0,118.0 215.0,86.0 85.0,86.0\" fill=\"#ffffff\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"105.5\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الاجتماعية</text><polygon points=\"85.0,86.0 215.0,86.0 192.0,54.0 108.0,54.0\" fill=\"#ffffff\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"73.5\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">التقدير</text><polygon points=\"108.0,54.0 192.0,54.0 172.0,22.0 128.0,22.0\" fill=\"#fff6d6\" stroke=\"#2a2118\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"41.5\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">تحقيق الذات</text><line x1=\"282.0\" y1=\"182.0\" x2=\"282.0\" y2=\"20.0\" stroke=\"#6b5f4a\" stroke-width=\"1.4\"/><polygon points=\"282.0,20.0 285.1,26.8 278.9,26.8\" fill=\"#6b5f4a\"/><text x=\"292.0\" y=\"104.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">درجة</text><text x=\"20.0\" y=\"110.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;transform:rotate(-90 20 110)\">ترتيب الحاجات</text></svg>",
+"figAlt": "هرم من خمس طبقات مكتوب في كل طبقة اسم مجموعة الحاجات",
+"hint": "اقرأ اسم الحاجة من الرسم وحدد مكانها: القاع للحاجات الأساسية والقمة للحاجات العليا.",
+"exam": 9
+},
+{
+"id": "fig-ob-6-02",
+"k": "mcq",
+"q": "من الرسم: الراتب وظروف العمل بيعتبروا:",
+"o": [
+"عوامل نظافة",
+"عوامل دافعة",
+"عوامل تحقيق الذات",
+"عوامل رقابة"
+],
+"a": 0,
+"why": "في نظرية هيرزبرج، الراتب وظروف العمل وسياسة الشركة والأمان الوظيفي عوامل نظافة: وجودها بيمنع عدم الرضا بس مش بيدّي دافعية قوية. أما الإنجاز والتقدير والنمو والمسؤولية فهي العوامل الدافعة.",
+"wrong": [
+"العوامل الدافعة هي الإنجاز والتقدير والنمو والمسؤولية، مش الراتب.",
+"تحقيق الذات حاجة عند ماسلو، مش عامل في نظرية هيرزبرج.",
+"الرقابة وظيفة إدارية، ومالهاش علاقة بتقسيم هيرزبرج."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 190\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"عمودان: عوامل النظافة (سياسة الشركة، الراتب، ظروف العمل، الأمان) وعوامل الدافعية (الإنجاز، التقدير، النمو، المسؤولية)\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"190\" fill=\"#fffdf4\"/><rect x=\"18.0\" y=\"9.0\" width=\"120.0\" height=\"26.0\" rx=\"6\" fill=\"#fdecea\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"78.0\" y=\"25.5\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">عوامل نظافة</text><rect x=\"162.0\" y=\"9.0\" width=\"120.0\" height=\"26.0\" rx=\"6\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"222.0\" y=\"25.5\" font-size=\"10\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">عوامل دافعة</text><rect x=\"18.0\" y=\"41.0\" width=\"120.0\" height=\"22.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"78.0\" y=\"55.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">سياسة الشركة</text><rect x=\"162.0\" y=\"41.0\" width=\"120.0\" height=\"22.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"222.0\" y=\"55.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الإنجاز</text><rect x=\"18.0\" y=\"67.0\" width=\"120.0\" height=\"22.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"78.0\" y=\"81.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الراتب</text><rect x=\"162.0\" y=\"67.0\" width=\"120.0\" height=\"22.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"222.0\" y=\"81.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">التقدير</text><rect x=\"18.0\" y=\"93.0\" width=\"120.0\" height=\"22.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"78.0\" y=\"107.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">ظروف العمل</text><rect x=\"162.0\" y=\"93.0\" width=\"120.0\" height=\"22.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"222.0\" y=\"107.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">النمو</text><rect x=\"18.0\" y=\"119.0\" width=\"120.0\" height=\"22.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#c4321f\" stroke-width=\"1.6\"/><text x=\"78.0\" y=\"133.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الأمان الوظيفي</text><rect x=\"162.0\" y=\"119.0\" width=\"120.0\" height=\"22.0\" rx=\"6\" fill=\"#ffffff\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"222.0\" y=\"133.5\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">المسؤولية</text><text x=\"150.0\" y=\"168.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#c4321f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">وجودها بيمنع عدم الرضا، وغيابها بيسبب عدم رضا</text><text x=\"150.0\" y=\"182.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1f6b4f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">وجودها بيدّي دافعية ورضا حقيقي</text></svg>",
+"figAlt": "عمودان: عوامل نظافة في واحد وعوامل دافعة في التاني",
+"hint": "شوف العمود اللي فيه الراتب وظروف العمل، وبعده سمّي نوع العوامل زي ما هو مكتوب.",
+"exam": 9
+}
+],
+"ch8": [
+{
+"id": "fig-ob-8-01",
+"k": "mcq",
+"q": "من الرسم: أضعف بُعد في الرضا الوظيفي عند الموظفين هو:",
+"o": [
+"فرص الترقية (45%)",
+"الراتب (60%)",
+"طبيعة العمل (70%)",
+"العلاقات مع الزملاء (80%)"
+],
+"a": 0,
+"why": "أقصر عمود هو فرص الترقية بنسبة 45%، يعني أقل بُعد رضا. وأطول عمود هو العلاقات مع الزملاء 80%.",
+"wrong": [
+"الراتب 60% أعلى من فرص الترقية، فمش هو الأضعف.",
+"طبيعة العمل 70% من أعلى الأبعاد.",
+"العلاقات مع الزملاء 80% هي أقوى بُعد مش أضعفه."
+],
+"src": "",
+"srcPage": "",
+"d": 1,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 178\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"أعمدة نسب الرضا: العلاقات مع الزملاء 80%، طبيعة العمل 70%، الراتب 60%، فرص الترقية 45%\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"178\" fill=\"#fffdf4\"/><text x=\"292.0\" y=\"30.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">العلاقات مع الزملاء</text><rect x=\"150.0\" y=\"36.0\" width=\"104.0\" height=\"20.0\" rx=\"4\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.4\"/><text x=\"262.0\" y=\"50.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">80%</text><text x=\"292.0\" y=\"66.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">طبيعة العمل</text><rect x=\"150.0\" y=\"72.0\" width=\"91.0\" height=\"20.0\" rx=\"4\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.4\"/><text x=\"249.0\" y=\"86.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">70%</text><text x=\"292.0\" y=\"102.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الراتب</text><rect x=\"150.0\" y=\"108.0\" width=\"78.0\" height=\"20.0\" rx=\"4\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.4\"/><text x=\"236.0\" y=\"122.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">60%</text><text x=\"292.0\" y=\"138.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">فرص الترقية</text><rect x=\"150.0\" y=\"144.0\" width=\"58.0\" height=\"20.0\" rx=\"4\" fill=\"#fdecea\" stroke=\"#c4321f\" stroke-width=\"1.4\"/><text x=\"216.0\" y=\"158.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"start\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:ltr;\">45%</text><line x1=\"150.0\" y1=\"16.0\" x2=\"150.0\" y2=\"170.0\" stroke=\"#6b5f4a\" stroke-width=\"1.2\" stroke-dasharray=\"4 4\" stroke-linecap=\"round\"/></svg>",
+"figAlt": "أربعة أعمدة بنسب الرضا، أقصرها فرص الترقية",
+"hint": "أضعف بُعد = أقصر عمود في الرسم.",
+"exam": 9
+}
+],
+"ch10": [
+{
+"id": "fig-ob-10-01",
+"k": "mcq",
+"q": "من الرسم: الشعار والزي الموحد بيعتبروا من:",
+"o": [
+"المصنوعات (المستوى الظاهري)",
+"الافتراضات الأساسية",
+"القيم المعلنة",
+"مش من الثقافة التنظيمية"
+],
+"a": 0,
+"why": "المصنوعات هي الطبقة الخارجية الظاهرة من الثقافة: الشعار والزي الموحد والرموز والاحتفالات، وبتكون ظاهرة لأي حد يشوف المنظمة. الافتراضات الأساسية هي أعمق طبقة وجواها القيم المعلنة.",
+"wrong": [
+"الافتراضات الأساسية هي أعمق مستوى، وبتكون غير مكتوبة وغير ظاهرة.",
+"القيم المعلنة هي الوسط، زي ما المنظمة بتقول إنها بتؤمن بيه.",
+"الشعار والزي من أوضح مظاهر الثقافة التنظيمية."
+],
+"src": "",
+"srcPage": "",
+"d": 2,
+"fig": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 170\" width=\"100%\" style=\"max-width:300px;display:block;margin:0 auto\" role=\"img\" aria-label=\"ثلاث طبقات للثقافة التنظيمية: المصنوعات في الخارج، والقيم المعلنة في الوسط، والافتراضات الأساسية في القلب\"><rect x=\"0\" y=\"0\" width=\"300\" height=\"170\" fill=\"#fffdf4\"/><rect x=\"24.0\" y=\"20.0\" width=\"252.0\" height=\"140.0\" rx=\"10\" fill=\"#ffffff\" stroke=\"#2a2118\" stroke-width=\"1.8\"/><rect x=\"48.0\" y=\"44.0\" width=\"204.0\" height=\"92.0\" rx=\"8\" fill=\"#fff6d6\" stroke=\"#ffd63c\" stroke-width=\"1.6\"/><rect x=\"80.0\" y=\"68.0\" width=\"140.0\" height=\"44.0\" rx=\"8\" fill=\"#e8f1ec\" stroke=\"#1f6b4f\" stroke-width=\"1.6\"/><text x=\"150.0\" y=\"96.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#1f6b4f\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">الافتراضات الأساسية</text><text x=\"150.0\" y=\"60.0\" font-size=\"9.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#2a2118\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">القيم المعلنة</text><text x=\"150.0\" y=\"34.0\" font-size=\"9\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">المصنوعات: الشعار، الزي الموحد، الرموز</text><text x=\"150.0\" y=\"150.0\" font-size=\"8.5\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#6b5f4a\" font-family=\"Segoe UI,Tahoma,system-ui,sans-serif\" style=\"direction:rtl;\">المستوى الظاهري اللي بيشوفه الناس</text></svg>",
+"figAlt": "ثلاث طبقات متداخلة: المصنوعات بره، والقيم المعلنة، والافتراضات الأساسية في القلب",
+"hint": "الشعار والزي حاجات ظاهرة بيشوفها أي حد، فدور على الطبقة الخارجية في الرسم.",
+"exam": 9
+}
+]
+}
+}
